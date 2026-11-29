@@ -2137,9 +2137,16 @@ body>.ambient-bg{display:none!important}
         <span class="xa62-subtitle">오늘 주문 · 결제수단별 승인기한</span>
       </div>
       <div class="xa62-head-actions">
-        <button class="xa62-icon-btn xa120-health-trigger" id="xa120-health-trigger" onclick="xa120OpenDiagnostics()" type="button" aria-label="시스템 점검 열기" title="시스템 점검 · 관리자 창이 열린 동안 자동 확인"><i data-lucide="stethoscope">?</i><span id="xa120-health-dot" class="xa120-health-dot" hidden></span></button>
+
         <button class="xa62-icon-btn" onclick="refreshAdminData()" type="button" aria-label="데이터 새로고침" title="새로고침"><i data-lucide="refresh-cw">↻</i></button>
-        <button class="xa62-icon-btn xa62-logout" onclick="logoutAdmin()" type="button" aria-label="로그아웃" title="로그아웃"><i data-lucide="log-out">⇥</i></button>
+
+        <details class="xa198-more" id="xa198-more">
+          <summary aria-label="관리자 추가 메뉴" title="더보기"><span aria-hidden="true" class="xa198-more-dots">···</span></summary>
+          <div class="xa198-more-panel" role="group" aria-label="관리자 추가 기능">
+        <button class="xa62-icon-btn xa120-health-trigger" id="xa120-health-trigger" onclick="xa120OpenDiagnostics()" type="button" aria-label="시스템 점검 열기" title="시스템 점검 · 관리자 창이 열린 동안 자동 확인"><i data-lucide="stethoscope">?</i><span id="xa120-health-dot" class="xa120-health-dot" hidden></span><span class="xa198-menu-text">시스템 점검</span></button>
+        <button class="xa62-icon-btn xa62-logout" onclick="logoutAdmin()" type="button" aria-label="로그아웃" title="로그아웃"><i data-lucide="log-out">⇥</i><span class="xa198-menu-text">로그아웃</span></button>
+          </div>
+        </details>
         <button class="xa62-icon-btn" onclick="closeAdminConsole()" type="button" aria-label="창 닫기" title="닫기"><i data-lucide="x">×</i></button>
       </div>
     </header>
@@ -2158,14 +2165,9 @@ body>.ambient-bg{display:none!important}
       <div class="xa62-kpi xa62-kpi-amber"><span>오늘 접수</span><b id="xa62-count-holds">—</b></div>
     </div>
     <div class="xa108-overview" id="xa108-overview" aria-live="polite"><span>관리자 서버 연결 확인 중…</span></div>
-    <nav class="xa62-tabbar" aria-label="관리 메뉴">
-      <button type="button" id="adm-tab-orders" class="is-active" onclick="switchAdminTab('orders')" aria-current="page"><span aria-hidden="true" class="xa72-admin-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>승인 대기</span></button>
-      <button type="button" id="adm-tab-stock" onclick="switchAdminTab('stock')"><span aria-hidden="true" class="xa72-admin-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="M3 7v10l9 5 9-5V7M12 12v10"/></svg></span><span>현재 재고</span></button>
-      <button type="button" id="adm-tab-sales" onclick="switchAdminTab('sales')"><span aria-hidden="true" class="xa72-admin-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3 1.5 3.4-.1 1.5 3 2.6 2.2-1.2 3.2 1.2 3.2-2.6 2.2-1.5 3-3.4-.1L12 22l-3-1.5-3.4.1-1.5-3L1.5 15.4l1.2-3.2-1.2-3.2 2.6-2.2 1.5-3 3.4.1L12 2Z"/><path d="m8 12 2.4 2.4L16 9"/></svg></span><span>판매완료</span></button>
-      <button type="button" id="adm-tab-history" onclick="switchAdminTab('history')"><span aria-hidden="true" class="xa72-admin-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span><span>오늘 이력</span></button>
-    </nav>
+
     <div class="xa62-toolbar">
-      <label class="xa62-searchbox"><i data-lucide="search"></i><input id="xa62-search" type="search" autocomplete="off" placeholder="주문번호·계정 ID 검색" oninput="setV62Search(this.value)" aria-label="목록 검색" /></label>
+      <label class="xa62-searchbox"><i data-lucide="search"></i><input id="xa62-search" type="search" autocomplete="off" placeholder="계정 ID · 주문번호 · 조회코드" oninput="setV62Search(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" aria-label="목록 검색" /></label>
 
       <button id="xa157-open-stock-import" class="xa157-add-stock hidden" type="button" onclick="xa157OpenImport()">+ 재고 추가</button>
       <select id="xa62-stock-filter" class="hidden" onchange="setV62StockFilter(this.value)" aria-label="재고 종류">
@@ -2175,6 +2177,7 @@ body>.ambient-bg{display:none!important}
         <option value="today">오늘</option><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="all">전체 기간</option>
       </select>
     </div>
+    <div id="xa197-search-navigation" class="xa197-search-navigation hidden" aria-live="polite"></div>
     <details class="xa108-activity" id="xa108-activity">
       <summary><span><i data-lucide="clipboard-list"></i> 작업 기록·조회 상태</span><span class="xa108-activity-hint" id="xa108-log-status">확인</span></summary>
       <div class="xa120-log-tools"><select id="xa120-event-filter" aria-label="작업 기록 유형" onchange="xa120SetEventFilter(this.value)"><option value="all">전체 기록</option><option value="orders">주문 처리</option><option value="stock">재고 처리</option><option value="system">점검 기록</option></select><input id="xa120-event-search" type="search" autocomplete="off" placeholder="주문번호·유형 검색" aria-label="작업 기록 검색" oninput="xa120SetEventSearch(this.value)"></div>
@@ -2187,6 +2190,12 @@ body>.ambient-bg{display:none!important}
       <section class="xa62-view hidden" id="adm-sales-view" aria-label="오늘 판매완료"><div class="xa62-empty">오늘 판매내역 불러오는 중…</div></section>
       <section class="xa62-view hidden" id="adm-history-view" aria-label="오늘 거래 이력"><div class="xa62-empty">오늘 이력 불러오는 중…</div></section>
     </div>
+    <nav class="xa62-tabbar" aria-label="관리 메뉴">
+      <button type="button" id="adm-tab-orders" class="is-active" onclick="switchAdminTab('orders')" aria-current="page"><span aria-hidden="true" class="xa72-admin-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>주문 관리</span></button>
+      <button type="button" id="adm-tab-stock" onclick="switchAdminTab('stock')"><span aria-hidden="true" class="xa72-admin-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="M3 7v10l9 5 9-5V7M12 12v10"/></svg></span><span>재고 관리</span></button>
+      <button type="button" id="adm-tab-sales" onclick="switchAdminTab('sales')"><span aria-hidden="true" class="xa72-admin-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3 1.5 3.4-.1 1.5 3 2.6 2.2-1.2 3.2 1.2 3.2-2.6 2.2-1.5 3-3.4-.1L12 22l-3-1.5-3.4.1-1.5-3L1.5 15.4l1.2-3.2-1.2-3.2 2.6-2.2 1.5-3 3.4.1L12 2Z"/><path d="m8 12 2.4 2.4L16 9"/></svg></span><span>판매완료</span></button>
+      <button type="button" id="adm-tab-history" onclick="switchAdminTab('history')"><span aria-hidden="true" class="xa72-admin-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span><span>거래내역</span></button>
+    </nav>
     <footer class="xa62-footer"><span id="xa62-update-status">관리자 전용 · 서버 연결 대기</span><span id="xa108-data-coverage">조회 범위 확인 중</span></footer>
   </div>
 </div>
@@ -4831,7 +4840,7 @@ function switchAdminTab(tabName) {
   const search=document.getElementById('xa62-search');
   v62Search=xa108PeriodSearch[tabName]||'';
   if(search){
-    search.placeholder=tabName==='stock'?'계정 ID·재고번호 검색':tabName==='sales'?'주문번호·X 계정 ID 검색':tabName==='history'?'주문번호·X 계정 ID·상태 검색':'승인대기 주문번호·상품 검색';
+    search.placeholder='주문번호 · 계정 ID · 조회코드 · 재고번호';
     search.value=v62Search;
   }
   const scroll=document.getElementById('xa62-scroll');if(scroll)scroll.scrollTop=0;
@@ -4966,10 +4975,55 @@ function xa165OrderAccountId(order) {
   const parts=code.split(/-{4,}/).map(part=>part.trim());
   return parts.length>=3 && parts[0] ? parts[0] : '';
 }
-function v62OrderFullMatch(order) {
-  return v62MatchesSearch(order.order_no,order.product_type,order.payment_method,order.status,
-    xa165OrderAccountId(order));
+// v197 | Admin-only matching. 2FA-based lookup codes are compared by exact value,
+// never searched as substrings or inserted into generated HTML/result labels.
+function xa197LookupKey(value){return normalizeTotpSecret(value);}
+function xa197SecretFromRecord(record){
+  const parts=String(record??'').split(/-{4,}/).map(v=>v.trim());
+  if(parts.length>=5 && parts[2].includes('@'))return xa197LookupKey(parts[4]);
+  if(parts.length>=3)return xa197LookupKey(parts[2]);
+  return xa197LookupKey(record); // legacy records may contain the lookup code alone.
 }
+function xa197OrderLookupMatch(order, search=v62Search){
+  const q=xa197LookupKey(search);
+  if(!q)return false;
+  if(xa197LookupKey(order?.buyer_code)===q)return true;
+  if(xa197SecretFromRecord(order?.assigned_code)===q)return true;
+  const stock=v62StockByCode.get(String(order?.assigned_code||''));
+  return !!stock && xa197SecretFromRecord(stock.code)===q;
+}
+function xa197OrderIdentifierMatch(order, search=v62Search){
+  const q=String(search||'').trim().toLowerCase();
+  if(!q)return true;
+  return [order?.order_no,order?.product_type,order?.payment_method,order?.status,
+    xa165OrderAccountId(order)].some(v=>String(v??'').toLowerCase().includes(q)) ||
+    xa197OrderLookupMatch(order,q);
+}
+// A stock record can also be found from an order number when the currently
+// loaded order row points to that exact stock. Passwords/mail secrets are ignored.
+function xa197LinkedStockKeys(search=v62Search){
+  const q=String(search||'').trim().toLowerCase();
+  const codes=new Set(), lookup=new Set();
+  if(q.length<3)return {codes,lookup};
+  for(const order of v62AllOrders){
+    if(!String(order?.order_no||'').toLowerCase().includes(q))continue;
+    if(order.assigned_code)codes.add(String(order.assigned_code));
+    const secret=xa197LookupKey(order.buyer_code);
+    if(secret)lookup.add(secret);
+  }
+  return {codes,lookup};
+}
+function xa197StockMatchesSearch(stock, linked=null, search=v62Search){
+  const q=String(search||'').trim().toLowerCase();
+  if(!q)return true;
+  const name=String(stock?.code||'').split(/-{4,}/)[0]||'';
+  if([stock.product_type,stock.id,name].some(v=>String(v??'').toLowerCase().includes(q)))return true;
+  const key=xa197SecretFromRecord(stock?.code);
+  if(key && key===xa197LookupKey(q))return true;
+  return !!linked && (linked.codes.has(String(stock?.code||'')) || !!key&&linked.lookup.has(key));
+}
+function v62OrderFullMatch(order){return xa197OrderIdentifierMatch(order);}
+
 function v62FormatTime(date) {
   if (!date) return '—';
   const d = new Date(date);
@@ -5541,6 +5595,7 @@ function renderV62CurrentTab(){
   else if(v62Tab==='stock')renderV62Stock();
   else if(v62Tab==='sales')renderV63Sales();
   else if(v62Tab==='history')renderV62History();
+  if(typeof xa197RenderSearchNavigation==='function')xa197RenderSearchNavigation();
 }
 function renderV62All(){renderV62Summary();renderV62CurrentTab();xa108RenderOverview();if(!v62RefreshBusy)xa120RunLocalChecks();}
 function xa108ChangePeriod(value){
@@ -9611,6 +9666,391 @@ async function xa195CopyOrderNo(button){
   clearTimeout(button._xa195FeedbackTimer);
   button._xa195FeedbackTimer=setTimeout(()=>{if(label.isConnected)label.textContent='복사';},1300);
 }
+</script>
+
+<style id="xa196-admin-refactor-style">
+/* v196: three-tab admin, dense inventory, readable slate actions. Customer UI unchanged. */
+#admin-console-modal .xa62-tabbar{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;padding:5px 9px 7px!important}
+#admin-console-modal #adm-tab-sales{display:none!important}
+#admin-console-modal .xa62-tabbar button{min-height:41px!important;padding:6px 4px!important;gap:4px!important;font-size:10.5px!important}
+#admin-console-modal .xa62-tabbar button .xa72-admin-icon svg{width:15px;height:15px}
+#admin-console-modal .xa62-tabbar button.is-active{background:#3e4e5e!important;border-color:#344352!important;color:#fff!important}
+#admin-console-modal .xa196-stock-modes,#admin-console-modal .xa196-history-modes{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:2px 0 7px}
+#admin-console-modal .xa196-filter{border:1px solid #d7e0e5;background:#fff;color:#536676;border-radius:8px;min-height:30px;padding:5px 9px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}
+#admin-console-modal .xa196-filter.is-active{background:#3e4e5e!important;color:#fff!important;border-color:#3e4e5e!important}
+#admin-console-modal .xa196-filter:focus-visible{outline:2px solid #758da1;outline-offset:2px}
+#admin-console-modal .xa196-inventory-summary{display:flex;gap:4px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:1px 2px 3px;color:#6d7a82;font-size:10px}
+#admin-console-modal .xa196-inventory-summary strong{color:#354958;font-weight:900}
+#admin-console-modal .xa196-stock-list{display:grid;gap:5px}
+#admin-console-modal .xa196-stock-row{display:flex;align-items:flex-start;gap:7px;min-width:0;background:#fff;border:1px solid #dbe5e8;border-radius:10px;padding:5px 7px;box-shadow:0 1px 3px rgba(20,40,55,.02)}
+#admin-console-modal .xa196-stock-row[data-state="invalid"]{border-color:#eacfc8;background:#fffafa}
+#admin-console-modal .xa196-stock-row[data-state="excluded"]{background:#f8fafb}
+#admin-console-modal .xa196-stock-row:has(.xa196-check:checked){border-color:#7a90a2;box-shadow:0 0 0 1px rgba(62,78,94,.10)}
+#admin-console-modal .xa196-stock-check{display:grid;place-items:center;flex:0 0 21px;min-height:37px}
+#admin-console-modal .xa196-check{width:15px;height:15px;accent-color:#3e4e5e;cursor:pointer}
+#admin-console-modal .xa196-stock-disclosure{display:block;flex:1;min-width:0}
+#admin-console-modal .xa196-stock-disclosure>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;min-height:37px;padding:1px 0}
+#admin-console-modal .xa196-stock-disclosure>summary::-webkit-details-marker{display:none}
+#admin-console-modal .xa196-stock-label{display:grid;gap:3px;min-width:0;flex:1}
+#admin-console-modal .xa196-stock-label strong{display:block;font-size:11px;font-weight:850;color:#253d4a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#admin-console-modal .xa196-stock-label small{font-size:9px;color:#82909b;line-height:1.3;overflow-wrap:anywhere}
+#admin-console-modal .xa196-state{flex:0 0 auto;white-space:nowrap;border-radius:6px;padding:4px 6px;background:#eef2f5;color:#496174;font-size:9px;font-weight:850}
+#admin-console-modal .xa196-stock-row[data-state="invalid"] .xa196-state{background:#fff1ec;color:#9b5547}
+#admin-console-modal .xa196-expand-icon{font-size:15px;color:#8797a3;transition:transform .18s}
+#admin-console-modal .xa196-stock-disclosure[open] .xa196-expand-icon{transform:rotate(180deg)}
+#admin-console-modal .xa196-stock-expanded{padding:5px 0 2px;border-top:1px solid #e8edf0;margin-top:3px}
+#admin-console-modal .xa196-stock-expanded .xa62-stockcard{margin:0!important;box-shadow:none!important;background:#fafcfd!important}
+#admin-console-modal .xa196-issue-action{width:100%;min-height:32px;padding:6px 9px;margin-top:5px;border-radius:8px;border:1px solid #cfdce4;background:#eef2f5;color:#3e4e5e;font-weight:850;font-size:10px;cursor:pointer}
+#admin-console-modal .xa196-bulkbar{display:grid;gap:7px;margin:0 0 8px;padding:10px;border:1px solid #cddbe2;border-radius:11px;background:#eef2f5}
+#admin-console-modal .xa196-bulkbar[hidden]{display:none!important}
+#admin-console-modal .xa196-bulk-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:#344a5a}
+#admin-console-modal .xa196-bulk-top button{border:0;background:transparent;color:#556d7b;font-size:10px;text-decoration:underline;cursor:pointer}
+#admin-console-modal .xa196-bulk-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#admin-console-modal .xa196-bulk-actions button{min-height:35px;border-radius:8px;border:1px solid #aebecb;background:#fff;color:#3e4e5e;font-weight:850;font-size:11px;cursor:pointer}
+#admin-console-modal .xa196-bulk-actions .xa196-bulk-exclude{background:#3e4e5e!important;color:#fff!important;border-color:#3e4e5e!important}
+#admin-console-modal .xa196-bulk-actions button:disabled{opacity:.36;cursor:not-allowed}
+#admin-console-modal .xa196-select-tools{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 0 6px;color:#6c7e89;font-size:10px}
+#admin-console-modal .xa196-select-tools button{border:0;background:none;font-size:10px;color:#3e4e5e;cursor:pointer;text-decoration:underline}
+#admin-console-modal .xa196-hidden-tools{margin:10px 0 2px;border:1px solid #dce5e8;border-radius:10px;background:#fff;padding:0;overflow:hidden}
+#admin-console-modal .xa196-hidden-tools>summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;padding:10px 12px;font-size:10.5px;font-weight:850;color:#475d6b}
+#admin-console-modal .xa196-hidden-tools>summary::-webkit-details-marker{display:none}
+#admin-console-modal .xa196-hidden-tools .xa196-tools-content{padding:8px;border-top:1px solid #e5ebee}
+#admin-console-modal .xa196-hidden-tools #xa123-audit{display:block!important}
+#admin-console-modal #xa108-activity{display:none!important}
+#admin-console-modal:has(#adm-history-view:not(.hidden)) #xa108-activity{display:block!important;margin:0 9px 6px!important;max-height:140px;overflow:auto}
+#admin-console-modal .xa196-history-note{font-size:10px;line-height:1.5;color:#748693;padding:2px 0 7px}
+#admin-console-modal .xa196-history-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+#admin-console-modal .xa196-history-stats>div{display:grid;gap:2px;padding:8px 6px;border:1px solid #dbe4e9;border-radius:9px;background:#fff;text-align:center}
+#admin-console-modal .xa196-history-stats span{font-size:9px;color:#7d8c96}
+#admin-console-modal .xa196-history-stats strong{font-size:14px;color:#334958;font-weight:900}
+#admin-console-modal .xa196-sold-list{margin-bottom:8px;padding:0;border:1px solid #dbe4e9;border-radius:10px;overflow:hidden;background:#fff}
+#admin-console-modal .xa196-sold-list>summary{cursor:pointer;padding:10px 11px;color:#3e4e5e;font-size:10.5px;font-weight:850}
+#admin-console-modal .xa196-sold-list>section{margin:0!important;border:0!important}
+#admin-console-modal .xa196-hidden-tools .xa121-panel{margin:0!important}
+@media(max-width:375px){#admin-console-modal .xa196-filter{padding:5px 6px;font-size:9px}#admin-console-modal .xa196-stock-row{gap:5px;padding:5px}#admin-console-modal .xa196-stock-label strong{font-size:10px}#admin-console-modal .xa196-state{font-size:8.5px;padding:4px}}
+@media(prefers-reduced-motion:reduce){#admin-console-modal .xa196-expand-icon{transition:none}}
+</style>
+
+<script id="xa196-admin-refactor-script">
+(function(){
+'use strict';
+const selected=new Map(); // stock id -> action eligibility when selected; identifiers only, no credentials.
+let inventoryMode='all', historyMode='all', toolsOpen=false, processing=false;
+const openRows=new Set();
+const MAX_BULK=30;
+const stockId=s=>String(s.id);
+const safeHtml=v=>escapeHTML(String(v??''));
+const stockAccount=s=>String(s.code||'').split(/-{4,}/)[0]||'계정 ID 확인 필요';
+const eligibleAction=(row,flag)=> flag==='available'?'EXCLUDE':flag==='excluded'?'RESTORE':null;
+function statusMeta(flag){return flag==='available'?'판매 가능':flag==='invalid'?'점검 필요':'판매 제외';}
+function getRows(){
+  const linked=xa197LinkedStockKeys();
+  const available=v62AvailableStock.filter(s=>v62TypeMatch(s)&&xa197StockMatchesSearch(s,linked)&&xa121RowMatchesFilter(s,xa121State.filter)).map(s=>({s,flag:'available'}));
+  const bad=v62InvalidStock.filter(s=>v62TypeMatch(s)&&xa197StockMatchesSearch(s,linked)).map(s=>({s,flag:'invalid'}));
+  const excluded=v62AllStock.filter(s=>s.is_excluded===true&&v62TypeMatch(s)&&xa197StockMatchesSearch(s,linked)).map(s=>({s,flag:'excluded'}));
+  if(inventoryMode==='available')return available;
+  if(inventoryMode==='issues')return bad;
+  if(inventoryMode==='excluded')return excluded;
+  return [...bad,...available,...excluded];
+}
+function stockRow(s,flag){
+  const id=stockId(s);
+  const value=inlineJsArg(id);
+  const checked=selected.has(id)?' checked':'';
+  const eligible=eligibleAction(s,flag);
+  const check=eligible?`<label class="xa196-stock-check" title="재고 선택"><input class="xa196-check" aria-label="재고 #${safeHtml(id)} 선택" type="checkbox" data-xa196-stock="${safeHtml(id)}" onchange='xa196Admin.toggle(${value},this.checked)'${checked}></label>`:'<span class="xa196-stock-check" title="점검 대상은 개별 확인 후 처리">•</span>';
+  const name=stockAccount(s);
+  const prob=flag==='invalid'?(xa108StockProblem(s)||'판매/주문 중복 또는 데이터 연결 불일치'):'';
+  const open=openRows.has(id)?' open':'';
+  return `<div class="xa196-stock-row" data-state="${flag}" data-xa196-row="${safeHtml(id)}">${check}<details class="xa196-stock-disclosure" data-stock-id="${safeHtml(id)}" ontoggle='xa196Admin.expanded(${value},this.open)'${open}><summary><span class="xa196-stock-label"><strong>${safeHtml(name)}</strong><small>#${safeHtml(id)} · ${safeHtml(s.product_type||'재고')}${prob?' · '+safeHtml(prob):''}</small></span><span class="xa196-state">${statusMeta(flag)}</span><span class="xa196-expand-icon" aria-hidden="true">⌄</span></summary><div class="xa196-stock-expanded">${v62StockCard(s,flag)}${flag==='invalid'?`<button type="button" class="xa196-issue-action" onclick='xa196Admin.holdProblem(${value},this)'>문제 재고 판매 보류</button>`:''}</div></details></div>`;
+}
+function controlsHtml(){
+ const counts=[['all','전체',v62AvailableStock.length+v62InvalidStock.length+v62AllStock.filter(s=>s.is_excluded===true).length],['available','판매 가능',v62AvailableStock.length],['issues','점검 필요',v62InvalidStock.length],['excluded','판매 제외',v62AllStock.filter(s=>s.is_excluded===true).length]];
+ return `<div class="xa196-stock-modes" role="group" aria-label="재고 상태 필터">${counts.map(([k,label,count])=>`<button type="button" class="xa196-filter ${inventoryMode===k?'is-active':''}" aria-pressed="${inventoryMode===k}" onclick='xa196Admin.mode(${inlineJsArg(k)})'>${label} ${count}</button>`).join('')}</div>`;
+}
+function reconcile(){
+ const live=new Set([...v62AvailableStock,...v62AllStock.filter(s=>s.is_excluded===true)].map(stockId));
+ for(const k of selected.keys())if(!live.has(k))selected.delete(k);
+}
+function updateSelection(){
+ const count=selected.size;
+ const bar=document.getElementById('xa196-bulkbar');
+ if(bar)bar.hidden=count===0;
+ const display=document.getElementById('xa196-selection-count');
+ if(display)display.textContent=`${count}개 선택됨`;
+ const kinds=[...selected.values()];
+ const excludeCount=kinds.filter(x=>x==='EXCLUDE').length;
+ const restoreCount=kinds.filter(x=>x==='RESTORE').length;
+ const excludeBtn=document.getElementById('xa196-exclude-selected');
+ const restoreBtn=document.getElementById('xa196-restore-selected');
+ if(excludeBtn){excludeBtn.disabled=processing||!excludeCount;excludeBtn.textContent=`판매 제외 (${excludeCount})`;}
+ if(restoreBtn){restoreBtn.disabled=processing||!restoreCount;restoreBtn.textContent=`재고 복구 (${restoreCount})`;}
+ const allButton=document.getElementById('xa196-select-visible');
+ if(allButton)allButton.disabled=processing;
+}
+window.xa196Admin={
+ toggle(id,checked){
+  if(processing)return;
+  const row=v62StockById.get(String(id));
+  const eligible=row?.is_excluded===true?'RESTORE':v62AvailableStock.some(s=>stockId(s)===String(id))?'EXCLUDE':null;
+  if(checked&&eligible){if(selected.size>=MAX_BULK){showAdminFlash(`안전하게 한 번에 최대 ${MAX_BULK}개까지 선택할 수 있습니다.`,true);document.querySelectorAll('[data-xa196-stock]').forEach(el=>{if(el.dataset.xa196Stock===String(id))el.checked=false;});return;}selected.set(String(id),eligible);}
+  else selected.delete(String(id));
+  updateSelection();
+ },
+ expanded(id,isOpen){if(isOpen)openRows.add(String(id));else openRows.delete(String(id));},
+ mode(value){if(processing)return;inventoryMode=value;selected.clear();renderV62Stock();},
+ selectVisible(){if(processing)return;const visible=getRows().filter(({s,flag})=>eligibleAction(s,flag));let added=0;for(const {s,flag} of visible){if(selected.size>=MAX_BULK)break;if(!selected.has(stockId(s))){selected.set(stockId(s),eligibleAction(s,flag));added++;}}document.querySelectorAll('[data-xa196-stock]').forEach(x=>{x.checked=selected.has(x.dataset.xa196Stock);});updateSelection();if(visible.length>MAX_BULK)showAdminFlash(`화면의 재고 중 최대 ${MAX_BULK}개 선택했습니다. 추가 작업은 나눠서 처리해 주세요.`);},
+ clear(){if(processing)return;selected.clear();document.querySelectorAll('[data-xa196-stock]').forEach(x=>x.checked=false);updateSelection();},
+ tools(isOpen){toolsOpen=Boolean(isOpen);},
+ history(value){historyMode=value;renderV62History();},
+ async holdProblem(id,button){
+  const row=v62InvalidStock.find(s=>stockId(s)===String(id));
+  if(!row||row.is_used===true||row.is_excluded===true){showAdminFlash('현재 판매 제외 가능한 점검 재고가 아닙니다. 새로고침해 주세요.',true);return;}
+  const confirm=await askAdminConfirm('문제 재고 판매 보류',`재고 #${id} · ${stockAccount(row)}\n검증이 끝날 때까지 판매 가능 목록에서 제외합니다. 주문 및 발급 기록은 변경하지 않습니다.`, '판매 보류');
+  if(!confirm)return;
+  button.disabled=true;
+  try{const {data,error}=await supabaseClient.rpc('xa_exclude_available_stock_v75',{p_stock_id:String(id),p_reason:'관리자 문제 재고 점검'});if(error)throw error;if(!data?.success)throw new Error(data?.message||'서버에서 보류를 거부했습니다.');xa108NoteAction('문제 재고 보류','#'+id);await loadAdminStock();showAdminFlash(`재고 #${id}: 점검을 위해 판매 제외 처리했습니다.`);}catch(e){showAdminFlash('판매 보류 실패: '+String(e?.message||e),true);if(button.isConnected)button.disabled=false;}
+ },
+ async bulk(action){
+  if(processing||!['EXCLUDE','RESTORE'].includes(action))return;
+  const target=[...selected.entries()].filter(([,type])=>type===action).slice(0,MAX_BULK);
+  if(!target.length)return;
+  let user=null;
+  try{const result=await supabaseClient.auth.getUser();if(result.error)throw result.error;user=result.data?.user;}
+  catch(e){showAdminFlash('관리자 인증을 확인하지 못했습니다. 다시 로그인해 주세요.',true);return;}
+  if(String(user?.email||'').toLowerCase()!=='admin@xaccount.com'){showAdminFlash('관리자 인증이 필요합니다.',true);return;}
+  const label=action==='EXCLUDE'?'판매 제외':'판매 가능 복구';
+  const confirmed=await askAdminConfirm(`선택 재고 ${target.length}개 ${label}`,`선택한 ${target.length}개를 서버에서 한 건씩 확인하며 처리합니다.\n이미 판매·지급되었거나 다른 주문과 충돌하는 재고는 서버에서 거부해야 하며, 실패한 항목은 변경되지 않습니다.\n성공한 재고만 변경되고 실패 내역은 마지막에 표시됩니다.`, `선택 ${target.length}개 ${label}`);
+  if(!confirmed)return;
+  processing=true;updateSelection();
+  let ok=0;const fail=[];
+  for(const [id] of target){
+   const row=v62StockById.get(id);
+   const stillEligible=action==='EXCLUDE'?v62AvailableStock.some(s=>stockId(s)===id):row?.is_excluded===true;
+   if(!stillEligible){fail.push(`#${id}: 현재 상태가 변경됨`);continue;}
+   try{
+    const rpc=action==='EXCLUDE'?'xa_exclude_available_stock_v75':'xa127_manage_stock';
+    const args=action==='EXCLUDE'?{p_stock_id:id,p_reason:'관리자 다중 선택 판매 제외'}:{p_stock_id:id,p_action:'RESTORE'};
+    const {data,error}=await supabaseClient.rpc(rpc,args);
+    if(error)throw error;if(!data?.success)throw new Error(data?.message||'처리 거부');
+    selected.delete(id);ok++;xa108NoteAction(label,'#'+id);
+   }catch(e){fail.push(`#${id}: ${String(e?.message||e).slice(0,110)}`);}
+  }
+  processing=false;
+  await loadAdminStock();
+  reconcile();updateSelection();
+  if(fail.length){showAdminFlash(`${label}: 성공 ${ok}개 / 실패 ${fail.length}개. 실패 번호: ${fail.slice(0,8).join(' · ')}${fail.length>8?' 외 '+(fail.length-8)+'개':''}`,true);}
+  else showAdminFlash(`${label}: ${ok}개 처리 완료. 서버 재고를 새로 조회했습니다.`);
+ }
+};
+const originalSwitch=switchAdminTab;
+window.switchAdminTab=function(tab){
+ const next=tab==='sales'?'history':tab;
+ originalSwitch(next);
+ if(next!=='stock'){selected.clear();}
+};
+window.renderV62Stock=function(){
+ const el=document.getElementById('adm-stock-view');
+ if(!el||!v62LastStockSuccess)return;
+ reconcile();
+ const scroll=document.getElementById('xa62-scroll');
+ const top=scroll?.scrollTop||0;
+ const visible=getRows();
+ const eligible=visible.filter(({s,flag})=>eligibleAction(s,flag));
+ const available=v62AvailableStock;
+ const general=available.filter(s=>/일반|general/i.test(String(s.product_type||''))).length;
+ const email=available.length-general;
+ const tools= `<details class="xa196-hidden-tools" ${toolsOpen?'open':''} ontoggle="xa196Admin.tools(this.open)"><summary>상세 점검 · 계정 상태 검사 <span aria-hidden="true">⌄</span></summary><div class="xa196-tools-content">${xa121StockPanel()}${xa123AuditPanel()}</div></details>`;
+ el.innerHTML=controlsHtml()+
+ `<div class="xa196-inventory-summary"><span>일반 <strong>${general}</strong> · 이메일 <strong>${email}</strong></span><span>현재 표시 <strong>${visible.length}</strong>개</span></div>`+
+ `<div id="xa196-bulkbar" class="xa196-bulkbar" ${selected.size?'':'hidden'}><div class="xa196-bulk-top"><strong id="xa196-selection-count">${selected.size}개 선택됨</strong><button type="button" onclick="xa196Admin.clear()">선택 해제</button></div><div class="xa196-bulk-actions"><button type="button" id="xa196-exclude-selected" class="xa196-bulk-exclude" onclick="xa196Admin.bulk('EXCLUDE')">선택 재고 판매 제외</button><button type="button" id="xa196-restore-selected" onclick="xa196Admin.bulk('RESTORE')">선택 재고 복구</button></div></div>`+
+ `<div class="xa196-select-tools"><span>계정 선택 후 일괄 처리 · 최대 ${MAX_BULK}개</span><button id="xa196-select-visible" type="button" onclick="xa196Admin.selectVisible()" ${eligible.length?'':'disabled'}>표시된 재고 선택</button></div>`+
+ (visible.length?`<div class="xa196-stock-list">${visible.map(({s,flag})=>stockRow(s,flag)).join('')}</div>`:v62Empty('표시할 재고가 없습니다.','필터나 검색 조건을 변경해 주세요.'))+tools;
+ updateSelection();
+ if(scroll&&v62Tab==='stock')scroll.scrollTop=top;
+ if(window.lucide)lucide.createIcons();
+ if(!xa121State.lastFetch&&!xa121State.busy)void xa121LoadStatuses();
+};
+window.renderV62History=function(){
+ const el=document.getElementById('adm-history-view');if(!el||!v62LastOrdersSuccess)return;
+ const rows=v62AllOrders.filter(o=>xa108OrderInWindow(o,'created'));
+ const approved=rows.filter(o=>o.status==='APPROVED');
+ const refunded=rows.filter(o=>o.status==='REFUNDED');
+ const waiting=rows.filter(o=>o.status==='PENDING'||o.status==='EXPIRED'||o.status==='CANCELLED');
+ // Search should locate a matching loaded order even if the selected date/status filter is narrower.
+ // The period selector still controls server fetching; an explicit full-history action is shown below.
+ const filtered=historyMode==='sales'?approved:historyMode==='returns'?refunded:historyMode==='waiting'?waiting:rows;
+ const matched=v62Search.trim()?v62AllOrders.filter(v62OrderFullMatch):filtered.filter(v62OrderFullMatch);
+ const filterItems=[['all','전체',rows.length],['sales','판매완료',approved.length],['returns','반환',refunded.length],['waiting','대기·만료',waiting.length]];
+ el.innerHTML= `<div class="xa196-history-stats"><div><span>판매완료</span><strong>${approved.length}</strong></div><div><span>반환</span><strong>${refunded.length}</strong></div><div><span>접수·만료</span><strong>${waiting.length}</strong></div></div>`+
+ `<div class="xa196-history-modes" role="group" aria-label="거래내역 상태">${filterItems.map(([key,name,count])=>`<button type="button" class="xa196-filter ${historyMode===key?'is-active':''}" aria-pressed="${historyMode===key}" onclick='xa196Admin.history(${inlineJsArg(key)})'>${name} ${count}</button>`).join('')}</div>`+
+ `<p class="xa196-history-note">판매완료와 오늘 거래 이력을 통합했습니다. 조회 기간은 위에서 변경할 수 있습니다.</p>`+
+ `<details class="xa196-sold-list"><summary>오늘 판매된 X 아이디 목록 · 펼쳐보기</summary>${xa178SoldListHtml()}</details>`+
+ (matched.length?matched.map(o=>v62OrderCard(o,o.status==='APPROVED'?'sales':'history')).join(''):v62Empty('조건에 맞는 거래내역이 없습니다.','검색 또는 상태·기간을 변경해 주세요.'));
+ if(window.lucide)lucide.createIcons();
+};
+// Existing data-fetch, approval, receipt, mail, stock RPC, and order detail logic are untouched.
+})();
+</script>
+
+<style id="xa197-admin-search-style">
+#admin-console-modal .xa197-search-navigation{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 9px;margin:1px 0 5px;border:1px solid #d7e3e9;border-radius:9px;background:#f5f8fa;color:#637b8a;font-size:10px;line-height:1.45}
+#admin-console-modal .xa197-search-navigation.hidden{display:none!important}
+#admin-console-modal .xa197-search-navigation strong{color:#3e4e5e;font-weight:850}
+#admin-console-modal .xa197-search-navigation button{border:1px solid #cedce4;background:#fff;border-radius:7px;color:#3e4e5e;padding:5px 8px;min-height:28px;font-size:10px;font-weight:800;cursor:pointer}
+#admin-console-modal .xa197-search-navigation button:hover{background:#e5ebef}
+#admin-console-modal .xa197-search-navigation button:focus-visible{outline:2px solid #829baa;outline-offset:2px}
+#admin-console-modal .xa197-search-navigation small{font-size:9px;color:#6c828f}
+@media(max-width:390px){#admin-console-modal .xa197-search-navigation{padding:6px;gap:4px}#admin-console-modal .xa197-search-navigation button{font-size:9.5px;padding:4px 6px}}
+</style>
+<script id="xa197-admin-search-script">
+// Admin panel search navigation; values are never printed to DOM or stored outside the current input.
+function xa197RenderSearchNavigation(){
+  const host=document.getElementById('xa197-search-navigation');
+  if(!host)return;
+  host.replaceChildren();
+  const q=String(v62Search||'').trim();
+  if(!q){host.classList.add('hidden');return;}
+  host.classList.remove('hidden');
+  const text=document.createElement('strong');text.textContent='검색 결과';host.appendChild(text);
+  // Search only the data already fetched under the current administrator session.
+  const orders=v62LastOrdersSuccess?v62AllOrders.filter(o=>xa197OrderIdentifierMatch(o,q)):[];
+  const linked=xa197LinkedStockKeys(q);
+  const stock=v62LastStockSuccess?v62AllStock.filter(s=>xa197StockMatchesSearch(s,linked,q)):[];
+  const pending=orders.filter(o=>v63IsVisiblePending(o)).length;
+  const history=orders.length-pending;
+  const eligibleStock=stock.filter(s=>s.is_used!==true).length;
+  const mk=(label,target)=>{
+    const btn=document.createElement('button');btn.type='button';btn.textContent=label;
+    btn.addEventListener('click',()=>{
+      if(target==='history' && xa108Period!=='all'){
+        // Switch directly, preserving the user's search query; don't fetch all history unless requested.
+        xa108PeriodSearch.history=q;
+        switchAdminTab('history');
+      }else{xa108PeriodSearch[target]=q;switchAdminTab(target);}
+    });host.appendChild(btn);
+  };
+  if(pending)mk(`승인 대기 ${pending}`, 'orders');
+  if(history)mk(`거래내역 ${history}`, 'history');
+  if(eligibleStock)mk(`재고 ${eligibleStock}`, 'stock');
+  if(!orders.length && !stock.length){
+    const hint=document.createElement('span');hint.textContent='현재 불러온 기록에서 일치하는 항목이 없습니다.';host.appendChild(hint);
+  }
+  if(xa108Period!=='all'){
+    const all=document.createElement('button');all.type='button';all.textContent='전체 기간 검색';
+    all.addEventListener('click',()=>{
+      xa108PeriodSearch.history=q;
+      switchAdminTab('history');
+      const periodSelect=document.getElementById('xa108-period');
+      if(periodSelect)periodSelect.value='all';
+      xa108ChangePeriod('all');
+    });host.appendChild(all);
+  }
+  const note=document.createElement('small');note.textContent='조회코드는 완전 일치 검색 · 불러온 데이터 기준';host.appendChild(note);
+}
+</script>
+
+
+<style id="xa198-mobile-manager-design">
+/* v198: one-hand mobile admin; existing auth, RPC, orders, inventory, mail, filtering unchanged. */
+#admin-console-modal{--xa198-ink:#3e4e5e;--xa198-line:#dce5e9;--xa198-muted:#6d808a}
+#admin-console-modal .xa62-shell{position:relative!important;display:flex!important;flex-direction:column!important;background:#f8fbfa!important}
+#admin-console-modal .xa62-header{padding:10px 12px 8px!important;background:#fff!important;border-bottom:1px solid #e2e9ec!important;min-height:52px!important;flex-shrink:0!important}
+#admin-console-modal .xa62-kicker{font-size:9px!important;color:#6f8b87!important;line-height:1.2!important}
+#admin-console-modal .xa112-day-counter,#admin-console-modal #xa118-build-tag{display:none!important}
+#admin-console-modal .xa62-head-title h3{font-size:17px!important;line-height:1.25!important;letter-spacing:-.035em!important;color:#253f4b!important}
+#admin-console-modal .xa62-head-actions{gap:5px!important;align-items:center!important}
+#admin-console-modal .xa62-head-actions>.xa62-icon-btn{width:36px!important;height:36px!important;min-width:36px!important;border-radius:10px!important;border:1px solid #e2e9ec!important;background:#f6f9fa!important;color:#3e4e5e!important}
+#admin-console-modal .xa62-head-actions>.xa62-icon-btn svg{width:17px!important;height:17px!important}
+#admin-console-modal .xa198-more{position:relative;z-index:35;flex:0 0 36px}
+#admin-console-modal .xa198-more>summary{list-style:none;display:grid;place-items:center;cursor:pointer;width:36px;height:36px;border:1px solid #e2e9ec;background:#f6f9fa;border-radius:10px;color:#3e4e5e}
+#admin-console-modal .xa198-more>summary::-webkit-details-marker{display:none}
+#admin-console-modal .xa198-more-dots{display:inline-block;font-size:23px;line-height:.7;letter-spacing:1px;font-weight:900;transform:translateY(-5px)}
+#admin-console-modal .xa198-more-panel{position:absolute;right:0;top:calc(100% + 7px);width:160px;background:#fff;border:1px solid #d9e3e8;border-radius:12px;padding:5px;box-shadow:0 15px 45px rgba(22,45,62,.19);display:grid;gap:3px}
+#admin-console-modal .xa198-more-panel>.xa62-icon-btn{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;min-height:43px!important;height:auto!important;width:100%!important;background:#fff!important;border:0!important;box-shadow:none!important;border-radius:8px!important;padding:8px 10px!important;color:#354f5c!important}
+#admin-console-modal .xa198-more-panel>.xa62-icon-btn:hover{background:#f0f4f6!important}
+#admin-console-modal .xa198-more-panel>.xa62-icon-btn svg{width:16px!important;height:16px!important;flex-shrink:0}
+#admin-console-modal .xa198-menu-text{display:inline!important;font-size:12px!important;font-weight:750!important;white-space:nowrap}
+/* Three slim numeric summaries, visible while handling orders or inventory. */
+#admin-console-modal .xa62-kpis{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;padding:6px 10px 1px!important;flex-shrink:0!important;background:#f8fbfa!important}
+#admin-console-modal .xa62-kpi{display:flex!important;flex-direction:row!important;gap:5px!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:32px!important;padding:5px 3px!important;border-radius:8px!important;background:#fff!important;border:1px solid #dce5e9!important;box-shadow:none!important}
+#admin-console-modal .xa62-kpi>span{font-size:9.5px!important;line-height:1.2!important;white-space:nowrap!important;color:#617582!important}
+#admin-console-modal .xa62-kpi>b{font-size:14px!important;line-height:1.15!important;font-weight:900!important;color:#304a59!important;font-variant-numeric:tabular-nums!important}
+#admin-console-modal .xa62-kpi-amber{display:none!important}
+#admin-console-modal .xa108-overview{margin:4px 10px 3px!important;padding:5px 9px!important;min-height:25px!important;line-height:1.25!important;font-size:9.5px!important;flex-shrink:0!important;background:#f2f7f5!important;border:1px solid #e0eae5!important;border-radius:8px!important;color:#698177!important}
+/* Main search works on every tab; do not grow when the keyboard opens. */
+#admin-console-modal .xa62-toolbar{padding:7px 10px 6px!important;gap:6px!important;background:#f8fbfa!important;flex-shrink:0!important}
+#admin-console-modal .xa62-searchbox{min-height:42px!important;height:42px!important;border:1px solid #d5e1e7!important;background:#fff!important;border-radius:10px!important;box-shadow:none!important}
+#admin-console-modal .xa62-searchbox input{font-size:16px!important;min-width:0!important;padding:0!important;color:#283e4a!important}
+#admin-console-modal .xa62-searchbox input::placeholder{font-size:11px!important;color:#91a2ad!important;opacity:1!important}
+#admin-console-modal .xa62-searchbox svg{width:16px!important;height:16px!important;flex:0 0 16px!important;color:#708795!important}
+#admin-console-modal .xa62-toolbar select,#admin-console-modal #xa157-open-stock-import{min-height:42px!important;height:42px!important;border-radius:10px!important;border:1px solid #d5e1e7!important;background:#fff!important;color:#3e4e5e!important;font-weight:800!important;font-size:10px!important}
+#admin-console-modal #xa157-open-stock-import{background:#3e4e5e!important;color:#fff!important;border-color:#3e4e5e!important;padding:0 9px!important;white-space:nowrap!important}
+#admin-console-modal .xa197-search-navigation{margin:2px 10px 5px!important;padding:8px!important;max-height:94px!important;overflow:auto!important;background:#f3f7f9!important}
+/* Keep scrollable area fluid; all records fit available height. */
+#admin-console-modal .xa62-scroll{flex:1 1 auto!important;min-height:0!important;overscroll-behavior:contain!important;padding:5px 10px 12px!important;background:#f8fbfa!important;scrollbar-width:thin!important}
+#admin-console-modal .xa62-view{gap:6px!important;min-height:0!important}
+#admin-console-modal .xa62-footer{padding:4px 11px!important;min-height:20px!important;line-height:1.25!important;font-size:9px!important;background:#f8fbfa!important;border-color:#e5edf0!important;flex-shrink:0!important;gap:6px!important}
+#admin-console-modal .xa62-footer span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Thumb-friendly bottom navigation, no duplicated buttons or hidden extra pages. */
+#admin-console-modal .xa62-tabbar{flex:0 0 auto!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;padding:7px 10px calc(7px + env(safe-area-inset-bottom,0px))!important;background:#fff!important;border-top:1px solid #dce5e9!important;border-bottom:0!important;box-shadow:0 -5px 20px rgba(34,61,76,.045)!important}
+#admin-console-modal .xa62-tabbar button{min-height:49px!important;border:1px solid transparent!important;border-radius:11px!important;background:#f5f8f9!important;color:#5b7482!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;padding:8px 5px!important;font-size:11px!important;line-height:1.15!important;font-weight:850!important;box-shadow:none!important}
+#admin-console-modal .xa62-tabbar button .xa72-admin-icon{display:grid!important;place-items:center!important;width:17px!important;height:17px!important}
+#admin-console-modal .xa62-tabbar button .xa72-admin-icon svg{width:16px!important;height:16px!important}
+#admin-console-modal .xa62-tabbar button.is-active{background:#3e4e5e!important;color:#fff!important;border-color:#3e4e5e!important}
+#admin-console-modal #adm-tab-sales{display:none!important}
+/* Chips, stock rows: horizontal filters, 44px+ usable touch targets */
+#admin-console-modal .xa196-stock-modes,#admin-console-modal .xa196-history-modes{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto!important;overscroll-behavior-x:contain!important;scrollbar-width:none!important;margin:2px 0 9px!important;padding:1px 1px 3px!important}
+#admin-console-modal .xa196-stock-modes::-webkit-scrollbar,#admin-console-modal .xa196-history-modes::-webkit-scrollbar{display:none}
+#admin-console-modal .xa196-filter{flex:0 0 auto!important;min-height:37px!important;padding:7px 11px!important;font-size:10px!important;border-radius:9px!important;background:#fff!important;border:1px solid #dbe5e9!important}
+#admin-console-modal .xa196-filter.is-active{background:#3e4e5e!important;border-color:#3e4e5e!important;color:white!important}
+#admin-console-modal .xa196-inventory-summary{padding:0 1px 2px!important;font-size:10px!important}
+#admin-console-modal .xa196-select-tools{margin:0 0 5px!important;font-size:10px!important;gap:5px!important}
+#admin-console-modal .xa196-select-tools button{min-height:35px!important;padding:7px 8px!important;border:1px solid #d7e1e6!important;border-radius:8px!important;background:#fff!important;text-decoration:none!important;color:#3e4e5e!important;font-size:10px!important;white-space:nowrap!important}
+#admin-console-modal .xa196-stock-list{gap:7px!important}
+#admin-console-modal .xa196-stock-row{min-height:57px!important;border-radius:12px!important;padding:7px 9px!important;gap:9px!important;align-items:center!important;box-shadow:none!important}
+#admin-console-modal .xa196-stock-check{width:29px!important;min-height:43px!important;flex-basis:29px!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important}
+#admin-console-modal .xa196-check{width:20px!important;height:20px!important;accent-color:#3e4e5e!important;cursor:pointer!important}
+#admin-console-modal .xa196-stock-disclosure>summary{min-height:44px!important;padding:2px 0!important;gap:7px!important}
+#admin-console-modal .xa196-stock-label{gap:4px!important}
+#admin-console-modal .xa196-stock-label strong{font-size:12px!important;color:#283f4d!important}
+#admin-console-modal .xa196-stock-label small{font-size:10px!important;color:#7a8b95!important}
+#admin-console-modal .xa196-state{font-size:9px!important;border-radius:7px!important;padding:6px 7px!important}
+#admin-console-modal .xa196-expand-icon{font-size:16px!important}
+#admin-console-modal .xa196-hidden-tools{margin-top:9px!important}
+#admin-console-modal .xa196-hidden-tools>summary{min-height:43px!important;padding:10px 12px!important;font-size:11px!important}
+/* On mobile, a selection dock sits by the bottom tabs; its actions remain the original RPC-bound buttons. */
+@media(max-width:640px){
+  #admin-console-modal.xa62-backdrop{padding:0!important;align-items:stretch!important}
+  #admin-console-modal .xa62-shell{width:100%!important;max-width:100%!important;height:100dvh!important;max-height:100dvh!important;border:0!important;border-radius:0!important;overflow:hidden!important}
+  #admin-console-modal .xa62-header{padding:calc(9px + env(safe-area-inset-top,0px)) 10px 8px!important}
+  #admin-console-modal .xa62-tabbar button{font-size:10.5px!important;gap:5px!important}
+  /* Full-width search avoids truncated lookup codes; stock tools get a tidy second row. */
+  #admin-console-modal .xa62-toolbar{display:grid!important;grid-template-columns:1fr auto!important;align-items:center!important;gap:6px!important}
+  #admin-console-modal .xa62-searchbox{grid-column:1/-1!important;width:100%!important}
+  #admin-console-modal #xa157-open-stock-import{grid-column:1!important;width:max-content!important;min-width:100px!important}
+  #admin-console-modal .xa62-toolbar select:not(.hidden){grid-column:2!important;min-width:94px!important;max-width:160px!important;justify-self:end!important}
+  #admin-console-modal .xa196-bulkbar:not([hidden]){position:fixed!important;z-index:90!important;bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;left:50%!important;transform:translateX(-50%)!important;width:calc(100vw - 18px)!important;max-width:430px!important;margin:0!important;padding:10px!important;border:1px solid #bdccd6!important;border-radius:14px!important;background:#f1f5f7!important;box-shadow:0 12px 34px rgba(38,62,77,.20)!important}
+  #admin-console-modal .xa196-bulk-actions button{min-height:44px!important;font-size:11px!important}
+  #admin-console-modal .xa62-scroll:has(.xa196-bulkbar:not([hidden])){padding-bottom:145px!important}
+  #admin-console-modal .xa62-order,#admin-console-modal .xa62-stockcard{border-radius:12px!important}
+  #admin-console-modal .xa62-btn{min-height:41px!important}
+  #xa157-import-overlay .xa157-import-dialog{width:100%!important;max-width:100%!important;max-height:95dvh!important;border-radius:15px 15px 0 0!important;align-self:flex-end!important}
+  #xa157-import-overlay .xa157-import-actions button{min-height:45px!important}
+}
+@media(max-width:350px){#admin-console-modal .xa62-kpi>span{font-size:8.5px!important}#admin-console-modal .xa62-tabbar button{font-size:9.7px!important}#admin-console-modal .xa62-stock-label small{font-size:9px!important}#admin-console-modal .xa196-filter{padding:7px 8px!important}}
+@media(prefers-reduced-motion:reduce){#admin-console-modal .xa196-stock-row,#admin-console-modal .xa62-tabbar button{transition:none!important}}
+</style>
+
+<script id="xa198-mobile-manager-interaction">
+(function(){
+  const menu=document.getElementById('xa198-more');
+  if(!menu)return;
+  document.addEventListener('pointerdown',function(e){if(menu.open&&!menu.contains(e.target))menu.open=false;},{passive:true});
+  menu.querySelectorAll('button').forEach(function(btn){btn.addEventListener('click',function(){menu.open=false;});});
+  const nav=document.querySelector('#admin-console-modal .xa62-tabbar');
+  if(nav)nav.addEventListener('click',function(){menu.open=false;});
+})();
 </script>
 </body>
 </html>
