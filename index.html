@@ -2113,18 +2113,41 @@ body>.ambient-bg{display:none!important}
 <div class="xa-modal-panel w-full p-5 space-y-3.5" style="max-width:320px">
 <div class="text-center space-y-1">
 <div class="xa-modal-kicker">관리자 인증</div>
-<h4 class="xa-modal-title" style="font-size:17px">관리자 인증번호 입력</h4>
-<p class="text-[11px]" style="color:#8998a6">최소 6자리의 인증 코드를 입력하세요.</p>
+<h4 class="xa-modal-title" style="font-size:17px">관리자 비밀번호 입력</h4>
+<p class="text-[11px]" style="color:#8998a6">1단계 비밀번호 확인 후 구글 OTP 6자리를 입력합니다.</p>
 </div>
 <div class="space-y-1.5">
 <input autocomplete="current-password" class="w-full x-input mono text-center text-lg font-black" id="admin-password-input" onkeydown="if(event.key==='Enter')loginAdmin()" placeholder="••••••" type="password"/>
-<div class="hidden xa-err" id="admin-login-err">PIN 번호가 일치하지 않습니다.</div>
+<div class="hidden xa-err" id="admin-login-err">관리자 비밀번호를 확인해 주세요.</div>
 </div>
 <div class="xa-modal-actions" style="grid-template-columns:1fr 1fr">
 <button class="x-btn-dark" onclick="closeAdminLoginModal()" type="button">취소</button>
 <button class="x-btn-white" id="btn-admin-login" onclick="loginAdmin()" type="button">인증 및 열기</button>
 </div>
 </div>
+</div>
+<!-- Google Authenticator TOTP · Supabase MFA (v199) -->
+<div id="xa199-mfa-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="xa199-title">
+ <div class="xa199-card">
+  <div class="xa199-head">
+   <div><span class="xa199-kicker">ADMIN · 2단계 보안</span><h3 id="xa199-title">구글 OTP 인증</h3></div>
+   <button type="button" class="xa199-x" onclick="xa199CloseMFA()" aria-label="닫기">×</button>
+  </div>
+  <p class="xa199-hint" id="xa199-instructions">인증 정보를 불러오는 중입니다…</p>
+  <div id="xa199-setup" hidden>
+   <div class="xa199-setup-row"><img id="xa199-qr" alt="구글 OTP 등록 QR코드 (다른 기기로 스캔)" />
+    <div><strong>처음 1회 등록</strong><small>아이폰 한 대로 등록한다면 아래 등록키를 복사해 구글 OTP 앱에서 ‘설정 키 입력’을 선택하세요.</small></div>
+   </div>
+   <label class="xa199-key-caption" for="xa199-secret">수동 등록키 (외부 공유 금지)</label>
+   <div class="xa199-key-line"><input id="xa199-secret" type="text" readonly autocomplete="off" spellcheck="false" aria-label="수동 등록키"/><button type="button" id="xa199-copy" onclick="xa199CopySecret()">복사</button></div>
+  </div>
+  <label class="xa199-code-label" for="xa199-code">구글 OTP 앱의 6자리 코드</label>
+  <input id="xa199-code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" onkeydown="if(event.key==='Enter')xa199VerifyCode()" aria-label="구글 OTP 인증번호" />
+  <p class="xa199-error" id="xa199-error" role="alert" hidden></p>
+  <button type="button" class="xa199-submit" id="xa199-submit" onclick="xa199VerifyCode()">6자리 인증 후 관리자 열기</button>
+  <button type="button" class="xa199-cancel" onclick="xa199CloseMFA()">취소</button>
+  <p class="xa199-foot">인증 코드는 Supabase에서 확인해요. 등록키는 저장하거나 다른 사람에게 전달하지 마세요.</p>
+ </div>
 </div>
 <!-- v162: Admin performance/security updated, legacy 1-column design kept unchanged. -->
 <!-- v62: mobile-width-only manager (same UI on phones and desktop) -->
@@ -4203,15 +4226,21 @@ async function pasteManualCode() {
 // ==========================================
 async function openAdminModal() {
   if (!supabaseClient) { alert('관리자 서버에 연결할 수 없습니다.'); return; }
-  // 이미 세션이 있는지 확인 (자동 로그인)
-  const { data: { session } } = await supabaseClient.auth.getSession();
-  if (session) {
-    openAdminConsole();
-  } else {
-    document.getElementById('admin-login-err').classList.add('hidden');
-    document.getElementById('admin-password-input').value = '';
-    document.getElementById('admin-login-modal').classList.remove('hidden');
-    setTimeout(() => document.getElementById('admin-password-input')?.focus(), 80);
+  try {
+    const { data: { session }, error } = await supabaseClient.auth.getSession();
+    if (error) throw error;
+    if (session) {
+      // A password-only session is not enough: always check the MFA assurance level.
+      await xa199RequireMFA();
+    } else {
+      xa199CloseMFA();
+      document.getElementById('admin-login-err').classList.add('hidden');
+      document.getElementById('admin-password-input').value = '';
+      document.getElementById('admin-login-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('admin-password-input')?.focus(), 80);
+    }
+  } catch (error) {
+    alert('관리자 인증 상태를 확인할 수 없습니다. 다시 로그인해 주세요.');
   }
 }
 
@@ -4220,39 +4249,36 @@ function closeAdminLoginModal() {
 }
 
 async function loginAdmin() {
-  // 사용자는 PIN만 입력하지만, 서버 인증을 위해 백그라운드에서 고정 이메일 사용
   const email = 'admin@xaccount.com';
   const password = document.getElementById('admin-password-input').value.trim();
   const errEl = document.getElementById('admin-login-err');
   const btn = document.getElementById('btn-admin-login');
-
-  if (!password) {
-    errEl.classList.remove('hidden');
-    errEl.innerText = 'PIN 번호를 입력해 주세요.';
-    return;
-  }
-
+  if (!password) { errEl.classList.remove('hidden'); errEl.textContent = '관리자 비밀번호를 입력해 주세요.'; return; }
   btn.disabled = true;
-  btn.innerText = '인증 중...';
+  btn.textContent = '인증 중…';
   errEl.classList.add('hidden');
-
-  // Supabase Auth로 진짜 안전한 서버 인증 수행
-  let data = null, error = null;
   try {
-    ({ data, error } = await supabaseClient.auth.signInWithPassword({ email, password }));
-  } catch (e) {
-    error = e;
-  }
-
-  btn.disabled = false;
-  btn.innerText = '인증 및 열기';
-
-  if (error || !data.session) {
-    errEl.classList.remove('hidden');
-    errEl.innerText = '인증 실패: PIN 번호가 일치하지 않습니다.';
-  } else {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error || !data?.session || String(data?.user?.email || '').toLowerCase() !== email) {
+      throw new Error('관리자 인증에 실패했습니다.');
+    }
+    document.getElementById('admin-password-input').value = '';
     closeAdminLoginModal();
-    openAdminConsole();
+    // Never enter the console until the real Supabase MFA challenge is verified.
+    await xa199RequireMFA();
+  } catch (error) {
+    // If the initial password failed, the login popup is still visible.
+    if (!document.getElementById('admin-login-modal').classList.contains('hidden')) {
+      errEl.classList.remove('hidden');
+      errEl.textContent = '비밀번호가 올바르지 않거나 로그인할 수 없습니다.';
+    } else if (document.getElementById('xa199-mfa-modal')?.classList.contains('hidden')) {
+      document.getElementById('admin-login-modal').classList.remove('hidden');
+      errEl.classList.remove('hidden');
+      errEl.textContent = '추가 인증을 시작하지 못했습니다. 다시 시도해 주세요.';
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '인증 및 열기';
   }
 }
 
@@ -4266,10 +4292,23 @@ async function logoutAdmin() {
 }
 
 async function openAdminConsole() {
-  // 전체 계정 정보는 관리자 인증된 세션에만 표시합니다.
+  // Client UI gate only. Database RLS and SECURITY DEFINER RPCs must separately enforce AAL2.
   const {data, error} = await supabaseClient.auth.getUser();
   if (error || String(data?.user?.email || '').toLowerCase() !== 'admin@xaccount.com') {
     alert('관리자 계정 인증 후 조회할 수 있습니다.');
+    return;
+  }
+  let level;
+  try {
+    const assurance = await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assurance.error) throw assurance.error;
+    level = assurance.data?.currentLevel;
+  } catch (error) {
+    alert('2단계 인증 상태를 확인하지 못했습니다.');
+    return;
+  }
+  if (level !== 'aal2') {
+    await xa199RequireMFA();
     return;
   }
   document.getElementById('admin-console-modal').classList.remove('hidden');
@@ -10052,5 +10091,154 @@ function xa197RenderSearchNavigation(){
   if(nav)nav.addEventListener('click',function(){menu.open=false;});
 })();
 </script>
+
+<style id="xa199-google-otp-style">
+#xa199-mfa-modal{position:fixed;z-index:3000;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(6,13,21,.86);backdrop-filter:blur(10px);color:#263e4e}
+#xa199-mfa-modal.hidden{display:none!important}
+#xa199-mfa-modal .xa199-card{width:min(100%,380px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;border-radius:18px;background:#fff;border:1px solid #cbd8e0;box-shadow:0 20px 80px rgba(0,0,0,.33);padding:18px;display:grid;gap:12px}
+#xa199-mfa-modal .xa199-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#xa199-mfa-modal .xa199-kicker{color:#7d909d;font-weight:850;font-size:10px;letter-spacing:.09em}
+#xa199-mfa-modal h3{font-size:19px;font-weight:900;margin:2px 0 0;color:#2b4556}
+#xa199-mfa-modal .xa199-x{width:36px;height:36px;flex-shrink:0;font-size:25px;line-height:1;color:#657784;border:1px solid #e2e8ed;border-radius:10px;background:#f7f9fa}
+#xa199-mfa-modal .xa199-hint{font-size:12px;line-height:1.55;color:#516979;margin:0}
+#xa199-mfa-modal .xa199-setup-row{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:#f4f7f9;border:1px solid #e4ecf1}
+#xa199-mfa-modal .xa199-setup-row>img{width:100px;height:100px;object-fit:contain;border-radius:7px;background:white;border:1px solid #dbe5ea;padding:3px}
+#xa199-mfa-modal .xa199-setup-row div{flex:1;min-width:0}
+#xa199-mfa-modal .xa199-setup-row strong{display:block;font-size:12px;color:#274456;margin-bottom:4px}
+#xa199-mfa-modal .xa199-setup-row small{display:block;font-size:11px;line-height:1.6;color:#6e808b}
+#xa199-mfa-modal .xa199-key-caption,#xa199-mfa-modal .xa199-code-label{font-size:11px;font-weight:850;color:#526978;display:block;margin-bottom:6px}
+#xa199-mfa-modal .xa199-key-line{display:flex;gap:6px}
+#xa199-mfa-modal input{width:100%;min-width:0;background:#f7fafb;border:1px solid #cbd9e1;color:#294451;border-radius:10px;padding:10px 12px;outline-color:#768e9e}
+#xa199-mfa-modal #xa199-secret{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.02em}
+#xa199-mfa-modal #xa199-copy{border:1px solid #d0dce4;border-radius:9px;color:#304e60;background:#edf3f6;padding:8px 12px;font-size:12px;font-weight:800;min-height:42px}
+#xa199-mfa-modal #xa199-code{text-align:center;font:800 23px/1.2 ui-monospace,monospace;letter-spacing:9px;min-height:48px}
+#xa199-mfa-modal .xa199-error{font-size:11px;color:#b44342;background:#fff3f2;padding:9px;border-radius:8px;margin:0}
+#xa199-mfa-modal .xa199-submit{min-height:48px;background:#3E4E5E;border:none;border-radius:11px;color:white;font-size:13px;font-weight:850}
+#xa199-mfa-modal .xa199-submit:disabled{opacity:.55}
+#xa199-mfa-modal .xa199-cancel{min-height:38px;color:#617889;background:transparent;border:0;font-size:12px;font-weight:800}
+#xa199-mfa-modal .xa199-foot{margin:0;color:#84949e;font-size:10px;line-height:1.55;text-align:center}
+#xa199-mfa-modal #xa199-setup[hidden],#xa199-mfa-modal .xa199-error[hidden]{display:none!important}
+@media(max-width:390px){#xa199-mfa-modal .xa199-card{padding:14px;gap:10px}#xa199-mfa-modal .xa199-setup-row>img{width:84px;height:84px}}
+</style>
+<script id="xa199-google-otp-integration">
+// Supabase Auth MFA; QR + secret only exist in RAM during first-time enrollment.
+// Important: client-side gates do NOT replace RLS and SECURITY DEFINER RPC checks on Supabase.
+let xa199FactorId = '';
+let xa199SetupMode = false;
+let xa199GateBusy = false;
+let xa199VerifyBusy = false;
+function xa199ShowError(message){
+  const el=document.getElementById('xa199-error');
+  if(el){el.textContent=String(message||'인증 중 문제가 발생했습니다.');el.hidden=false;}
+}
+function xa199ClearError(){const el=document.getElementById('xa199-error');if(el){el.textContent='';el.hidden=true;}}
+function xa199CloseMFA(){
+  document.getElementById('xa199-mfa-modal')?.classList.add('hidden');
+  const secret=document.getElementById('xa199-secret'); if(secret)secret.value='';
+  const img=document.getElementById('xa199-qr'); if(img)img.removeAttribute('src');
+  const code=document.getElementById('xa199-code'); if(code)code.value='';
+  xa199FactorId='';xa199SetupMode=false;xa199ClearError();
+}
+async function xa199CopySecret(){
+  const secret=document.getElementById('xa199-secret')?.value||'';
+  if(!secret)return;
+  try {
+    await navigator.clipboard.writeText(secret);
+    const btn=document.getElementById('xa199-copy');if(btn)btn.textContent='복사됨';
+  } catch(e) {xa199ShowError('자동 복사가 차단됐습니다. 등록키를 길게 눌러 직접 복사해 주세요.');}
+}
+async function xa199RequireMFA(){
+  if(xa199GateBusy)return;
+  xa199GateBusy=true;
+  const modal=document.getElementById('xa199-mfa-modal');
+  try {
+    if(!supabaseClient?.auth?.mfa)throw new Error('서버 인증 기능을 불러오지 못했습니다.');
+    const identity=await supabaseClient.auth.getUser();
+    if(identity.error||String(identity.data?.user?.email||'').toLowerCase()!=='admin@xaccount.com'){
+      throw new Error('관리자 비밀번호 인증이 필요합니다.');
+    }
+    const assurance=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(assurance.error)throw assurance.error;
+    if(assurance.data?.currentLevel==='aal2'){
+      xa199CloseMFA();
+      await openAdminConsole();
+      return;
+    }
+    modal.classList.remove('hidden');
+    xa199ClearError();
+    document.getElementById('xa199-code').value='';
+    document.getElementById('xa199-copy').textContent='복사';
+    document.getElementById('xa199-instructions').textContent='추가 인증 상태 확인 중…';
+    document.getElementById('xa199-setup').hidden=true;
+    const factors=await supabaseClient.auth.mfa.listFactors();
+    if(factors.error)throw factors.error;
+    const verified=(factors.data?.totp||[]).filter(f=>f.status==='verified');
+    if(verified.length){
+      xa199SetupMode=false;
+      xa199FactorId=verified[0].id;
+      document.getElementById('xa199-title').textContent='구글 OTP 인증';
+      document.getElementById('xa199-instructions').textContent='구글 OTP 앱에서 X ACCOUNT 관리자 항목의 6자리 인증번호를 입력하세요.';
+      document.getElementById('xa199-submit').textContent='인증 후 관리자 열기';
+    } else {
+      // A brand-new admin account must enroll a factor before it can enter the console.
+      // Unverified factors are not valid for sign-in and can't bypass this screen.
+      xa199SetupMode=true;
+      document.getElementById('xa199-title').textContent='구글 OTP 최초 등록';
+      document.getElementById('xa199-instructions').textContent='아이폰 Google Authenticator 앱에서 + → 설정 키 입력을 선택하세요. 아래 등록키를 복사한 뒤 시간 기반으로 등록하면 됩니다.';
+      const enrollment=await supabaseClient.auth.mfa.enroll({factorType:'totp',friendlyName:'X ACCOUNT 관리자'});
+      if(enrollment.error)throw enrollment.error;
+      xa199FactorId=enrollment.data?.id||'';
+      const totp=enrollment.data?.totp||{};
+      if(!xa199FactorId || !totp.secret)throw new Error('등록키를 받지 못했습니다. 다시 시도해 주세요.');
+      document.getElementById('xa199-secret').value=totp.secret;
+      const qr=document.getElementById('xa199-qr');
+      if(qr){
+        const src=String(totp.qr_code||'');
+        if(src.startsWith('data:image/')) qr.src=src;
+        else if(src.trim().startsWith('<svg')) qr.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src);
+        else qr.removeAttribute('src');
+      }
+      document.getElementById('xa199-setup').hidden=false;
+      document.getElementById('xa199-submit').textContent='등록 완료 · 코드 확인';
+    }
+    setTimeout(()=>document.getElementById('xa199-code')?.focus(),100);
+  } catch(error) {
+    modal.classList.remove('hidden');
+    xa199ShowError('OTP 연결에 실패했습니다. 인증 상태 또는 Supabase MFA 설정을 확인해 주세요.');
+    document.getElementById('xa199-instructions').textContent='관리자 인증을 다시 시도해 주세요.';
+    // Never open the admin console when the MFA service is unavailable.
+  } finally {
+    if(document.getElementById('xa199-submit'))document.getElementById('xa199-submit').disabled=false;
+    xa199GateBusy=false;
+  }
+}
+async function xa199VerifyCode(){
+  if(xa199VerifyBusy)return;
+  const code=String(document.getElementById('xa199-code')?.value||'').trim();
+  if(!/^\d{6}$/.test(code)){xa199ShowError('6자리 숫자를 정확히 입력해 주세요.');return;}
+  if(!xa199FactorId){xa199ShowError('등록정보가 없습니다. 창을 닫고 다시 시작해 주세요.');return;}
+  xa199VerifyBusy=true;xa199ClearError();
+  const button=document.getElementById('xa199-submit');
+  button.disabled=true;button.textContent='OTP 확인 중…';
+  try {
+    const challenge=await supabaseClient.auth.mfa.challenge({factorId:xa199FactorId});
+    if(challenge.error||!challenge.data?.id)throw challenge.error||new Error('challenge_failed');
+    const verified=await supabaseClient.auth.mfa.verify({factorId:xa199FactorId,challengeId:challenge.data.id,code});
+    if(verified.error)throw verified.error;
+    const assurance=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(assurance.error||assurance.data?.currentLevel!=='aal2')throw new Error('MFA level not upgraded');
+    xa199CloseMFA();
+    await openAdminConsole();
+  } catch(error) {
+    xa199ShowError('인증번호를 확인할 수 없습니다. 구글 OTP의 최신 6자리 코드를 다시 입력해 주세요.');
+    document.getElementById('xa199-code').value='';
+  } finally {
+    xa199VerifyBusy=false;
+    button.disabled=false;
+    button.textContent=xa199SetupMode?'등록 완료 · 코드 확인':'인증 후 관리자 열기';
+  }
+}
+</script>
+
 </body>
 </html>
