@@ -2142,7 +2142,11 @@ body>.ambient-bg{display:none!important}
    <div class="xa199-key-line"><input id="xa199-secret" type="text" readonly autocomplete="off" spellcheck="false" aria-label="수동 등록키"/><button type="button" id="xa199-copy" onclick="xa199CopySecret()">복사</button></div>
   </div>
   <label class="xa199-code-label" for="xa199-code">구글 OTP 앱의 6자리 코드</label>
-  <input id="xa199-code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" onkeydown="if(event.key==='Enter')xa199VerifyCode()" aria-label="구글 OTP 인증번호" />
+  <div class="xa202-otp-entry">
+   <input id="xa199-code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" onpaste="xa202HandleOTPPaste(event)" onkeydown="if(event.key==='Enter')xa199VerifyCode()" aria-label="구글 OTP 인증번호" />
+   <button type="button" id="xa202-paste-otp" class="xa202-otp-paste" onclick="xa202PasteOTP()" aria-label="복사한 구글 OTP 인증번호 붙여넣기">붙여넣기</button>
+  </div>
+  <p class="xa202-otp-help" id="xa202-otp-help" aria-live="polite" hidden></p>
   <p class="xa199-error" id="xa199-error" role="alert" hidden></p>
   <button type="button" class="xa199-submit" id="xa199-submit" onclick="xa199VerifyCode()">6자리 인증 후 관리자 열기</button>
   <button type="button" class="xa199-cancel" onclick="xa199CloseMFA()">취소</button>
@@ -5434,6 +5438,7 @@ async function xa127ManageStock(stockId, action, button){
     if(error)throw error;
     if(!data?.success)throw new Error(data?.message||'서버에서 처리할 수 없다고 응답했습니다.');
     xa108NoteAction(exchange?'교환 지급 · 재고 차감':'판매 제외 재고 복구','#'+stockId);
+    if(exchange && window.xa200Archive)window.xa200Archive.invalidate();
     await loadAdminStock();
     showAdminFlash(exchange?`재고 #${stockId}: 교환 지급 처리 · 판매 가능 수량에서 제외했습니다.`:`재고 #${stockId}: 판매 가능 재고로 복구했습니다.`);
   }catch(err){
@@ -9774,38 +9779,79 @@ async function xa195CopyOrderNo(button){
 (function(){
 'use strict';
 const selected=new Map(); // stock id -> action eligibility when selected; identifiers only, no credentials.
-let inventoryMode='all', historyMode='all', toolsOpen=false, processing=false;
+let inventoryMode='available', selectionMode=false, historyMode='all', toolsOpen=false, processing=false;
+const exchangedById=new Map();
+let archiveLoaded=false, archiveLoading=false, archiveError='', archiveTooMany=false, archiveFetchedAt=0;
+function archiveRows(){return v62AllStock.filter(s=>s.is_used===true&&exchangedById.has(stockId(s)));}
+function excludedRows(){return v62AllStock.filter(s=>s.is_excluded===true&&!exchangedById.has(stockId(s)));}
+// Exchange history is read from the existing server audit table, never inferred from is_used.
+// Used stock without an exchange event is NOT labelled as an exchange.
+async function loadArchive(force=false){
+ if(archiveLoading || (!force&&archiveLoaded&&Date.now()-archiveFetchedAt<60000))return;
+ if(!supabaseClient){archiveError='서버 연결 상태를 확인해 주세요.';return;}
+ archiveLoading=true;archiveError='';archiveTooMany=false;
+ try{
+  const next=new Map();let ended=false;
+  for(let offset=0;offset<5000;offset+=500){
+   const {data,error}=await supabaseClient.from('xa_admin_events_v108')
+    .select('stock_id,created_at')
+    .eq('event_type','STOCK_EXCHANGE_ISSUED')
+    .order('created_at',{ascending:false})
+    .range(offset,offset+499);
+   if(error)throw error;
+   if(!Array.isArray(data))throw new Error('교환 기록 응답이 올바르지 않습니다.');
+   for(const ev of data){const id=String(ev.stock_id??'');if(id&&!next.has(id))next.set(id,ev.created_at||'');}
+   if(data.length<500){ended=true;break;}
+  }
+  archiveTooMany=!ended;
+  exchangedById.clear();for(const [id,when] of next)exchangedById.set(id,when);
+  archiveLoaded=true;archiveFetchedAt=Date.now();
+ }catch(e){archiveError=String(e?.message||'교환 작업 이력을 조회하지 못했습니다.').slice(0,130);archiveLoaded=false;}
+ finally{archiveLoading=false;if(v62Tab==='stock')renderV62Stock();}
+}
+window.xa200Archive={invalidate(){archiveLoaded=false;archiveFetchedAt=0;},refresh(){return loadArchive(true);}};
+
 const openRows=new Set();
 const MAX_BULK=30;
 const stockId=s=>String(s.id);
 const safeHtml=v=>escapeHTML(String(v??''));
 const stockAccount=s=>String(s.code||'').split(/-{4,}/)[0]||'계정 ID 확인 필요';
 const eligibleAction=(row,flag)=> flag==='available'?'EXCLUDE':flag==='excluded'?'RESTORE':null;
-function statusMeta(flag){return flag==='available'?'판매 가능':flag==='invalid'?'점검 필요':'판매 제외';}
+function statusMeta(flag){return ({available:'판매 가능',invalid:'점검 필요',excluded:'판매 제외',exchange:'교환 지급'})[flag]||'상태 확인';}
 function getRows(){
-  const linked=xa197LinkedStockKeys();
-  const available=v62AvailableStock.filter(s=>v62TypeMatch(s)&&xa197StockMatchesSearch(s,linked)&&xa121RowMatchesFilter(s,xa121State.filter)).map(s=>({s,flag:'available'}));
-  const bad=v62InvalidStock.filter(s=>v62TypeMatch(s)&&xa197StockMatchesSearch(s,linked)).map(s=>({s,flag:'invalid'}));
-  const excluded=v62AllStock.filter(s=>s.is_excluded===true&&v62TypeMatch(s)&&xa197StockMatchesSearch(s,linked)).map(s=>({s,flag:'excluded'}));
-  if(inventoryMode==='available')return available;
-  if(inventoryMode==='issues')return bad;
-  if(inventoryMode==='excluded')return excluded;
-  return [...bad,...available,...excluded];
+ const linked=xa197LinkedStockKeys();
+ const match=s=>v62TypeMatch(s)&&xa197StockMatchesSearch(s,linked);
+ if(inventoryMode==='available')return v62AvailableStock.filter(s=>match(s)&&xa121RowMatchesFilter(s,xa121State.filter)).map(s=>({s,flag:'available'}));
+ if(inventoryMode==='issues')return v62InvalidStock.filter(match).map(s=>({s,flag:'invalid'}));
+ if(inventoryMode==='exchange')return archiveRows().filter(match).map(s=>({s,flag:'exchange'}));
+ if(inventoryMode==='excluded')return excludedRows().filter(match).map(s=>({s,flag:'excluded'}));
+ return [];
+}
+function stockActions(s,flag,idArg){
+ const view=`<button type="button" onclick='openV109StockDetails(${idArg})'>상세정보</button>`;
+ const copy=`<button type="button" onclick='copyV62Stock(${idArg})'>원본 복사</button>`;
+ const mail=xa129HasMailbox(s.product_type,String(s.code||'').split(/-{4,}/))
+   ?`<button type="button" onclick='xa128OpenAdminInbox(${idArg},this)'>메일함 검사</button>`:'';
+ if(flag==='exchange')return `<p class="xa200-row-notice">교환 지급 완료 · 판매 재고로 복구할 수 없습니다.</p><div class="xa200-action-grid">${view}${copy}${mail}</div>`;
+ if(flag==='excluded')return `<div class="xa200-action-grid">${view}<button class="xa200-action-main" type="button" onclick='xa127ManageStock(${idArg},"RESTORE",this)'>판매 가능 복구</button>${copy}${mail}</div>`;
+ if(flag==='invalid')return `<p class="xa200-row-notice">${safeHtml(xa108StockProblem(s)||'중복 또는 연결 정보를 확인해 주세요.')}</p><div class="xa200-action-grid">${view}<button type="button" onclick='xa196Admin.holdProblem(${idArg},this)'>판매 보류</button>${copy}${mail}</div>`;
+ return `<div class="xa200-action-grid">${view}${copy}<button type="button" onclick='excludeV71Stock(${idArg},this)'>판매 제외</button></div><details class="xa200-secondary-actions"><summary>추가 작업 · 교환 지급 / 메일함</summary><div class="xa200-action-grid"><button class="xa200-exchange-action" type="button" onclick='xa127ManageStock(${idArg},"EXCHANGE",this)'>교환 지급 확정</button>${mail}</div></details>`;
 }
 function stockRow(s,flag){
-  const id=stockId(s);
-  const value=inlineJsArg(id);
-  const checked=selected.has(id)?' checked':'';
-  const eligible=eligibleAction(s,flag);
-  const check=eligible?`<label class="xa196-stock-check" title="재고 선택"><input class="xa196-check" aria-label="재고 #${safeHtml(id)} 선택" type="checkbox" data-xa196-stock="${safeHtml(id)}" onchange='xa196Admin.toggle(${value},this.checked)'${checked}></label>`:'<span class="xa196-stock-check" title="점검 대상은 개별 확인 후 처리">•</span>';
-  const name=stockAccount(s);
-  const prob=flag==='invalid'?(xa108StockProblem(s)||'판매/주문 중복 또는 데이터 연결 불일치'):'';
-  const open=openRows.has(id)?' open':'';
-  return `<div class="xa196-stock-row" data-state="${flag}" data-xa196-row="${safeHtml(id)}">${check}<details class="xa196-stock-disclosure" data-stock-id="${safeHtml(id)}" ontoggle='xa196Admin.expanded(${value},this.open)'${open}><summary><span class="xa196-stock-label"><strong>${safeHtml(name)}</strong><small>#${safeHtml(id)} · ${safeHtml(s.product_type||'재고')}${prob?' · '+safeHtml(prob):''}</small></span><span class="xa196-state">${statusMeta(flag)}</span><span class="xa196-expand-icon" aria-hidden="true">⌄</span></summary><div class="xa196-stock-expanded">${v62StockCard(s,flag)}${flag==='invalid'?`<button type="button" class="xa196-issue-action" onclick='xa196Admin.holdProblem(${value},this)'>문제 재고 판매 보류</button>`:''}</div></details></div>`;
+ const id=stockId(s),value=inlineJsArg(id),checked=selected.has(id)?' checked':'';
+ const eligible=eligibleAction(s,flag);
+ const check=selectionMode&&eligible
+  ? `<label class="xa196-stock-check" title="재고 선택"><input class="xa196-check" aria-label="재고 #${safeHtml(id)} 선택" type="checkbox" data-xa196-stock="${safeHtml(id)}" onchange='xa196Admin.toggle(${value},this.checked)'${checked}></label>`
+  : `<span class="xa200-row-marker" aria-hidden="true">${flag==='exchange'?'↗':flag==='excluded'?'▣':flag==='invalid'?'!':'•'}</span>`;
+ const name=stockAccount(s),open=openRows.has(id)?' open':'';
+ const when=flag==='exchange'?exchangedById.get(id):'';
+ let shortDate='';if(when){const d=new Date(when);if(!Number.isNaN(d.getTime()))shortDate=' · '+d.toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',year:'2-digit',month:'2-digit',day:'2-digit'});}
+ const description=`#${safeHtml(id)} · ${safeHtml(s.product_type||'재고')}${shortDate}`;
+ return `<div class="xa196-stock-row" data-state="${flag}" data-xa196-row="${safeHtml(id)}">${check}<details class="xa196-stock-disclosure" data-stock-id="${safeHtml(id)}" ontoggle='xa196Admin.expanded(${value},this.open)'${open}><summary><span class="xa196-stock-label"><strong>${safeHtml(name)}</strong><small>${description}</small></span><span class="xa196-state">${statusMeta(flag)}</span><span class="xa196-expand-icon" aria-hidden="true">⌄</span></summary><div class="xa196-stock-expanded">${stockActions(s,flag,value)}</div></details></div>`;
 }
 function controlsHtml(){
- const counts=[['all','전체',v62AvailableStock.length+v62InvalidStock.length+v62AllStock.filter(s=>s.is_excluded===true).length],['available','판매 가능',v62AvailableStock.length],['issues','점검 필요',v62InvalidStock.length],['excluded','판매 제외',v62AllStock.filter(s=>s.is_excluded===true).length]];
- return `<div class="xa196-stock-modes" role="group" aria-label="재고 상태 필터">${counts.map(([k,label,count])=>`<button type="button" class="xa196-filter ${inventoryMode===k?'is-active':''}" aria-pressed="${inventoryMode===k}" onclick='xa196Admin.mode(${inlineJsArg(k)})'>${label} ${count}</button>`).join('')}</div>`;
+ const counts=[['available','판매',v62AvailableStock.length],['issues','점검',v62InvalidStock.length],['excluded','제외',excludedRows().length],['exchange','교환',archiveLoaded?archiveRows().length:'—']];
+ return `<nav class="xa201-status-strip" aria-label="재고 상태별 분류">${counts.map(([key,label,count])=>`<button type="button" class="xa201-status-item ${inventoryMode===key?'is-current':''}" aria-pressed="${inventoryMode===key}" onclick='xa196Admin.mode(${inlineJsArg(key)})'><span>${label}</span><b>${count}</b></button>`).join('')}</nav>`;
 }
 function reconcile(){
  const live=new Set([...v62AvailableStock,...v62AllStock.filter(s=>s.is_excluded===true)].map(stockId));
@@ -9832,13 +9878,14 @@ window.xa196Admin={
   if(processing)return;
   const row=v62StockById.get(String(id));
   const eligible=row?.is_excluded===true?'RESTORE':v62AvailableStock.some(s=>stockId(s)===String(id))?'EXCLUDE':null;
-  if(checked&&eligible){if(selected.size>=MAX_BULK){showAdminFlash(`안전하게 한 번에 최대 ${MAX_BULK}개까지 선택할 수 있습니다.`,true);document.querySelectorAll('[data-xa196-stock]').forEach(el=>{if(el.dataset.xa196Stock===String(id))el.checked=false;});return;}selected.set(String(id),eligible);}
+  if(checked&&selectionMode&&eligible){if(selected.size>=MAX_BULK){showAdminFlash(`안전하게 한 번에 최대 ${MAX_BULK}개까지 선택할 수 있습니다.`,true);document.querySelectorAll('[data-xa196-stock]').forEach(el=>{if(el.dataset.xa196Stock===String(id))el.checked=false;});return;}selected.set(String(id),eligible);}
   else selected.delete(String(id));
   updateSelection();
  },
  expanded(id,isOpen){if(isOpen)openRows.add(String(id));else openRows.delete(String(id));},
- mode(value){if(processing)return;inventoryMode=value;selected.clear();renderV62Stock();},
- selectVisible(){if(processing)return;const visible=getRows().filter(({s,flag})=>eligibleAction(s,flag));let added=0;for(const {s,flag} of visible){if(selected.size>=MAX_BULK)break;if(!selected.has(stockId(s))){selected.set(stockId(s),eligibleAction(s,flag));added++;}}document.querySelectorAll('[data-xa196-stock]').forEach(x=>{x.checked=selected.has(x.dataset.xa196Stock);});updateSelection();if(visible.length>MAX_BULK)showAdminFlash(`화면의 재고 중 최대 ${MAX_BULK}개 선택했습니다. 추가 작업은 나눠서 처리해 주세요.`);},
+ mode(value){if(processing||!['available','issues','excluded','exchange'].includes(value))return;inventoryMode=value;selectionMode=false;selected.clear();if(value==='exchange')void loadArchive();renderV62Stock();},
+ selection(){if(processing)return;selectionMode=!selectionMode;selected.clear();renderV62Stock();},
+ selectVisible(){if(processing||!selectionMode)return;const visible=getRows().filter(({s,flag})=>eligibleAction(s,flag));let added=0;for(const {s,flag} of visible){if(selected.size>=MAX_BULK)break;if(!selected.has(stockId(s))){selected.set(stockId(s),eligibleAction(s,flag));added++;}}document.querySelectorAll('[data-xa196-stock]').forEach(x=>{x.checked=selected.has(x.dataset.xa196Stock);});updateSelection();if(visible.length>MAX_BULK)showAdminFlash(`화면의 재고 중 최대 ${MAX_BULK}개 선택했습니다. 추가 작업은 나눠서 처리해 주세요.`);},
  clear(){if(processing)return;selected.clear();document.querySelectorAll('[data-xa196-stock]').forEach(x=>x.checked=false);updateSelection();},
  tools(isOpen){toolsOpen=Boolean(isOpen);},
  history(value){historyMode=value;renderV62History();},
@@ -9886,25 +9933,29 @@ const originalSwitch=switchAdminTab;
 window.switchAdminTab=function(tab){
  const next=tab==='sales'?'history':tab;
  originalSwitch(next);
- if(next!=='stock'){selected.clear();}
+ if(next!=='stock'){selected.clear();selectionMode=false;}else void loadArchive();
 };
 window.renderV62Stock=function(){
  const el=document.getElementById('adm-stock-view');
  if(!el||!v62LastStockSuccess)return;
  reconcile();
- const scroll=document.getElementById('xa62-scroll');
- const top=scroll?.scrollTop||0;
- const visible=getRows();
- const eligible=visible.filter(({s,flag})=>eligibleAction(s,flag));
- const available=v62AvailableStock;
- const general=available.filter(s=>/일반|general/i.test(String(s.product_type||''))).length;
- const email=available.length-general;
- const tools= `<details class="xa196-hidden-tools" ${toolsOpen?'open':''} ontoggle="xa196Admin.tools(this.open)"><summary>상세 점검 · 계정 상태 검사 <span aria-hidden="true">⌄</span></summary><div class="xa196-tools-content">${xa121StockPanel()}${xa123AuditPanel()}</div></details>`;
- el.innerHTML=controlsHtml()+
- `<div class="xa196-inventory-summary"><span>일반 <strong>${general}</strong> · 이메일 <strong>${email}</strong></span><span>현재 표시 <strong>${visible.length}</strong>개</span></div>`+
- `<div id="xa196-bulkbar" class="xa196-bulkbar" ${selected.size?'':'hidden'}><div class="xa196-bulk-top"><strong id="xa196-selection-count">${selected.size}개 선택됨</strong><button type="button" onclick="xa196Admin.clear()">선택 해제</button></div><div class="xa196-bulk-actions"><button type="button" id="xa196-exclude-selected" class="xa196-bulk-exclude" onclick="xa196Admin.bulk('EXCLUDE')">선택 재고 판매 제외</button><button type="button" id="xa196-restore-selected" onclick="xa196Admin.bulk('RESTORE')">선택 재고 복구</button></div></div>`+
- `<div class="xa196-select-tools"><span>계정 선택 후 일괄 처리 · 최대 ${MAX_BULK}개</span><button id="xa196-select-visible" type="button" onclick="xa196Admin.selectVisible()" ${eligible.length?'':'disabled'}>표시된 재고 선택</button></div>`+
- (visible.length?`<div class="xa196-stock-list">${visible.map(({s,flag})=>stockRow(s,flag)).join('')}</div>`:v62Empty('표시할 재고가 없습니다.','필터나 검색 조건을 변경해 주세요.'))+tools;
+ const scroll=document.getElementById('xa62-scroll'),top=scroll?.scrollTop||0;
+ const visible=getRows(),eligible=visible.filter(({s,flag})=>eligibleAction(s,flag));
+ const tools=`<details class="xa196-hidden-tools" ${toolsOpen?'open':''} ontoggle="xa196Admin.tools(this.open)"><summary>점검 · 작업기록 <span aria-hidden="true">⌄</span></summary><div class="xa196-tools-content">${xa121StockPanel()}${xa123AuditPanel()}</div></details>`;
+ const loading=inventoryMode==='exchange'&&archiveLoading&&!archiveLoaded;
+ let archiveMessage='';
+ if(inventoryMode==='exchange'&&archiveError)archiveMessage=`<div class="xa200-archive-warning">교환 이력을 읽지 못했어요. <button type="button" onclick="xa200Archive.refresh()">다시 조회</button><small>${safeHtml(archiveError)}</small></div>`;
+ else if(inventoryMode==='exchange'&&archiveTooMany)archiveMessage=`<div class="xa200-archive-warning">오래된 교환 이력 일부가 표시되지 않을 수 있어요.</div>`;
+ const isExchange=inventoryMode==='exchange';
+ const countLabel=isExchange&&!archiveLoaded?'불러오는 중':`총 ${visible.length}개`;
+ const types=`<select class="xa201-type" aria-label="계정 유형" onchange="setV62StockFilter(this.value)"><option value="ALL" ${v62StockFilter==='ALL'?'selected':''}>전체 유형</option><option value="GENERAL" ${v62StockFilter==='GENERAL'?'selected':''}>일반</option><option value="EMAIL" ${v62StockFilter==='EMAIL'?'selected':''}>이메일</option></select>`;
+ const toolbar=`<div class="xa201-list-tools"><span class="xa201-list-count">${countLabel}</span>${types}${isExchange?'':`<button type="button" class="xa200-pick-toggle" onclick="xa196Admin.selection()">${selectionMode?'선택 해제':'여러 개 선택'}</button>`}</div>`;
+ const selectTools=selectionMode&&eligible.length?`<div class="xa196-select-tools"><span>선택한 계정만 처리</span><button id="xa196-select-visible" type="button" onclick="xa196Admin.selectVisible()">화면의 계정 선택</button></div>`:'';
+ const empty=loading?v62Empty('교환 기록 확인 중','잠시 후 목록이 표시됩니다.'):
+   v62Empty(inventoryMode==='exchange'?'교환 지급 기록이 없습니다.':inventoryMode==='excluded'?'판매 제외 계정이 없습니다.':'해당하는 재고가 없습니다.','검색 또는 필터를 확인해 주세요.');
+ el.innerHTML=controlsHtml()+archiveMessage+toolbar+
+  `<div id="xa196-bulkbar" class="xa196-bulkbar" ${selected.size&&selectionMode?'':'hidden'}><div class="xa196-bulk-top"><strong id="xa196-selection-count">${selected.size}개 선택됨</strong><button type="button" onclick="xa196Admin.clear()">선택 해제</button></div><div class="xa196-bulk-actions"><button type="button" id="xa196-exclude-selected" class="xa196-bulk-exclude" onclick="xa196Admin.bulk('EXCLUDE')">선택 재고 판매 제외</button><button type="button" id="xa196-restore-selected" onclick="xa196Admin.bulk('RESTORE')">선택 재고 복구</button></div></div>`+
+  selectTools+(visible.length?`<div class="xa196-stock-list">${visible.map(({s,flag})=>stockRow(s,flag)).join('')}</div>`:empty)+tools;
  updateSelection();
  if(scroll&&v62Tab==='stock')scroll.scrollTop=top;
  if(window.lucide)lucide.createIcons();
@@ -10119,8 +10170,61 @@ function xa197RenderSearchNavigation(){
 #xa199-mfa-modal .xa199-foot{margin:0;color:#84949e;font-size:10px;line-height:1.55;text-align:center}
 #xa199-mfa-modal #xa199-setup[hidden],#xa199-mfa-modal .xa199-error[hidden]{display:none!important}
 @media(max-width:390px){#xa199-mfa-modal .xa199-card{padding:14px;gap:10px}#xa199-mfa-modal .xa199-setup-row>img{width:84px;height:84px}}
+/* v202: iPhone-friendly OTP clipboard paste, limited to the admin MFA dialog. */
+#xa199-mfa-modal .xa202-otp-entry{display:flex;align-items:stretch;gap:7px;min-width:0}
+#xa199-mfa-modal .xa202-otp-entry #xa199-code{flex:1 1 auto;width:0;min-width:0;letter-spacing:5px;font-size:21px;padding:10px 6px}
+#xa199-mfa-modal .xa202-otp-paste{flex:0 0 83px;min-width:0;min-height:48px;border:1px solid #c8d5dd;border-radius:10px;background:#edf2f5;color:#3e4e5e;font-size:12px;font-weight:850;cursor:pointer}
+#xa199-mfa-modal .xa202-otp-paste:active{background:#dce7ed}
+#xa199-mfa-modal .xa202-otp-paste:focus-visible{outline:2px solid #64839a;outline-offset:2px}
+#xa199-mfa-modal .xa202-otp-help{margin:-6px 0 0;color:#547082;font-size:10.5px;line-height:1.5}
+#xa199-mfa-modal .xa202-otp-help[hidden]{display:none!important}
+@media(max-width:350px){#xa199-mfa-modal .xa202-otp-entry #xa199-code{font-size:19px;letter-spacing:3px}#xa199-mfa-modal .xa202-otp-paste{flex-basis:77px;font-size:11px}}
 </style>
 <script id="xa199-google-otp-integration">
+// v202: Only place a valid 6-digit code into the MFA input; never store, log or auto-submit it.
+function xa202OTPCode(text){
+  const compact=String(text||'').replace(/[\s-]+/g,'');
+  return /^\d{6}$/.test(compact)?compact:'';
+}
+function xa202OTPHint(message){
+  const help=document.getElementById('xa202-otp-help');
+  if(help){help.textContent=String(message||'');help.hidden=!message;}
+}
+function xa202SetOTPCode(text){
+  const code=xa202OTPCode(text);
+  if(!code)return false;
+  const input=document.getElementById('xa199-code');
+  if(!input)return false;
+  input.value=code;
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  xa199ClearError();
+  xa202OTPHint('6자리 입력 완료 · 인증 버튼을 눌러주세요.');
+  return true;
+}
+function xa202HandleOTPPaste(event){
+  const clipboardText=event.clipboardData?.getData('text')||'';
+  if(!clipboardText)return; // Let the browser's native paste mechanism handle unavailable data.
+  const code=xa202OTPCode(clipboardText);
+  if(code){event.preventDefault();xa202SetOTPCode(code);}
+  else {event.preventDefault();xa202OTPHint('복사한 내용은 6자리 숫자가 아니에요. 구글 OTP 코드를 복사해 주세요.');}
+}
+async function xa202PasteOTP(){
+  const input=document.getElementById('xa199-code');
+  if(!input)return;
+  try {
+    if(!navigator.clipboard?.readText)throw new Error('clipboard_unavailable');
+    // Clipboard access must be triggered directly by the user's tap; iOS can ask for permission.
+    const text=await navigator.clipboard.readText();
+    if(!xa202SetOTPCode(text)){
+      xa202OTPHint('클립보드에 6자리 OTP가 없어요. 구글 OTP 코드를 복사해 주세요.');
+      input.focus();
+    }
+  } catch(_){
+    input.focus();
+    input.select();
+    xa202OTPHint('자동 붙여넣기가 제한됐어요. 입력칸을 길게 눌러 “붙여넣기”를 선택해 주세요.');
+  }
+}
 // Supabase Auth MFA; QR + secret only exist in RAM during first-time enrollment.
 // Important: client-side gates do NOT replace RLS and SECURITY DEFINER RPC checks on Supabase.
 let xa199FactorId = '';
@@ -10137,6 +10241,7 @@ function xa199CloseMFA(){
   const secret=document.getElementById('xa199-secret'); if(secret)secret.value='';
   const img=document.getElementById('xa199-qr'); if(img)img.removeAttribute('src');
   const code=document.getElementById('xa199-code'); if(code)code.value='';
+  xa202OTPHint('');
   xa199FactorId='';xa199SetupMode=false;xa199ClearError();
 }
 async function xa199CopySecret(){
@@ -10167,6 +10272,7 @@ async function xa199RequireMFA(){
     modal.classList.remove('hidden');
     xa199ClearError();
     document.getElementById('xa199-code').value='';
+    xa202OTPHint('');
     document.getElementById('xa199-copy').textContent='복사';
     document.getElementById('xa199-instructions').textContent='추가 인증 상태 확인 중…';
     document.getElementById('xa199-setup').hidden=true;
@@ -10239,6 +10345,100 @@ async function xa199VerifyCode(){
   }
 }
 </script>
+
+
+<style id="xa200-mobile-archive-style">
+/* Admin only: clean, action-first stock management with persistent server-backed archive. */
+#admin-console-modal .xa200-primary-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 0 8px}
+#admin-console-modal .xa200-primary-tab{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:47px;padding:8px 4px;border:1px solid #d9e4e9;border-radius:11px;background:#fff;color:#4f6574;font-size:11px;font-weight:850;cursor:pointer}
+#admin-console-modal .xa200-primary-tab b{font-size:10px;background:#edf2f5;padding:3px 6px;border-radius:7px;color:#3e4e5e}
+#admin-console-modal .xa200-primary-tab.is-current{background:#3e4e5e;color:#fff;border-color:#3e4e5e}
+#admin-console-modal .xa200-primary-tab.is-current b{background:#677b8a;color:#fff}
+#admin-console-modal .xa200-archive-filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 7px}
+#admin-console-modal .xa200-archive-filters button{min-width:0;min-height:40px;border:1px solid #dce5e9;background:#fff;border-radius:10px;color:#5b7080;font-size:11px;font-weight:850;cursor:pointer}
+#admin-console-modal .xa200-archive-filters button.is-current{border-color:#8c9fab;background:#eaf0f4;color:#344e5e}
+#admin-console-modal .xa200-archive-filters b{font-size:10px;margin-left:4px}
+#admin-console-modal .xa200-section-hint{margin:1px 1px 9px;font-size:10px;line-height:1.5;color:#738796}
+#admin-console-modal .xa200-list-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 7px;min-height:34px;color:#647b88;font-size:10px}
+#admin-console-modal .xa200-list-toolbar strong{color:#344f5f}
+#admin-console-modal .xa200-pick-toggle{border:1px solid #cfdae2;border-radius:9px;background:#fff;color:#3e4e5e;font-size:10px;font-weight:850;min-height:36px;min-width:93px;padding:7px 9px;cursor:pointer}
+#admin-console-modal .xa200-row-marker{flex:0 0 25px;display:grid;place-items:center;min-height:43px;color:#91a2ad;font-size:15px;font-weight:800}
+#admin-console-modal .xa196-stock-row[data-state="exchange"]{background:#f5f7fa;border-color:#cedbe3}
+#admin-console-modal .xa196-stock-row[data-state="exchange"] .xa196-state{background:#e8edf3;color:#486379}
+#admin-console-modal .xa196-stock-row[data-state="excluded"]{background:#fbfcfc}
+#admin-console-modal .xa196-stock-expanded{padding:10px 0 3px!important}
+#admin-console-modal .xa200-row-notice{font-size:10.5px;color:#768692;line-height:1.5;margin:0 0 9px}
+#admin-console-modal .xa200-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#admin-console-modal .xa200-action-grid button{min-height:42px;border-radius:9px;border:1px solid #d9e3e8;background:#fff;color:#3e4e5e;font-size:11px;font-weight:800;cursor:pointer;padding:7px 5px}
+#admin-console-modal .xa200-action-grid button.xa200-action-main{background:#3e4e5e;color:#fff;border-color:#3e4e5e}
+#admin-console-modal .xa200-action-grid button.xa200-exchange-action{background:#fcf8f3;color:#87614a;border-color:#eadbcc}
+#admin-console-modal .xa200-action-grid button:disabled{opacity:.5}
+#admin-console-modal .xa200-secondary-actions{margin-top:8px;border:1px solid #e5eaed;border-radius:9px;background:#fafcfd}
+#admin-console-modal .xa200-secondary-actions>summary{cursor:pointer;list-style:none;font-size:10px;font-weight:800;color:#718492;padding:11px}
+#admin-console-modal .xa200-secondary-actions>summary::-webkit-details-marker{display:none}
+#admin-console-modal .xa200-secondary-actions .xa200-action-grid{padding:0 8px 8px}
+#admin-console-modal .xa200-archive-warning{display:grid;gap:5px;border:1px solid #dfcdbc;background:#fff9f3;border-radius:9px;padding:9px;font-size:10px;color:#956945;margin:4px 0 8px}
+#admin-console-modal .xa200-archive-warning button{width:max-content;min-height:32px;padding:4px 12px;background:#fff;border:1px solid #e3c8ac;color:#805b39;border-radius:8px}
+#admin-console-modal .xa200-archive-warning small{overflow-wrap:anywhere}
+@media(max-width:350px){#admin-console-modal .xa200-primary-tab{font-size:10px;gap:3px}#admin-console-modal .xa200-primary-tab b{font-size:9px;padding:2px 4px}#admin-console-modal .xa200-list-toolbar{font-size:9px}}
+</style>
+
+
+<style id="xa201-efficient-mobile-admin">
+/* Compact single-screen inventory; no extra archive level and no behavior changes to buyer UI. */
+#admin-console-modal .xa201-status-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 5px;padding:0}
+#admin-console-modal .xa201-status-item{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:34px;padding:5px 2px;border:1px solid #d8e3e8;border-radius:8px;background:#fff;color:#627684;font-size:10px;font-weight:850;cursor:pointer}
+#admin-console-modal .xa201-status-item b{font-size:10px;color:inherit;font-variant-numeric:tabular-nums;font-weight:900}
+#admin-console-modal .xa201-status-item.is-current{background:#3e4e5e;color:#fff;border-color:#3e4e5e}
+#admin-console-modal .xa201-status-item:focus-visible{outline:2px solid #8da3b2;outline-offset:1px}
+#admin-console-modal .xa201-list-tools{display:flex;align-items:center;gap:6px;min-height:30px;margin:0 0 5px;padding:0 1px;color:#677b89;font-size:10px}
+#admin-console-modal .xa201-list-count{flex:1;min-width:0;font-weight:800;font-variant-numeric:tabular-nums}
+#admin-console-modal .xa201-type{min-height:30px;height:30px;width:87px;border:1px solid #d8e1e6;background:#fff;border-radius:7px;color:#496274;font-size:10px;font-weight:800;padding:3px 5px;cursor:pointer}
+#admin-console-modal .xa201-list-tools .xa200-pick-toggle{min-height:30px;min-width:68px;padding:5px 7px;border-radius:7px;font-size:10px;white-space:nowrap}
+#admin-console-modal .xa196-stock-list{gap:3px!important}
+#admin-console-modal .xa196-stock-row{min-height:44px!important;padding:3px 7px!important;gap:4px!important;border-radius:8px!important}
+#admin-console-modal .xa196-stock-disclosure>summary{min-height:40px!important;gap:6px!important;padding:0!important}
+#admin-console-modal .xa196-stock-label{gap:1px!important}
+#admin-console-modal .xa196-stock-label strong{font-size:11px!important;line-height:1.2!important}
+#admin-console-modal .xa196-stock-label small{font-size:9px!important;line-height:1.2!important}
+#admin-console-modal .xa196-state{font-size:9px!important;padding:4px 5px!important;border-radius:5px!important}
+#admin-console-modal .xa196-expand-icon{font-size:13px!important}
+#admin-console-modal .xa200-row-marker{min-height:40px;flex-basis:14px;font-size:12px}
+#admin-console-modal .xa196-stock-check{min-height:40px!important;flex-basis:25px!important;width:25px!important}
+#admin-console-modal .xa196-hidden-tools{margin-top:5px!important}
+#admin-console-modal .xa196-hidden-tools>summary{min-height:35px!important;padding:8px 10px!important;font-size:10px!important}
+#admin-console-modal .xa196-stock-expanded{padding:7px 0 3px!important}
+#admin-console-modal .xa200-action-grid button{min-height:37px!important;font-size:10px!important}
+#admin-console-modal .xa196-select-tools{margin:0 0 4px!important}
+/* Stock already reports counts by category: don't duplicate three boxes, server overview, or a second toolbar row. */
+#admin-console-modal:has(#adm-stock-view:not(.hidden)) .xa62-kpis,
+#admin-console-modal:has(#adm-stock-view:not(.hidden)) .xa108-overview,
+#admin-console-modal:has(#adm-stock-view:not(.hidden)) #xa62-stock-filter{display:none!important}
+/* Hide small status footer only when no diagnostic panel is open. Primary data fills the modal. */
+#admin-console-modal:has(#adm-stock-view:not(.hidden)) .xa62-footer{display:none!important}
+@media(max-width:640px){
+ #admin-console-modal .xa62-header{padding:7px 9px 5px!important;min-height:43px!important}
+ #admin-console-modal .xa62-kicker,#admin-console-modal .xa62-subtitle{display:none!important}
+ #admin-console-modal .xa62-head-title h3{font-size:15px!important}
+ #admin-console-modal .xa62-head-actions>.xa62-icon-btn{min-width:32px!important;width:32px!important;height:32px!important;border-radius:8px!important}
+ #admin-console-modal .xa198-more{flex-basis:32px!important}
+ #admin-console-modal .xa198-more>summary{width:32px!important;height:32px!important;border-radius:8px!important}
+ #admin-console-modal .xa62-toolbar{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;gap:6px!important;padding:5px 9px!important}
+ #admin-console-modal .xa62-searchbox{flex:1 1 0!important;grid-column:auto!important;width:auto!important;min-height:38px!important;height:38px!important}
+ #admin-console-modal .xa62-searchbox input::placeholder{font-size:10px!important}
+ #admin-console-modal #xa157-open-stock-import{flex:0 0 70px!important;grid-column:auto!important;min-width:70px!important;max-width:70px!important;width:70px!important;min-height:38px!important;height:38px!important;font-size:10px!important;padding:0 3px!important}
+ #admin-console-modal:has(#adm-stock-view:not(.hidden)) #xa157-open-stock-import{display:block!important}
+ #admin-console-modal .xa62-toolbar select:not(.hidden){min-width:77px!important;max-width:95px!important;min-height:38px!important;height:38px!important}
+ #admin-console-modal .xa62-scroll{padding:4px 8px 6px!important}
+ #admin-console-modal .xa62-tabbar{gap:5px!important;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px))!important}
+ #admin-console-modal .xa62-tabbar button{min-height:40px!important;padding:5px 3px!important;gap:5px!important;border-radius:8px!important;font-size:10px!important}
+ #admin-console-modal .xa62-tabbar button .xa72-admin-icon svg{width:14px!important;height:14px!important}
+ #admin-console-modal:has(#adm-stock-view:not(.hidden)) .xa62-toolbar{padding-top:5px!important;padding-bottom:5px!important}
+ #admin-console-modal .xa196-bulkbar:not([hidden]){bottom:calc(57px + env(safe-area-inset-bottom,0px))!important}
+ #admin-console-modal .xa62-scroll:has(.xa196-bulkbar:not([hidden])){padding-bottom:122px!important}
+}
+@media(max-width:350px){#admin-console-modal .xa201-status-item{font-size:9.5px;gap:2px}#admin-console-modal .xa201-type{width:77px}#admin-console-modal .xa62-searchbox input::placeholder{font-size:9px!important}}
+</style>
 
 </body>
 </html>
