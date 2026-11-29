@@ -1353,6 +1353,169 @@ body>.ambient-bg{display:none!important}
 #xa152-old-price-warning .xa187-new-order-button:focus-visible{outline:3px solid #176cbe;outline-offset:2px}
 #xa152-old-price-warning .xa187-previous-note{display:block;margin-top:7px;font-size:11px;line-height:1.55;color:#725630}
 </style>
+
+<style id="xa190-premium-confirm-and-reveal">
+/* Final safety acknowledgement: keeps original page palette and all account field IDs. */
+#main-card #step-result #xa190-confirm-card.xa190-confirm{
+  margin:12px 0 0!important;padding:0!important;overflow:hidden;
+  border:1px solid #d3e6d9!important;border-radius:14px!important;
+  background:linear-gradient(155deg,#fcfffd 0%,#f2faf5 100%)!important;
+  box-shadow:0 5px 18px rgba(18,77,48,.045)!important;color:#204737!important;
+}
+#main-card #step-result .xa190-confirm-top{display:flex;align-items:center;gap:10px;padding:13px 14px 10px}
+#main-card #step-result .xa190-symbol{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;
+  color:#137352;background:#e8f7ed;border:1px solid #cfe9d8;border-radius:10px}
+#main-card #step-result .xa190-symbol svg{width:17px;height:17px}
+#main-card #step-result .xa190-heading{min-width:0;flex:1}
+#main-card #step-result .xa190-heading strong{display:block;font-size:13px;line-height:1.4;font-weight:900;letter-spacing:-.025em;color:#184b36}
+#main-card #step-result .xa190-heading small{display:block;font-size:10px;font-weight:600;color:#748e80;line-height:1.4;margin-top:2px}
+#main-card #step-result .xa190-required{font-size:9px;font-weight:850;color:#327c59;background:#e7f4eb;border:1px solid #d5e9db;border-radius:999px;padding:4px 8px;white-space:nowrap}
+#main-card #step-result .xa190-confirm-copy{border-top:1px solid #e4efe7;margin:0 14px;padding:11px 0 12px}
+#main-card #step-result .xa190-confirm-copy p{font-size:11.6px!important;color:#516c5d!important;line-height:1.67!important;margin:0!important;letter-spacing:-.01em;word-break:keep-all}
+#main-card #step-result .xa190-confirm-copy p+p{margin-top:7px!important}
+#main-card #step-result .xa190-confirm-copy strong{color:#155a3f!important;font-weight:850!important}
+#main-card #step-result .xa190-confirm-copy .xa190-fine{font-size:9.7px!important;color:#8ca196!important;margin-top:8px!important}
+#main-card #step-result .xa190-reveal-btn{position:relative;width:calc(100% - 24px);min-height:44px;margin:0 12px 12px!important;
+  border:1px solid #096449!important;border-radius:10px!important;background:#087455!important;
+  box-shadow:0 2px 0 rgba(3,71,43,.16)!important;color:#fff!important;
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px!important;
+  font-family:inherit;font-weight:850;cursor:pointer;transition:background .19s ease,transform .19s ease,box-shadow .19s ease}
+#main-card #step-result .xa190-reveal-btn:hover:not(:disabled){background:#05674b!important;transform:translateY(-1px);box-shadow:0 4px 12px rgba(6,103,75,.13)!important}
+#main-card #step-result .xa190-reveal-btn:active:not(:disabled){transform:translateY(1px);box-shadow:none!important}
+#main-card #step-result .xa190-reveal-btn:disabled{opacity:.56;cursor:not-allowed;transform:none;box-shadow:none!important}
+#main-card #step-result .xa190-button-check{display:grid;place-items:center;width:19px;height:19px;flex:0 0 19px;border:1px solid #a1d5bd;border-radius:50%;background:rgba(255,255,255,.11)}
+#main-card #step-result .xa190-button-check svg{width:11px;height:11px;stroke-width:3}
+#main-card #step-result .xa190-button-label{font-size:11.7px;line-height:1.35;letter-spacing:-.014em}
+#main-card #step-result .xa190-button-chevron{width:15px;height:15px;flex-shrink:0;position:absolute;right:13px;transition:transform .3s ease;opacity:.9}
+#main-card #step-result .xa190-reveal-btn[aria-expanded="true"] .xa190-button-chevron{transform:rotate(180deg)}
+/* Animated accordion. Content keeps its original IDs and copy/mail/OTP callbacks. */
+#main-card #step-result #xa190-reveal-panel{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
+  margin:0;transition:grid-template-rows .46s cubic-bezier(.22,1,.36,1),opacity .32s ease,visibility 0s linear .46s;
+  pointer-events:none}
+#main-card #step-result #xa190-reveal-panel.is-open{grid-template-rows:1fr;opacity:1;visibility:visible;
+  transition:grid-template-rows .46s cubic-bezier(.22,1,.36,1),opacity .32s ease,visibility 0s linear 0s;
+  pointer-events:auto}
+#main-card #step-result #xa190-reveal-panel .xa190-reveal-inner{min-height:0;overflow:hidden}
+#main-card #step-result .xa190-account-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:9px!important;margin:2px 0 0!important;padding-top:10px}
+#main-card #step-result .xa190-account-fields > *{min-width:0!important;margin:0!important;
+  opacity:0;transform:translateY(9px);transition:opacity .31s ease,transform .40s cubic-bezier(.22,1,.36,1)}
+#main-card #step-result #xa190-reveal-panel.is-open .xa190-account-fields>*{opacity:1;transform:translateY(0)}
+#main-card #step-result #xa190-reveal-panel.is-open .xa190-account-fields>*:nth-child(2){transition-delay:.05s}
+#main-card #step-result #xa190-reveal-panel.is-open .xa190-account-fields>*:nth-child(3){transition-delay:.10s}
+#main-card #step-result #xa190-reveal-panel.is-open .xa190-account-fields>*:nth-child(n+4){transition-delay:.15s}
+#main-card #step-result #xa190-reveal-panel #result-action-row{margin-top:9px!important;margin-bottom:2px!important}
+@media(max-width:640px){
+ #main-card #step-result .xa190-confirm-top{padding:12px 11px 9px!important;gap:8px}
+ #main-card #step-result .xa190-confirm-copy{margin:0 11px;padding:10px 0}
+ #main-card #step-result .xa190-confirm-copy p{font-size:11.35px!important;line-height:1.65!important}
+ #main-card #step-result .xa190-reveal-btn{width:calc(100% - 20px);margin:0 10px 10px!important;min-height:43px}
+ #main-card #step-result .xa190-account-fields{grid-template-columns:1fr!important;gap:7px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #main-card #step-result #xa190-reveal-panel,#main-card #step-result .xa190-account-fields>*{transition:none!important;transform:none!important}
+}
+</style>
+
+<style id="xa191-single-screen-compact-result">
+/* Only buyer's single-account lookup result; prices, orders, admin remain untouched. */
+@media(min-width:641px){
+ .main-shell:has(#step-result:not(.hidden)){width:min(100%,510px)!important}
+}
+#main-card:has(#step-result:not(.hidden)) .xa-top{min-height:45px!important;padding:9px 17px!important}
+#main-card:has(#step-result:not(.hidden)) #step-indicator-bar{min-height:31px!important;padding:0 10px!important}
+#main-card:has(#step-result:not(.hidden)) #step-indicator-bar .xa-progress-step{min-height:31px!important;padding:5px 0!important}
+#main-card:has(#step-result:not(.hidden)) #step-indicator-bar .xa-progress-step span{font-size:9px!important}
+#main-card:has(#step-result:not(.hidden)) #step-indicator-bar .xa-progress-step b{font-size:10px!important}
+#main-card #step-result{padding:10px 13px 12px!important}
+#main-card #step-result .xa68-quick-lookup{padding:6px 8px!important;margin:0 0 7px!important;min-height:0!important;border-radius:10px!important}
+#main-card #step-result .xa68-quick-head{display:none!important}
+#main-card #step-result .xa68-quick-controls{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:6px!important;margin:0!important;align-items:center!important}
+#main-card #step-result #xa68-result-code-input{min-height:32px!important;height:32px!important;padding:4px 9px!important;font-size:10.5px!important;border-radius:7px!important}
+#main-card #step-result #xa68-result-code-button{height:32px!important;min-height:32px!important;padding:0 13px!important;border-radius:7px!important;font-size:10.5px!important}
+#main-card #step-result .xa-result-head{padding:3px 1px 7px!important;gap:7px!important;align-items:center!important}
+#main-card #step-result .xa-result-head .xa-eyebrow{display:none!important}
+#main-card #step-result .xa-result-head h3{font-size:15px!important;line-height:1.28!important;margin:0!important}
+#main-card #step-result .xa-result-head p{font-size:10px!important;margin:2px 0 0!important}
+#main-card #step-result #account-status-pill{padding:4px 6px!important;font-size:9px!important;border-radius:7px!important}
+/* Initial required reading stays visible, with much less wasted space. */
+#main-card #step-result #xa190-confirm-card.xa190-confirm{margin:7px 0 0!important;border-radius:10px!important;box-shadow:none!important}
+#main-card #step-result .xa190-confirm-top{padding:8px 10px 6px!important;gap:7px!important}
+#main-card #step-result .xa190-symbol{width:26px!important;height:26px!important;flex-basis:26px!important;border-radius:8px!important}
+#main-card #step-result .xa190-symbol svg{width:14px!important;height:14px!important}
+#main-card #step-result .xa190-heading strong{font-size:12px!important;line-height:1.2!important}
+#main-card #step-result .xa190-heading small{font-size:9px!important;line-height:1.25!important;margin-top:1px!important}
+#main-card #step-result .xa190-required{padding:3px 6px!important;font-size:8.5px!important}
+#main-card #step-result .xa190-confirm-copy{margin:0 10px!important;padding:7px 0!important;max-height:200px;opacity:1;overflow:hidden;transition:max-height .3s ease,opacity .22s ease,padding .28s ease}
+#main-card #step-result .xa190-confirm-copy p{font-size:10px!important;line-height:1.4!important;margin:0!important;letter-spacing:-.02em}
+#main-card #step-result .xa190-confirm-copy p+p{margin-top:4px!important}
+#main-card #step-result .xa190-confirm-copy .xa190-fine{font-size:9px!important;line-height:1.35!important;margin-top:4px!important}
+#main-card #step-result .xa190-reveal-btn{width:calc(100% - 16px)!important;min-height:36px!important;height:36px!important;margin:0 8px 8px!important;padding:6px 9px!important;gap:6px!important;border-radius:8px!important;box-shadow:none!important;font-size:11px!important}
+#main-card #step-result .xa190-button-check{width:16px!important;height:16px!important;flex-basis:16px!important}
+#main-card #step-result .xa190-button-check svg{width:10px!important;height:10px!important}
+#main-card #step-result .xa190-button-chevron{width:13px!important;height:13px!important}
+/* Once acknowledged, the entire notice becomes a short status bar. */
+#main-card #step-result #xa190-confirm-card.is-confirmed{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:3px!important}
+#main-card #step-result #xa190-confirm-card.is-confirmed .xa190-confirm-top{grid-column:1!important;min-width:0!important;padding:5px 0 5px 8px!important;gap:6px!important}
+#main-card #step-result #xa190-confirm-card.is-confirmed .xa190-symbol{width:22px!important;height:22px!important;flex-basis:22px!important}
+#main-card #step-result #xa190-confirm-card.is-confirmed .xa190-heading strong{font-size:10.5px!important}
+#main-card #step-result #xa190-confirm-card.is-confirmed .xa190-heading small,
+#main-card #step-result #xa190-confirm-card.is-confirmed .xa190-required{display:none!important}
+#main-card #step-result #xa190-confirm-card.is-confirmed .xa190-confirm-copy{grid-column:1/-1!important;max-height:0!important;opacity:0!important;padding:0!important;margin:0!important;border:0!important}
+#main-card #step-result #xa190-confirm-card.is-confirmed .xa190-reveal-btn{grid-column:2!important;grid-row:1!important;width:auto!important;min-height:29px!important;height:29px!important;padding:4px 9px!important;margin:3px 5px 3px 0!important;font-size:10px!important;white-space:nowrap}
+#main-card #step-result #xa190-confirm-card.is-confirmed .xa190-button-check{display:none!important}
+/* All buyer data in dense but readable single-column rows. */
+#main-card #step-result #xa190-reveal-panel .xa190-account-fields{grid-template-columns:minmax(0,1fr)!important;gap:5px!important;margin:0!important;padding-top:6px!important}
+#main-card #step-result #xa190-reveal-panel .xa190-account-fields>.result-field{min-height:43px!important;padding:5px 8px!important;border-radius:9px!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:7px!important}
+#main-card #step-result #xa190-reveal-panel .result-field>.min-w-0{min-width:0!important;flex:1!important}
+#main-card #step-result #xa190-reveal-panel .result-label-line{margin:0 0 2px!important;gap:5px!important;line-height:1.2!important}
+#main-card #step-result #xa190-reveal-panel .result-label-line .tile{width:16px!important;height:16px!important;border-radius:5px!important}
+#main-card #step-result #xa190-reveal-panel .result-label-line .tile svg{width:11px!important;height:11px!important}
+#main-card #step-result #xa190-reveal-panel .result-label-line b{font-size:10px!important}
+#main-card #step-result #xa190-reveal-panel .result-label-line em{display:none!important}
+#main-card #step-result #xa190-reveal-panel .result-value{font-size:11px!important;line-height:1.3!important;max-height:29px!important;overflow:hidden!important;overflow-wrap:anywhere!important}
+#main-card #step-result #xa190-reveal-panel #res-otp{font-size:18px!important;line-height:1.2!important;letter-spacing:.07em!important}
+#main-card #step-result #xa190-reveal-panel .otp-ring{width:24px!important;height:24px!important;min-width:24px!important}
+#main-card #step-result #xa190-reveal-panel .result-field .copy-btn{align-self:center!important;min-height:31px!important;height:31px!important;min-width:46px!important;padding:0 8px!important;font-size:10px!important;border-radius:7px!important}
+#main-card #step-result #xa190-reveal-panel #result-mail-copy{display:none!important}
+#main-card #step-result #xa190-reveal-panel #v51-code-disclosure{margin:0!important;padding:6px 9px!important;border-radius:9px!important;max-height:82px!important}
+#main-card #step-result #xa190-reveal-panel .xa74-code-head{display:flex!important;align-items:center!important;gap:6px!important;margin:0!important}
+#main-card #step-result #xa190-reveal-panel .xa74-code-title{font-size:10px!important;gap:5px!important}
+#main-card #step-result #xa190-reveal-panel .xa74-code-title svg{width:12px!important;height:12px!important}
+#main-card #step-result #xa190-reveal-panel .v51-code-copy{height:25px!important;min-height:25px!important;margin:0 0 0 auto!important;padding:2px 7px!important;font-size:10px!important}
+#main-card #step-result #xa190-reveal-panel #res-code{margin:3px 0 0!important;padding:4px 6px!important;font-size:10px!important;line-height:1.24!important;max-height:33px!important;overflow:auto!important;border-radius:6px!important}
+#main-card #step-result #xa190-reveal-panel #xa74-code-hint{display:none!important}
+#main-card #step-result #xa190-reveal-panel .xa74-code-hint{display:none!important}
+#main-card #step-result #xa190-reveal-panel #result-action-row{margin:5px 0 0!important;gap:0!important}
+#main-card #step-result #xa190-reveal-panel #result-action-row button{min-height:32px!important;height:32px!important;font-size:10px!important;border-radius:8px!important;padding:5px 9px!important}
+#main-card #step-result #xa190-reveal-panel #result-action-row svg{width:12px!important;height:12px!important}
+@media(max-width:640px){
+ body:has(#step-result:not(.hidden)){padding:5px 5px 12px!important}
+ .main-shell:has(#step-result:not(.hidden)){margin:0 auto!important}
+ #main-card #step-result{padding:8px 11px 10px!important}
+ #main-card:has(#step-result:not(.hidden)) .xa-top{padding:7px 13px!important;min-height:42px!important}
+ #main-card #step-result .xa68-quick-lookup{margin-bottom:5px!important}
+ #main-card #step-result .xa190-confirm-copy p{font-size:9.7px!important}
+}
+@media(max-height:730px) and (max-width:640px){
+ #main-card:has(#step-result:not(.hidden)) .xa-top{min-height:38px!important;padding:5px 11px!important}
+ #main-card:has(#step-result:not(.hidden)) #step-indicator-bar,
+ #main-card:has(#step-result:not(.hidden)) #step-indicator-bar .xa-progress-step{min-height:27px!important}
+ #main-card #step-result{padding:6px 10px 8px!important}
+ #main-card #step-result .xa190-confirm-copy p{font-size:9.5px!important;line-height:1.33!important}
+ #main-card #step-result #xa190-reveal-panel .xa190-account-fields>.result-field{min-height:39px!important;padding:4px 7px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #main-card #step-result .xa190-confirm-copy{transition:none!important}
+}
+</style>
+
+<style id="xa191-mail-private-two-style">
+/* v191: Hide the buyer's email address; display at most two X messages. */
+#xa-inbox-viewer #xa-inbox-account-caption{font-size:10px!important;color:#6c8a7a!important;overflow-wrap:anywhere!important;white-space:normal!important}
+#email-inbox-modal .xa97-hotmail-email{display:none!important}
+#xa-inbox-viewer .xa-mail-meta{display:none!important}
+</style>
 </head>
 <body>
 <div aria-hidden="true" class="ambient-bg">
@@ -1466,7 +1629,7 @@ body>.ambient-bg{display:none!important}
 </div>
 <div class="right">
 <small>내 주문번호</small>
-<strong class="mono" id="wait-order-no">ORD-------</strong>
+<div class="xa195-order-number-row"><strong class="mono" id="wait-order-no">ORD-------</strong><button class="xa195-order-copy" type="button" onclick="xa195CopyOrderNo(this)" aria-label="주문번호 복사" title="주문번호 복사"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>복사</span></button></div>
 </div>
 <span class="hidden" id="wait-product"></span>
 <span class="hidden" id="wait-time"></span>
@@ -1582,13 +1745,26 @@ body>.ambient-bg{display:none!important}
 <p id="account-result-error-text" style="font-size:11px;line-height:1.6;color:#e5aeb5;margin:0">서버 연결 상태를 확인해 주세요.</p>
 <button class="x-btn-dark" onclick="retryAccountResult()" style="margin-top:9px;min-height:36px;padding:0 12px;font-size:11px" type="button">다시 조회</button>
 </div>
-<details class="xa-notice xa-result-note" id="xa68-result-existing-notice" style="margin-top:12px">
-<summary class="ttl"><i data-lucide="shield-alert"></i><span>수령·보안 안내</span><i data-lucide="chevron-down" class="notice-chevron"></i></summary>
-<p>수령한 <strong>계정 정보와 조회 코드는 추가 제공되지 않으니</strong> 안전하게 보관해 주세요. 등록된 계정은 상태와 관계없이 동일한 조회 코드로 확인할 수 있습니다.</p>
-<p>비밀번호와 인증 정보를 외부에 공유하지 말고, <strong>초기 확인 후 보안 설정을 변경</strong>해 주세요.</p>
-<p class="fine">※ 보안 관리 소홀로 인한 문제 발생 시 판매자는 따로 책임지지 않습니다.</p>
-</details>
-<div class="space-y-2" style="margin-top:12px">
+<section id="xa190-confirm-card" class="xa190-confirm" aria-labelledby="xa190-confirm-title">
+  <div class="xa190-confirm-top">
+    <span class="xa190-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+    <div class="xa190-heading"><strong id="xa190-confirm-title">수령·보안 안내</strong><small>계정정보를 보기 전 꼭 확인해 주세요.</small></div>
+    <span class="xa190-required">필독</span>
+  </div>
+  <div class="xa190-confirm-copy">
+    <p><strong>계정 정보·조회 코드는 재발급되지 않으니</strong> 꼭 보관해 주세요. 등록 계정은 상태에 관계없이 동일 코드로 조회할 수 있습니다.</p>
+    <p>비밀번호·인증정보는 공유하지 말고 <strong>첫 로그인 후 보안 설정을 변경</strong>해 주세요.</p>
+    <p class="xa190-fine">※ 보안 관리 소홀에 따른 문제는 판매자가 책임지지 않습니다.</p>
+  </div>
+  <button type="button" id="xa190-reveal-btn" class="xa190-reveal-btn" aria-controls="xa190-reveal-panel" aria-expanded="false" onclick="xa190ToggleAccountReveal()" disabled>
+    <span class="xa190-button-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>
+    <span class="xa190-button-label">안내 확인 후 계정정보 보기</span>
+    <svg class="xa190-button-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+</section>
+<div id="xa190-reveal-panel" class="xa190-reveal-panel" aria-hidden="true" inert>
+  <div class="xa190-reveal-inner">
+<div class="space-y-2 xa190-account-fields" style="margin-top:12px">
 <div class="x-inner result-field">
 <div class="min-w-0 flex-1">
 <span class="result-label-line"><span class="tile"><i data-lucide="user-round"></i></span><b>계정 ID</b><em>IDENTIFIER</em></span>
@@ -1634,6 +1810,8 @@ body>.ambient-bg{display:none!important}
 <button class="w-full x-btn-dark" onclick="resetToHome()" style="min-height:44px;font-size:12px" type="button">
 <i data-lucide="house" style="width:14px;height:14px"></i><span>처음으로 돌아가기</span>
 </button>
+</div>
+  </div>
 </div>
 </section>
 </div>
@@ -1690,7 +1868,7 @@ body>.ambient-bg{display:none!important}
   <section class="xa97-hotmail-panel hidden" aria-label="Hotmail 메일함 안내">
     <div class="xa97-hotmail-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/><circle cx="18" cy="17" r="4" fill="#e9f6ed"/><path d="M18 15v2.5"/><path d="M18 19h.01"/></svg></div>
     <p class="xa97-hotmail-heading">Hotmail 메일함 안내</p>
-    <p class="xa97-hotmail-email"></p>
+    <p class="xa97-hotmail-email hidden" aria-hidden="true"></p>
     <p class="xa97-hotmail-message">관리자 문의 부탁드립니다.</p>
     <button type="button" class="xa97-hotmail-close" onclick="closeInboxModal()">확인</button>
   </section>
@@ -1717,13 +1895,13 @@ body>.ambient-bg{display:none!important}
         <div>
           <div class="xa-inbox-kicker">X ACCOUNT · 이메일 확인</div>
           <h3 id="xa-inbox-title">메일함 확인</h3>
-          <p id="xa-inbox-account-caption">연결된 메일 확인</p>
+          <p id="xa-inbox-account-caption">이메일 주소 비공개</p>
         </div>
       </div>
       <button class="xa-inbox-icon-btn" type="button" onclick="closeInboxViewer()" aria-label="닫기"><i data-lucide="x"></i></button>
     </header>
     <div class="xa-inbox-toolbar">
-      <span class="xa-inbox-lock"><i data-lucide="shield-check" aria-hidden="true"></i> X 발신 메일만 표시 <span class="xa-inbox-lock-dot" aria-hidden="true"></span></span>
+      <span class="xa-inbox-lock"><i data-lucide="shield-check" aria-hidden="true"></i> X 메일 조회 <span class="xa-inbox-lock-dot" aria-hidden="true"></span></span>
       <button class="xa-inbox-refresh" type="button" id="xa-inbox-refresh" onclick="loadConnectedInbox()"><i data-lucide="refresh-cw"></i> 다시 조회</button>
     </div>
     <div class="xa-inbox-status" id="xa-inbox-status" role="status" aria-live="polite">메일함 연결 상태를 확인하는 중입니다.</div>
@@ -2787,7 +2965,7 @@ function xa97ShowHotmailNotice(){
   modal.querySelector('.email-notice-v46')?.classList.add('hidden');
   panel.classList.remove('hidden');
   const label=modal.querySelector('.xa97-hotmail-email');
-  if(label)label.textContent=String(currentEmailForInbox||'').trim();
+  if(label){label.textContent='';label.hidden=true;}
   modal.classList.remove('hidden');
   document.body.style.overflow='hidden';
   panel.querySelector('.xa97-hotmail-close')?.focus({preventScroll:true});
@@ -2904,7 +3082,7 @@ function openInboxViewer() {
   inboxViewerOpen = true;
   overlay.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
-  document.getElementById('xa-inbox-account-caption').textContent = currentEmailForInbox;
+  document.getElementById('xa-inbox-account-caption').textContent = '이메일 주소 비공개';
   if (window.lucide) lucide.createIcons();
   overlay.querySelector('.xa-inbox-window')?.focus();
   loadConnectedInbox();
@@ -2970,7 +3148,12 @@ async function loadConnectedInbox() {
       throw new Error((XA_INBOX_ERRORS[payload?.error] || '메일 서버가 올바른 형식의 데이터를 반환하지 않았습니다.') + diagnostic);
     }
     // 서버가 이전 버전이어도 브라우저에서는 타사 메일을 절대 표시하지 않습니다.
-    connectedInboxItems = payload.mails.filter(mail => mail && mail.isX === true);
+    // X 메일만 날짜 최신순 정렬 후 2개까지 유지합니다.
+    // 서버 조회 범위 자체를 줄이려면 fetch-mai Edge Function도 별도로 수정해야 합니다.
+    connectedInboxItems = payload.mails
+      .filter(mail => mail && mail.isX === true)
+      .sort((a,b) => xa191MailDateScore(b.date) - xa191MailDateScore(a.date))
+      .slice(0,2);
     renderConnectedInbox();
     if (!connectedInboxItems.length && Number.isFinite(Number(payload.diagnostics?.scanned))) {
       inboxSetStatus(`연결됨 · X 메일 0개 (최근 ${Math.max(0, Number(payload.diagnostics.scanned))}통 확인)`);
@@ -2993,11 +3176,22 @@ async function loadConnectedInbox() {
     if (requestId === inboxRequestSequence) { inboxLoading=false; refresh.disabled=false; }
   }
 }
+// 메일에 구매자 주소가 들어 있어도 UI 텍스트에는 보이지 않게 처리합니다.
+function xa191HideEmailAddresses(value) {
+  return inboxText(value).replace(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi, '[이메일 비공개]');
+}
+function xa191MailDateScore(value) {
+  const score = value ? new Date(value).getTime() : NaN;
+  return Number.isFinite(score) ? score : 0;
+}
 function renderConnectedInbox() {
   const list = document.getElementById('xa-inbox-content');
   if (!list || !inboxViewerOpen) return;
   // 모든 응답과 렌더링 경로에 X 메일만 적용합니다. 전환/해제할 수 있는 옵션은 없습니다.
-  const items = connectedInboxItems.filter(m => m && m.isX === true);
+  const items = connectedInboxItems
+    .filter(m => m && m.isX === true)
+    .sort((a,b) => xa191MailDateScore(b.date) - xa191MailDateScore(a.date))
+    .slice(0,2);
   list.replaceChildren();
   if (!items.length) {
     list.appendChild(inboxNode('div','xa-inbox-empty','조회 가능한 X 메일이 없습니다. X에서 인증 메일을 다시 요청한 뒤 [다시 조회]를 눌러 주세요.'));
@@ -3011,14 +3205,14 @@ function renderConnectedInbox() {
     header.type = 'button';
     header.setAttribute('aria-expanded',String(index === 0));
     const texts = inboxNode('span','xa-mail-headtexts');
-    texts.append(inboxNode('strong','xa-mail-subject',mail.subject || '(제목 없음)'),
+    texts.append(inboxNode('strong','xa-mail-subject',xa191HideEmailAddresses(mail.subject || '(제목 없음)')),
                  inboxNode('small','xa-mail-date', formatMailDate(mail.date)));
     const tag = inboxNode('span','xa-mail-tag',mail.folder === 'Spam' ? 'X 메일 · 스팸함' : 'X 메일');
     header.append(texts,tag);
     const details = inboxNode('div','xa-mail-details');
     details.hidden = index !== 0;
-    const fromLine = inboxNode('div','xa-mail-meta',`보낸 사람: ${mail.from || '-'}\n받는 사람: ${mail.to || '-'}`);
-    details.appendChild(fromLine);
+    // 발신·수신 주소는 이 화면에서 노출하지 않습니다.
+
     if (mail.code && /^\d{4,10}$/.test(inboxText(mail.code))) {
       const codeLine = inboxNode('div','xa-mail-code');
       codeLine.appendChild(inboxNode('strong','',mail.code));
@@ -3028,7 +3222,7 @@ function renderConnectedInbox() {
       codeLine.appendChild(copy);
       details.appendChild(codeLine);
     }
-    details.appendChild(inboxNode('div','xa-mail-body',mail.text || '(메일 본문이 없습니다.)'));
+    details.appendChild(inboxNode('div','xa-mail-body',xa191HideEmailAddresses(mail.text || '(메일 본문이 없습니다.)')));
     header.onclick = () => { details.hidden = !details.hidden; header.setAttribute('aria-expanded',String(!details.hidden)); };
     entry.append(header, details);
     list.appendChild(entry);
@@ -3449,7 +3643,39 @@ async function proceedToResult() {
 }
 
 // 계정 정보 조회 및 화면 표시 (서버 RPC 단일 경로)
+
+/* Result card reveal: UI acknowledgement only, not a replacement for server code verification. */
+function xa190SetRevealState(state='loading') {
+  const panel=document.getElementById('xa190-reveal-panel');
+  const button=document.getElementById('xa190-reveal-btn');
+  const card=document.getElementById('xa190-confirm-card');
+  if(!panel||!button)return;
+  card?.classList.remove('is-confirmed');
+  panel.classList.remove('is-open');
+  panel.setAttribute('aria-hidden','true');
+  panel.inert=true;
+  button.setAttribute('aria-expanded','false');
+  button.disabled=state!=='success';
+  const label=button.querySelector('.xa190-button-label');
+  if(label)label.textContent=state==='error'?'조회 실패 · 다시 조회해 주세요':state==='loading'?'계정정보 확인 중…':'안내 확인 후 계정정보 보기';
+}
+function xa190ToggleAccountReveal(){
+  const panel=document.getElementById('xa190-reveal-panel');
+  const button=document.getElementById('xa190-reveal-btn');
+  if(!panel||!button||button.disabled)return;
+  const next=!panel.classList.contains('is-open');
+  const card=document.getElementById('xa190-confirm-card');
+  panel.classList.toggle('is-open',next);
+  card?.classList.toggle('is-confirmed',next);
+  panel.setAttribute('aria-hidden',String(!next));
+  panel.inert=!next;
+  button.setAttribute('aria-expanded',String(next));
+  const label=button.querySelector('.xa190-button-label');
+  if(label)label.textContent=next?'정보 접기':'안내 확인 후 계정정보 보기';
+}
+
 function setAccountResultState(state, message = '') {
+  xa190SetRevealState(state);
   const title = document.getElementById('account-result-title');
   const desc = document.getElementById('account-result-description');
   const errorBox = document.getElementById('account-result-error');
@@ -3690,7 +3916,7 @@ async function displayAccountResult(code, preloadedResult=undefined) {
   currentSearchKey = cleanCode;
   xa131SetIndividualMailVisibility(false); // hide mail UI immediately for every lookup
   currentMailboxLookupKey = ''; // prevent stale mail lookup keys from another account
-  document.getElementById('xa68-result-existing-notice')?.classList.toggle('hidden',v68DirectCodeLookup);
+  document.getElementById('xa190-confirm-card')?.classList.remove('hidden');
   document.getElementById('xa68-result-existing-notice')?.removeAttribute('open');
   showScreen('step-result');
   setAccountResultState('loading');
@@ -3839,6 +4065,7 @@ function xa187StartFreshOrder(){
   updateSummaryBadges();
 }
 function resetToHome() {
+  xa190SetRevealState('loading');
   ++accountResultRequestSequence;
   xa131SetIndividualMailVisibility(false);
   currentMailboxLookupKey = '';
@@ -5762,6 +5989,7 @@ function openV109StockDetails(stockId){
 document.addEventListener('DOMContentLoaded', () => {
   if (window.lucide) lucide.createIcons();
   updateSummaryBadges();
+  xa190SetRevealState('loading');
 
   // 카카오톡 WebView가 다시 열려도 주문번호와 복구키로 기존 주문을 복원합니다.
   xa82RestoreSaved();
@@ -9278,5 +9506,111 @@ document.addEventListener('keydown',function(e){
   #admin-console-modal .xa62-stockcard .xa62-actions.xa127-stock-actions>button{font-size:9px!important;padding:4px 2px!important;}
 }
 </style>
+
+<style id="xa195-slate-buttons-only">
+/* Uploaded image(6).png: central color RGB(62,78,94), #3e4e5e.
+   Keep page backgrounds, cards, selected product cards, status colors unchanged.
+   Override ONLY interactive buttons previously using green fills. */
+:root{--xa195-slate:#3e4e5e;--xa195-slate-hover:#506378;--xa195-slate-edge:#344352}
+#main-card .xa-primary-cta,
+#main-card .xa-merged-actions .xa-primary-cta,
+#main-card .x-btn-white,
+#main-card #btn-copy-and-open,
+#main-card #step-query .xa105-submit,
+#main-card #step-result .xa68-quick-controls button,
+#main-card #btn-open-mail,
+#main-card .xa90-copy-all,
+#main-card .xa77-gift-buy,
+#main-card #step-result button.w-full.x-btn-dark,
+#main-card #step-result #result-action-row button.w-full.x-btn-dark,
+#main-card #step-result #xa190-reveal-btn,
+#main-card #step-result #result-mail-card .result-mail-btn,
+#email-inbox-modal .email-notice-v46-confirm,
+#email-inbox-modal .xa97-hotmail-close,
+#xa-inbox-viewer .xa-mail-code button,
+#agreement-modal .xa55-submit:not(:disabled),
+#xa-admin-confirm-overlay .xa-primary-cta,
+#admin-login-modal .x-btn-white,
+#admin-console-modal .xa62-btn.primary,
+#admin-console-modal .xa121-actions .xa121-primary,
+#admin-console-modal .xa62-tabbar button.is-active,
+#admin-console-modal .xa178-copyall,
+#xa179-sold-modal .xa178-copyall,
+#xa152-old-price-warning .xa187-new-order-button,
+#main-card #step-bulk .xa100-footer-actions .xa90-copy-all,
+#main-card .xa91-mail-btn,
+#main-card .xa87-bulk-card button {
+ background:var(--xa195-slate)!important;
+ background-image:none!important;
+ color:#fff!important;
+ border-color:var(--xa195-slate-edge)!important;
+ border-bottom-color:#2d3945!important;
+ box-shadow:0 3px 9px rgba(41,56,69,.12)!important;
+ text-shadow:none!important;
+}
+#main-card .xa-primary-cta:not(:disabled):hover,
+#main-card .x-btn-white:not(:disabled):hover,
+#main-card #btn-copy-and-open:not(:disabled):hover,
+#main-card #step-query .xa105-submit:not(:disabled):hover,
+#main-card #step-result .xa68-quick-controls button:not(:disabled):hover,
+#main-card #btn-open-mail:not(:disabled):hover,
+#main-card .xa90-copy-all:not(:disabled):hover,
+#main-card .xa77-gift-buy:not(:disabled):hover,
+#main-card #step-result #xa190-reveal-btn:not(:disabled):hover,
+#main-card #step-result button.w-full.x-btn-dark:not(:disabled):hover,
+#email-inbox-modal .email-notice-v46-confirm:not(:disabled):hover,
+#email-inbox-modal .xa97-hotmail-close:not(:disabled):hover,
+#agreement-modal .xa55-submit:not(:disabled):hover,
+#admin-console-modal .xa62-btn.primary:not(:disabled):hover,
+#xa152-old-price-warning .xa187-new-order-button:hover {
+ background:var(--xa195-slate-hover)!important;
+ background-image:none!important;
+ border-color:#455c70!important;
+ box-shadow:0 5px 12px rgba(41,56,69,.15)!important;
+}
+/* Previously pale-green interactive controls receive a matching cool neutral treatment. */
+#main-card #step-price .xa87-counter button:not(:disabled),
+#main-card .xa90-copy-btn,
+#main-card .xa90-home-btn,
+#admin-console-modal .xa178-copyone,
+#xa179-sold-modal .xa178-copyone,
+#admin-console-modal .xa179-launch,
+#admin-console-modal .xa121-actions button:not(.xa121-primary),
+#admin-console-modal .xa121-row button,
+#admin-console-modal .xa123-filter.is-selected,
+#admin-console-modal .xa157-add-stock,
+#admin-console-modal .xa109-stock-detail-button {
+ color:#3e4e5e!important;
+ border-color:#c6d1da!important;
+ background:#eef2f5!important;
+ background-image:none!important;
+}
+/* Plain-text links stay links, only their formerly green interactive text is recolored. */
+#main-card .xa-link-button,
+#main-card .xa-back-link,
+#main-card .xa-sub-actions button:not(.danger){color:#3e4e5e!important}
+#main-card .xa-link-button:hover,
+#main-card .xa-back-link:hover{color:#506378!important}
+/* Compact copy next to the waiting order number: zero extra vertical space. */
+#step-waiting .xa195-order-number-row{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+#step-waiting .xa195-order-number-row #wait-order-no{min-width:0;overflow-wrap:anywhere}
+#step-waiting .xa195-order-copy{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;min-height:27px;padding:4px 7px;border-radius:7px;border:1px solid #cbd6de;background:#eef2f5;color:#3e4e5e;cursor:pointer;font-family:inherit;font-size:10px;line-height:1.1;font-weight:800}
+#step-waiting .xa195-order-copy:hover{background:#e1e8ed;color:#344758}
+#step-waiting .xa195-order-copy svg{width:13px;height:13px}
+@media(max-width:345px){#step-waiting .xa195-order-copy{padding:4px 5px}#step-waiting .xa195-order-copy span{display:none}}
+</style>
+
+<script id="xa195-order-copy-handler">
+async function xa195CopyOrderNo(button){
+  const number=document.getElementById('wait-order-no')?.textContent?.trim()||'';
+  if(!number||number==='ORD-------')return;
+  const ok=await copyText(number);
+  const label=button?.querySelector('span');
+  if(!label)return;
+  label.textContent=ok?'완료':'실패';
+  clearTimeout(button._xa195FeedbackTimer);
+  button._xa195FeedbackTimer=setTimeout(()=>{if(label.isConnected)label.textContent='복사';},1300);
+}
+</script>
 </body>
 </html>
