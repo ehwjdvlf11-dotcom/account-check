@@ -2251,7 +2251,7 @@ body>.ambient-bg{display:none!important}
       <button type="button" class="xa81-close" onclick="closeV81OrderDetails()" aria-label="상세정보 닫기"><span aria-hidden="true">×</span></button>
     </header>
     <div id="xa81-detail-content" class="xa81-detail-content" aria-live="polite">정보 확인 중…</div>
-    <footer class="xa81-detail-footer"><span>관리자 전용 · 화면을 닫으면 상세정보가 숨겨집니다.</span><button type="button" onclick="closeV81OrderDetails()">닫기</button></footer>
+    <footer class="xa81-detail-footer"><span>관리자 전용 · 닫으면 정보가 숨겨집니다.</span><div class="xa218-detail-footer-actions"><button type="button" id="xa218-detail-mail" hidden>메일함 열기</button><button type="button" onclick="closeV81OrderDetails()">닫기</button></div></footer>
   </div>
 </div>
 
@@ -5094,11 +5094,13 @@ function v62OrderCard(order, view='orders') {
   if (view === 'history' && needsRestock) actions = `<button class="xa62-btn warn" type="button" onclick='refundOrder(${arg},this)'>미복구 재고 점검 · 복구</button>`;
   // v81: Credentials do not exist in the list DOM until an admin explicitly opens the details.
   // Keep the detail panel outside the refreshed list to avoid accidental opening/closing.
+  const hasMailbox = Boolean(stock && xa129HasMailbox(stock.product_type, String(stock.code||'').split(/-{4,}/)));
+  const mailBadge = hasMailbox ? '<span class="xa218-mail-tag">메일</span>' : '';
   const credentials = detailAvailable
-    ? `<div class="xa81-detail-action"><button type="button" class="xa81-open-detail" onclick='openV81OrderDetails(${arg})' aria-label="${no} 계정 상세정보 보기"><i data-lucide="shield-check" aria-hidden="true"></i> 계정 정보 보기 <span aria-hidden="true">›</span></button></div>`
+    ? `<div class="xa81-detail-action ${hasMailbox?'xa218-split-detail':''}"><button type="button" class="xa81-open-detail" onclick='openV81OrderDetails(${arg})' aria-label="${no} 계정 상세정보 보기"><i data-lucide="shield-check" aria-hidden="true"></i> 계정 정보 보기</button>${hasMailbox?`<button type="button" class="xa218-order-mail" onclick='xa218OpenOrderInbox(${arg})'>메일함</button>`:''}</div>`
     : '';
   return `<article class="xa62-order ${isPending?'is-pending':''} ${isPending&&v63PendingRemainingMs(order)<300000?'xa108-urgent':''}">
-    <div class="xa62-card-head"><div style="min-width:0"><div class="xa62-order-num">${no}${xa87Siblings.length>1?` <small>· 묶음 ${xa87Siblings.length}개</small>`:''}</div><span class="xa62-card-time">${escapeHTML(v62FormatTime(order.created_at))}</span></div><span class="xa62-status ${v62StatusClass(order)}">${escapeHTML(v62Status(order))}</span></div>
+    <div class="xa62-card-head"><div style="min-width:0"><div class="xa62-order-num">${no}${mailBadge}${xa87Siblings.length>1?` <small>· 묶음 ${xa87Siblings.length}개</small>`:''}</div><span class="xa62-card-time">${escapeHTML(v62FormatTime(order.created_at))}</span></div><span class="xa62-status ${v62StatusClass(order)}">${escapeHTML(v62Status(order))}</span></div>
     <div class="xa62-compact-meta"><div><span class="xa62-meta-label">상품 · 가격</span><span class="xa62-meta-value">${escapeHTML(order.product_type||'—')} · ${escapeHTML(order.price||'—')}</span></div><div><span class="xa62-meta-label">결제 방법</span><span class="xa62-meta-value">${escapeHTML(order.payment_method||'—')}</span></div></div>
     ${view === 'history' && detailAvailable ? `<div class="xa62-split-note">재고 상태: <b>${escapeHTML(stockState)}</b></div>` : ''}
     ${isPending ? `<div class="xa63-countdown">승인 가능 시간 · <strong data-xa120-deadline="${new Date(order.created_at).getTime()+xa77LimitMs(order.payment_method)}">${String(Math.floor(Math.max(0,v63PendingRemainingMs(order))/60000)).padStart(2,'0')}:${String(Math.floor((Math.max(0,v63PendingRemainingMs(order))%60000)/1000)).padStart(2,'0')}</strong> 남음</div>` : ''}
@@ -5890,6 +5892,7 @@ function xa81ClearOtp() {
   if (xa81OtpTimer) { clearInterval(xa81OtpTimer); xa81OtpTimer = null; }
 }
 function closeV81OrderDetails() {
+  xa218DetailMailBind(null);
   xa81DetailRequest++;
   xa81ClearOtp();
   const backdrop = document.getElementById('xa81-detail-backdrop');
@@ -5930,6 +5933,7 @@ function xa81Field(label, value, copyable = true, extraClass = '') {
   return { wrap, result };
 }
 async function openV81OrderDetails(orderNo) {
+  xa218DetailMailBind(null);
   const modal = document.getElementById('admin-console-modal');
   if (!modal || modal.classList.contains('hidden')) return;
   const order = adminOrderCache.get(orderNo);
@@ -6012,6 +6016,8 @@ async function openV81OrderDetails(orderNo) {
       const note=document.createElement('p');note.className='xa81-email-note';
       note.textContent='이메일 계정은 고객 발급 화면의 메일함 확인 기능을 이용할 수 있습니다.';
       content.append(note);
+      const mailStock=xa218OrderMailStock(order);
+      xa218DetailMailBind(mailStock);
     }
   } catch (error) {
     if (request !== xa81DetailRequest) return;
@@ -6023,6 +6029,7 @@ async function openV81OrderDetails(orderNo) {
 // v109: 현재 재고 상세정보를 주문 상세와 동일한 안정적인 관리자 전용 팝업으로 표시.
 // Only the admin console, never the product listing, may reveal credentials.
 function openV109StockDetails(stockId){
+  xa218DetailMailBind(null);
   const admin=document.getElementById('admin-console-modal');
   if(!admin || admin.classList.contains('hidden'))return;
   const row=v62StockById.get(String(stockId));
@@ -6039,6 +6046,7 @@ function openV109StockDetails(stockId){
   const parts=String(row.code||'').split(/-{4,}/).map(v=>v.trim());
   const record=parseIssuedAccountRecord({product_type:row.product_type,assigned_code:row.code});
   const isEmail=xa129HasMailbox(row.product_type,parts);
+  if(isEmail)xa218DetailMailBind(row);
   const subtitle=document.createElement('p');
   subtitle.className='xa81-detail-subtitle';
   subtitle.textContent=(row.product_type||'계정')+' · '+(row.is_used?'판매 제외/사용됨':'판매 가능 재고');
@@ -9828,14 +9836,17 @@ function getRows(){
  return [];
 }
 function stockActions(s,flag,idArg){
+ const hasMail=xa218IsEmailStock(s);
  const view=`<button type="button" onclick='openV109StockDetails(${idArg})'>상세정보</button>`;
  const copy=`<button type="button" onclick='copyV62Stock(${idArg})'>원본 복사</button>`;
- const mail=xa129HasMailbox(s.product_type,String(s.code||'').split(/-{4,}/))
-   ?`<button type="button" onclick='xa128OpenAdminInbox(${idArg},this)'>메일함 검사</button><button type="button" onclick='xa203MailTest.open(${idArg})'>수신 테스트</button>`:'';
- if(flag==='exchange')return `<p class="xa200-row-notice">교환 지급 완료 · 판매 재고로 복구할 수 없습니다.</p><div class="xa200-action-grid">${view}${copy}${mail}</div>`;
- if(flag==='excluded')return `<div class="xa200-action-grid">${view}<button class="xa200-action-main" type="button" onclick='xa127ManageStock(${idArg},"RESTORE",this)'>판매 가능 복구</button>${copy}${mail}</div>`;
- if(flag==='invalid')return `<p class="xa200-row-notice">${safeHtml(xa108StockProblem(s)||'중복 또는 연결 정보를 확인해 주세요.')}</p><div class="xa200-action-grid">${view}<button type="button" onclick='xa196Admin.holdProblem(${idArg},this)'>판매 보류</button>${copy}${mail}</div>`;
- return `<div class="xa200-action-grid">${view}${copy}<button type="button" onclick='excludeV71Stock(${idArg},this)'>판매 제외</button></div><details class="xa200-secondary-actions"><summary>추가 작업 · 교환 지급 / 메일함</summary><div class="xa200-action-grid"><button class="xa200-exchange-action" type="button" onclick='xa127ManageStock(${idArg},"EXCHANGE",this)'>교환 지급 확정</button>${mail}</div></details>`;
+ const mail=hasMail?`<button type="button" class="xa218-mail-action" onclick='xa128OpenAdminInbox(${idArg},this)'>메일함</button>`:'';
+ const basic=`<div class="xa200-action-grid xa218-first-row ${hasMail?'xa218-three':'xa218-two'}">${view}${copy}${mail}</div>`;
+ const convert=hasMail && flag!=='exchange' && s.is_used!==true
+    ? `<button type="button" class="xa218-convert-action" onclick='xa218ConvertEmail(${idArg},this)'>일반 전환</button>`:'';
+ if(flag==='exchange')return basic+`<p class="xa200-row-notice xa218-mini-note">교환 지급 기록 · 재판매 불가</p>`;
+ if(flag==='excluded')return basic+`<div class="xa200-action-grid xa218-second-row ${convert?'xa218-two':'xa218-one'}"><button class="xa200-action-main" type="button" onclick='xa127ManageStock(${idArg},"RESTORE",this)'>판매 복구</button>${convert}</div>`;
+ if(flag==='invalid')return basic+`<div class="xa200-action-grid xa218-second-row ${convert?'xa218-two':'xa218-one'}"><button type="button" onclick='xa196Admin.holdProblem(${idArg},this)'>판매 보류</button>${convert}</div><p class="xa200-row-notice xa218-mini-note">${safeHtml(xa108StockProblem(s)||'중복 또는 계정 정보를 확인해 주세요.')}</p>`;
+ return basic+`<div class="xa200-action-grid xa218-second-row ${convert?'xa218-three':'xa218-two'}"><button type="button" onclick='excludeV71Stock(${idArg},this)'>판매 제외</button><button class="xa200-exchange-action" type="button" onclick='xa127ManageStock(${idArg},"EXCHANGE",this)'>교환 지급</button>${convert}</div>`;
 }
 function stockRow(s,flag){
  const id=stockId(s),value=inlineJsArg(id),checked=selected.has(id)?' checked':'';
@@ -9847,7 +9858,7 @@ function stockRow(s,flag){
  const when=flag==='exchange'?exchangedById.get(id):'';
  let shortDate='';if(when){const d=new Date(when);if(!Number.isNaN(d.getTime()))shortDate=' · '+d.toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',year:'2-digit',month:'2-digit',day:'2-digit'});}
  const description=`#${safeHtml(id)} · ${safeHtml(s.product_type||'재고')}${shortDate}`;
- return `<div class="xa196-stock-row" data-state="${flag}" data-xa196-row="${safeHtml(id)}">${check}<details class="xa196-stock-disclosure" data-stock-id="${safeHtml(id)}" ontoggle='xa196Admin.expanded(${value},this.open)'${open}><summary><span class="xa196-stock-label"><strong>${safeHtml(name)}</strong><small>${description}</small></span><span class="xa196-state">${statusMeta(flag)}</span><span class="xa196-expand-icon" aria-hidden="true">⌄</span></summary><div class="xa196-stock-expanded">${stockActions(s,flag,value)}</div></details></div>`;
+ return `<div class="xa196-stock-row" data-state="${flag}" data-xa196-row="${safeHtml(id)}">${check}<details class="xa196-stock-disclosure" data-stock-id="${safeHtml(id)}" ontoggle='xa196Admin.expanded(${value},this.open)'${open}><summary><span class="xa196-stock-label"><strong>${safeHtml(name)}${xa218IsEmailStock(s)?'<span class="xa218-mail-tag">메일</span>':''}</strong><small>${description}</small></span><span class="xa196-state">${statusMeta(flag)}</span><span class="xa196-expand-icon" aria-hidden="true">⌄</span></summary><div class="xa196-stock-expanded">${stockActions(s,flag,value)}</div></details></div>`;
 }
 function controlsHtml(){
  const counts=[['available','판매',v62AvailableStock.length],['issues','점검',v62InvalidStock.length],['excluded','제외',excludedRows().length],['exchange','교환',archiveLoaded?archiveRows().length:'—']];
@@ -10605,6 +10616,89 @@ async function xa199VerifyCode(){
   };
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal().classList.contains('hidden'))xa203MailTest.close();});
 })();
+</script>
+
+
+<!-- xa218: minimal mailbox actions + guarded manual conversion, matching site's neutral slate palette. -->
+<style id="xa218-compact-mail-ui">
+#admin-console-modal .xa218-mail-tag,.xa81-detail-backdrop .xa218-mail-tag{display:inline-flex;align-items:center;vertical-align:middle;padding:1px 5px;margin-left:6px;border:1px solid #c5d4df;border-radius:5px;background:#edf3f6;color:#536f83;font-family:inherit;font-size:9px;font-weight:800;line-height:1.35;letter-spacing:0}
+#admin-console-modal .xa196-stock-label strong .xa218-mail-tag{font-size:9px;font-weight:800}
+#admin-console-modal .xa196-stock-expanded{padding:5px 0 2px!important}
+#admin-console-modal .xa200-action-grid.xa218-first-row,
+#admin-console-modal .xa200-action-grid.xa218-second-row{display:grid;gap:4px;margin:0}
+#admin-console-modal .xa218-first-row{margin-top:2px!important}
+#admin-console-modal .xa218-second-row{margin-top:4px!important}
+#admin-console-modal .xa218-three{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#admin-console-modal .xa218-two{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#admin-console-modal .xa218-one{grid-template-columns:minmax(0,1fr)!important}
+#admin-console-modal .xa200-action-grid.xa218-first-row button,
+#admin-console-modal .xa200-action-grid.xa218-second-row button{min-width:0;min-height:30px!important;padding:5px 3px!important;font-size:10px!important;font-weight:750!important;border-radius:7px!important;line-height:1.25!important;white-space:nowrap;box-shadow:none!important}
+#admin-console-modal .xa200-action-grid button.xa218-mail-action,
+#admin-console-modal .xa218-order-mail{background:#edf3f7!important;color:#3e5970!important;border-color:#cbdbe6!important}
+#admin-console-modal .xa200-action-grid button.xa218-convert-action{background:#f6f5f3!important;color:#665e55!important;border-color:#e1dcd5!important}
+#admin-console-modal .xa200-action-grid button.xa200-exchange-action{background:#fff!important;color:#6a6270!important;border-color:#d9dfe4!important}
+#admin-console-modal .xa218-mini-note{font-size:9px!important;line-height:1.35!important;margin:4px 1px 0!important}
+#admin-console-modal .xa81-detail-action.xa218-split-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#admin-console-modal .xa81-detail-action.xa218-split-detail button{width:100%;min-width:0;min-height:33px!important;padding:5px 3px!important;font-size:10.5px!important;white-space:nowrap;border-radius:8px!important}
+#admin-console-modal .xa81-detail-action.xa218-split-detail button svg{display:none!important}
+#admin-console-modal .xa81-detail-action.xa218-split-detail{border-top:0!important;padding-top:4px!important}
+#admin-console-modal .xa62-order-num .xa218-mail-tag{transform:translateY(-1px)}
+.xa81-detail-footer .xa218-detail-footer-actions{display:flex;align-items:center;gap:6px}
+.xa81-detail-footer .xa218-detail-footer-actions button{min-height:32px!important;padding:6px 9px!important;border-radius:7px!important;font-size:10px!important}
+.xa81-detail-footer #xa218-detail-mail{background:#e9f0f4!important;border-color:#c9d9e3!important;color:#39566b!important}
+.xa81-detail-footer #xa218-detail-mail[hidden]{display:none!important}
+@media(max-width:350px){#admin-console-modal .xa200-action-grid.xa218-first-row button,#admin-console-modal .xa200-action-grid.xa218-second-row button{font-size:9.3px!important;padding-inline:2px!important}}
+</style>
+<script id="xa218-compact-mail-actions">
+function xa218IsEmailStock(stock){
+  return Boolean(stock && xa129HasMailbox(stock.product_type, String(stock.code||'').split(/-{4,}/)));
+}
+function xa218OrderMailStock(order){
+  const code=String(order?.assigned_code||'');
+  const stock=code&&v62StockByCode?.get(code);
+  return xa218IsEmailStock(stock)?stock:null;
+}
+function xa218OpenOrderInbox(orderNo){
+  const order=v62AllOrders.find(o=>String(o.order_no)===String(orderNo))||adminOrderCache.get(orderNo);
+  const stock=xa218OrderMailStock(order);
+  if(!stock){showAdminFlash('메일 계정 원본 재고를 찾지 못했습니다. 재고 목록을 새로고침해 주세요.',true);return;}
+  xa128OpenAdminInbox(String(stock.id));
+}
+function xa218DetailMailBind(stock){
+  const btn=document.getElementById('xa218-detail-mail');
+  if(!btn)return;
+  const available=xa218IsEmailStock(stock);
+  btn.hidden=!available;
+  btn.onclick=available?()=>{closeV81OrderDetails();xa128OpenAdminInbox(String(stock.id));}:null;
+}
+async function xa218ConvertEmail(stockId,button){
+  const stock=v62StockById.get(String(stockId));
+  if(!xa218IsEmailStock(stock)||stock?.is_used===true){showAdminFlash('미판매 이메일 재고에서만 일반 전환이 가능합니다.',true);return;}
+  const secret=xa118SecretFromStock(stock.code);
+  if(!secret){showAdminFlash('2FA 키가 올바르지 않아 전환을 차단했습니다.',true);return;}
+  const verified=await askAdminConfirm('이메일 → 일반 전환',
+    `재고 #${stockId} · ${String(stock.code||'').split(/-{4,}/)[0]}\n메일함을 직접 확인한 뒤 전환해 주세요.\n전환 후 메일 정보는 화면에서 제거되지만 서버에 원본이 보관됩니다.\nID·비밀번호·2FA를 유지하고 판매 보류 상태로 전환합니다.\n판매된 계정은 변경할 수 없습니다.`,
+    '일반계정으로 전환');
+  if(!verified)return;
+  if(button){button.disabled=true;button.textContent='전환 중…';}
+  try{
+    const {data,error}=await supabaseClient.rpc('xa_mail_to_general_v1',{p_stock_id:Number(stockId)});
+    if(error)throw error;
+    if(!data?.success)throw new Error(data?.message||'서버에서 전환을 완료하지 못했습니다.');
+    xa108NoteAction('이메일→일반 전환','#'+stockId);
+    await loadAdminStock();
+    showAdminFlash(`재고 #${stockId}: 일반계정 전환 완료 · 판매 보류 상태입니다.`);
+  }catch(e){
+    const raw=String(e?.message||e||'');
+    const msg=/PGRST202|42883|could not find the function|schema cache/i.test(raw)
+      ? '일반 전환 서버 SQL이 설치되지 않았습니다. 별도 제공한 SQL을 먼저 적용해 주세요.'
+      : /MUST_BE_UNUSED|STOCK_OR_ORDER_DUPLICATE|STOCK_ALREADY|ADMIN_MFA_REQUIRED/i.test(raw)
+        ? '판매·중복·관리자 OTP 상태 검증으로 전환이 중단됐습니다. 재고와 OTP를 확인해 주세요.'
+        : raw;
+    showAdminFlash('일반 전환 실패: '+msg,true);
+    if(button?.isConnected){button.disabled=false;button.textContent='일반 전환';}
+  }
+}
 </script>
 
 </body>
