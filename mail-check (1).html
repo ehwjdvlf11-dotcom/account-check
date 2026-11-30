@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="color-scheme" content="light">
+<title>X ACCOUNT · 이메일 수신 확인</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#233947;background:#eaf0f3;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#edf3f5,#f5f7f8);min-height:100dvh}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}button:focus-visible,input:focus-visible{outline:3px solid #7eafce;outline-offset:2px}
+.shell{width:min(100%,482px);margin:auto;min-height:100dvh;background:#fff;box-shadow:0 0 36px #263f5020;padding:calc(16px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:13px;border-bottom:1px solid #edf0f3}h1{font-size:17px;letter-spacing:-.045em;margin:2px 0 0}h2{font-size:14px;margin:0;letter-spacing:-.025em}.kicker{font-size:9px;letter-spacing:.12em;font-weight:800;color:#80919a}.text-btn{border:1px solid #d6e1e7;background:#f8fafb;border-radius:9px;color:#445e70;font-size:11px;font-weight:700;padding:9px 10px;text-decoration:none;white-space:nowrap}
+.view[hidden], [hidden]{display:none!important}.section{padding:15px 0;border-bottom:1px solid #edf1f4}.muted{font-size:11px;color:#6c8491;line-height:1.6}.label{font-size:11px;font-weight:750;color:#536a78;display:block;margin:0 0 7px}.field{border:1px solid #d7e2e8;border-radius:11px;padding:11px 12px;width:100%;background:#fff;font-size:15px;color:#213844;min-height:44px;outline:none}.field:focus{border-color:#728c9d;box-shadow:0 0 0 3px #e0ebf1}.primary{background:#3e4e5e;color:white;border:1px solid #3e4e5e;border-radius:10px;font-size:12px;font-weight:750;padding:11px 13px;min-height:43px}.secondary{background:#f4f7f9;color:#395468;border:1px solid #d5e2e9;border-radius:10px;font-size:12px;font-weight:750;padding:10px 12px;min-height:43px}.soft{background:#fff;color:#526b7a;border:1px solid #dce5ea;border-radius:9px;font-size:11px;font-weight:700;padding:8px 10px;min-height:35px}.block{width:100%}.row{display:flex;gap:7px;align-items:center}.flex{flex:1;min-width:0}.status{padding:10px 11px;font-size:11px;line-height:1.65;background:#f1f5f8;color:#486171;border:1px solid #dce6ed;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}.status[data-tone="error"]{background:#fff4f3;color:#a83d36;border-color:#f1d0ca}.status[data-tone="success"]{background:#eff8f3;color:#236843;border-color:#d3e7da}.status[data-tone="warn"]{background:#fff8e9;color:#816125;border-color:#efe1b6}.status:empty{display:none}
+.auth-pane{padding-top:24px}.auth-pane h2{font-size:17px;margin-bottom:6px}.auth-pane .muted{margin:0 0 18px}.auth-pane .field{margin-bottom:9px}.divider{height:1px;background:#e8eff3;margin:11px 0}.mini{font-size:10px;color:#718692}.pill{border-radius:100px;background:#edf3f6;color:#4c6472;padding:5px 9px;font-size:10px;font-weight:800;white-space:nowrap}.pill.good{color:#246343;background:#e9f5ee}.head-note{margin-top:9px;color:#728794;font-size:11px}
+.find{display:flex;align-items:center;gap:8px}.find input{font-size:13px;min-width:0}.list{max-height:285px;overflow:auto;border:1px solid #e0e9ee;border-radius:11px;margin-top:9px;background:#fff}.stock{padding:9px 11px;border:0;border-bottom:1px solid #edf2f4;background:#fff;width:100%;text-align:left;display:flex;align-items:center;gap:8px;color:#283e4b;min-height:49px}.stock:last-child{border-bottom:0}.stock[aria-selected="true"]{background:#eaf1f6}.stock strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stock small{display:block;margin-top:2px;font-size:10px;color:#7b909a}.stock-id{font-size:10px;min-width:33px;color:#8196a2;font-weight:800}.stock-status{font-size:9px;color:#728795;white-space:nowrap}.selected{border:1px solid #dbe7eb;border-radius:11px;padding:10px 11px;background:#f6f9fa;display:flex;gap:7px;align-items:center;justify-content:space-between}.selected b{font-size:12px}.selected small{font-size:10px;color:#758b97;display:block;margin-top:3px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.actions button:last-child{grid-column:1 / -1}.result{margin-top:9px;line-height:1.55}.mails{margin-top:10px;display:grid;gap:7px}.mail{border:1px solid #dce7eb;border-radius:10px;padding:10px 11px;min-width:0}.mail-head{font-size:12px;font-weight:750;overflow-wrap:anywhere}.mail-time{font-size:10px;color:#778c98;margin-top:4px}.mail details{margin-top:7px}.mail summary{color:#526d7c;font-size:11px;cursor:pointer}.preview{font-size:11px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto;background:#f5f8fa;border-radius:8px;padding:9px;margin-top:7px}.footer{font-size:10px;color:#8499a3;line-height:1.65;padding-top:14px}
+@media(min-width:530px){.shell{margin:24px auto;min-height:calc(100dvh - 48px);border-radius:16px;padding:20px 20px 25px}.list{max-height:320px}}
+
+/* Compact bulk inbox tester. Mobile-first, results remain in one scrollable list. */
+.bulk-top{padding:12px 0 11px;border-bottom:1px solid #e4eaee}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:9px}.metrics>div{padding:8px 3px 7px;border-radius:8px;background:#f1f5f7;text-align:center;min-width:0}.metrics strong{display:block;font-size:19px;color:#283f51;line-height:1.1;font-variant-numeric:tabular-nums}.metrics small{display:block;font-size:9px;color:#758a95;margin-top:4px;white-space:nowrap}.bulk-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.bulk-actions button{min-width:0;min-height:41px;font-size:11px;padding:9px 7px}.bulk-top .soft{min-height:32px;padding:5px 9px}.bulk-top .status{margin:9px 0 0;font-size:10px;padding:8px 10px}.progress-box{margin-top:8px}.progress-track{height:5px;border-radius:10px;background:#e7edf1;overflow:hidden;margin-top:5px}.progress-track>div{height:100%;width:0;background:#4e6a7c;transition:width .15s}.list-head{padding:11px 0 7px}.list-head .field{min-height:37px;padding:7px 11px;font-size:12px}.filters{display:flex;gap:5px;margin:8px 0;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.filters button{font-size:10px;border-radius:30px;padding:6px 9px;border:1px solid #dce5ea;background:#fff;color:#657d8b;white-space:nowrap;min-height:30px;font-weight:750}.filters button[aria-pressed="true"]{background:#3e4e5e;border-color:#3e4e5e;color:#fff}.lite{border:0;background:transparent;color:#536f82;font-size:10px;font-weight:750;padding:4px 0}.bulk-list{border:1px solid #e1e8ec;border-radius:10px;max-height:55dvh;overflow-y:auto;overscroll-behavior:contain}.b-stock{border:0;border-bottom:1px solid #eef1f3;background:white;min-height:48px;padding:6px 9px;width:100%;display:flex;gap:7px;align-items:center;text-align:left;color:#253d4a}.b-stock:last-child{border-bottom:0}.b-stock[aria-selected="true"]{background:#edf3f6}.b-stock .code{flex:0 0 35px;font-size:10px;color:#7d94a2;font-weight:700}.b-stock .ident{flex:1;min-width:0}.b-stock strong{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b-stock small{display:block;font-size:9px;color:#758d9b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b-stock .state{font-size:9px;max-width:86px;text-align:right;white-space:nowrap;font-weight:800;color:#657f8b}.state.good{color:#236b51}.state.warn{color:#9a6e2b}.state.bad{color:#aa4e47}.state.mute{color:#8c99a0}.detail-panel{margin-top:10px;border:1px solid #dce6ed;border-radius:11px;padding:11px}.detail-panel .actions button{min-height:37px;font-size:11px}.detail-panel .status{font-size:10px}.footer{padding-top:11px}.b-stock:focus-visible{outline-offset:-2px}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <div><div class="kicker">X ACCOUNT / ADMIN TOOL</div><h1>이메일 수신 확인</h1></div>
+    <div class="row"><a class="text-btn" href="/" rel="noopener">홈페이지</a><button type="button" class="text-btn" id="logout" hidden>로그아웃</button></div>
+  </header>
+
+  <section id="loading" class="section"><p class="muted">관리자 로그인 상태 확인 중…</p></section>
+  <section id="login" class="view auth-pane" hidden>
+    <h2>관리자 로그인</h2><p class="muted">이 페이지는 이메일 수신 검사 전용이야. 기존 관리자 계정과 구글 OTP를 그대로 사용해.</p>
+    <form id="login-form">
+      <label class="label" for="password">관리자 비밀번호</label>
+      <input class="field" id="password" type="password" autocomplete="current-password" required placeholder="비밀번호 입력">
+      <button class="primary block" id="login-btn" type="submit">로그인</button>
+    </form>
+    <p class="status" id="login-msg" role="status" aria-live="polite"></p>
+  </section>
+  <section id="otp" class="view auth-pane" hidden>
+    <h2>구글 OTP 인증</h2><p class="muted">아이폰 Google Authenticator에 표시된 최신 6자리 코드를 입력해.</p>
+    <form id="otp-form">
+      <label class="label" for="otp-code">인증번호</label>
+      <div class="row">
+        <input class="field flex" id="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6자리" pattern="[0-9]{6}" required>
+        <button class="secondary" type="button" id="paste">붙여넣기</button>
+      </div>
+      <button class="primary block" id="otp-btn" style="margin-top:9px" type="submit">인증 후 메일 검사 열기</button>
+    </form>
+    <p class="status" id="otp-msg" role="status" aria-live="polite"></p>
+    <button class="soft" id="change-login" type="button" style="margin-top:11px">다시 로그인</button>
+  </section>
+
+  <section id="app" class="view" hidden>
+    <div class="bulk-top">
+      <div class="row" style="justify-content:space-between"><h2>전체 이메일 재고</h2><span class="pill good">OTP 인증됨</span></div>
+      <div class="metrics" aria-label="검사 결과 요약">
+        <div><strong id="stat-total">0</strong><small>전체</small></div>
+        <div><strong id="stat-received">0</strong><small>수신 성공</small></div>
+        <div><strong id="stat-connected">0</strong><small>연결 정상</small></div>
+        <div><strong id="stat-problem">0</strong><small>확인 필요</small></div>
+      </div>
+      <div class="bulk-actions">
+        <button id="scan-all" class="primary" type="button">전체 연결 검사</button>
+        <button id="delivery-all" class="secondary" type="button">전체 발송·수신 테스트</button>
+      </div>
+      <div class="row" style="margin-top:8px;gap:8px;justify-content:space-between">
+        <button class="soft" id="retry-all" type="button">미수신 재확인</button>
+        <button class="soft" id="stop-all" type="button" hidden>검사 중지</button>
+        <button class="soft" id="refresh" type="button">목록 새로고침</button>
+      </div>
+      <p id="bulk-msg" class="status" role="status" aria-live="polite">먼저 ‘전체 연결 검사’를 누르면 메일함 접속 성공과 실패를 자동 분류해. 이 단계에서는 메일을 발송하지 않아.</p>
+      <div id="progress-area" hidden class="progress-box">
+        <div class="row" style="justify-content:space-between"><span class="mini" id="progress-label">검사 진행 중</span><strong class="mini" id="progress-count">0/0</strong></div>
+        <div class="progress-track" role="progressbar" aria-label="전체 검사 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track"><div id="progress-fill"></div></div>
+      </div>
+    </div>
+    <div class="list-head">
+      <div class="row" style="gap:7px">
+        <input class="field flex" id="search" type="search" placeholder="계정 ID · 이메일 · 재고번호 검색" autocomplete="off">
+      </div>
+      <div class="filters" id="filters" aria-label="검사 결과 필터">
+        <button type="button" data-filter="all" aria-pressed="true">전체</button>
+        <button type="button" data-filter="received">수신 성공</button>
+        <button type="button" data-filter="connected">연결 정상</button>
+        <button type="button" data-filter="missing">미수신</button>
+        <button type="button" data-filter="error">오류</button>
+        <button type="button" data-filter="unsupported">미지원</button>
+        <button type="button" data-filter="waiting">미검사</button>
+      </div>
+      <div class="row" style="justify-content:space-between"><span class="mini" id="count">메일 재고 불러오는 중…</span><button class="lite" id="copy-results" type="button">결과 복사</button></div>
+    </div>
+    <div class="bulk-list" id="stock-list" aria-label="전체 이메일 재고 및 검사 상태"></div>
+    <button id="more-list" class="soft block" type="button" hidden>목록 더보기</button>
+    <section id="test-area" class="detail-panel" hidden>
+      <div class="row" style="justify-content:space-between"><h2>개별 상세 확인</h2><button class="lite" id="close-detail" type="button">닫기</button></div>
+      <div class="selected" style="margin-top:9px"><div class="flex"><b id="selected-name">-</b><small id="selected-mail"></small></div><span class="mini" id="selected-stock"></span></div>
+      <div class="actions">
+        <button class="primary" id="send" type="button">테스트 발송</button>
+        <button class="secondary" id="check" type="button">수신 재확인</button>
+        <button class="secondary" id="inbox" type="button">최신 메일 2개</button>
+      </div>
+      <p id="result" class="status result" aria-live="polite"></p>
+      <div id="mails" class="mails"></div>
+    </section>
+    <p class="footer">‘연결 정상’은 메일함 접속 성공이고, ‘수신 성공’은 보낸 테스트 메일이 실제로 발견됐다는 뜻이야. 판매 완료 계정은 검사하지 않아. 판매 제외 계정은 연결 검사만 하고 일괄 발송에서 제외해. 서버 발송 한도는 하루 40건이야.</p>
+  </section>
+  <p class="status" id="fatal" role="alert" hidden></p>
+</main>
+<script>
+'use strict';
+// Public Supabase key: Resend and service-role secrets stay on the server.
+const SUPABASE_URL='https://gjotvoufqqvrckicwpnj.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_U42wGuvhkR-KON09lk9lfA_LW9I-9gV';
+const ADMIN_EMAIL='admin@xaccount.com';
+const EDGE_URL=SUPABASE_URL+'/functions/v1/xa-mail-receipt-test';
+const $=id=>document.getElementById(id);
+const domains=new Set(['rambler.ru','gmx.com','gmx.net','gmx.de','gmx.at']);
+let sb=null,factorId='',allStocks=[],selected=null,currentTest=null,filter='all',listLimit=120,working=false,stopRequested=false,jobSerial=0;
+const results=new Map();
+const errors={
+ ORIGIN_NOT_ALLOWED:'도메인 허용 설정이 달라. https://search-xid.shop/mail-check.html 에서 접속해.',
+ MFA_REQUIRED:'관리자 OTP 서버 인증 실패. 로그인 또는 관리자 UID 설정 확인 필요.',
+ AUTH_REQUIRED:'로그인이 만료됐어. 다시 인증해 줘.', OTP_REQUIRED_LOCAL:'Google OTP로 다시 로그인해 줘.',
+ SERVER_NOT_CONFIGURED:'서버 Secrets 설정이 누락됐어.',
+ MAIL_SENDER_NOT_CONFIGURED:'Resend 발송 키 또는 발송 주소 설정이 누락됐어.',
+ PROVIDER_NOT_SUPPORTED:'현재 지원하지 않는 메일 제공업체',
+ NO_MAIL_ACCOUNT:'유효한 이메일 계정 정보가 없음',BAD_MAIL_ADDRESS:'이메일 형식 오류',
+ STOCK_NOT_FOUND:'재고 찾기 실패',STOCK_QUERY_FAILED:'재고 서버 오류',
+ TEST_STORE_UNAVAILABLE:'검사 기록 테이블 오류',TOO_SOON:'동일 계정 5분 제한',DAILY_LIMIT:'서버 하루 40건 한도 도달',
+ MAIL_SEND_FAILED:'Resend 메일 발송 실패', MAIL_SENT_STATUS_UNAVAILABLE:'메일은 발송됐지만 기록 저장 실패 (재발송 금지)',
+ IMAP_AUTH_FAILED:'메일함 로그인 실패 (비밀번호/IMAP 설정)',IMAP_TIMEOUT:'메일 접속 시간 초과',IMAP_CONNECT_FAILED:'메일 서버 연결 실패',
+ TEST_NOT_FOUND:'테스트 기록 없음',TEST_EXPIRED:'수신 확인 기한 만료',NOT_SENT:'발송 완료 이전 상태',INVALID_TEST_ID:'검사 기록 형식 오류'
+};
+function show(v){for(const id of ['loading','login','otp','app'])$(id).hidden=id!==v;}
+function notice(id,msg,tone=''){const n=$(id);n.textContent=String(msg||'');n.dataset.tone=tone;}
+function jwtAal(t){try{let p=t.split('.')[1];return JSON.parse(atob(p.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(p.length/4)*4,'='))).aal||'';}catch{return '';}}
+async function identity(){const {data,error}=await sb.auth.getUser();return !error&&data?.user&&String(data.user.email||'').toLowerCase()===ADMIN_EMAIL;}
+async function assurance(){const {data,error}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();return !error?data?.currentLevel:null;}
+async function start(){try{if(!window.supabase?.createClient)throw Error('Supabase 스크립트를 불러오지 못했어.');sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);if(!(await identity())){show('login');return;}if((await assurance())==='aal2')await openApp();else await openOtp();}catch(e){show('login');notice('login-msg',e.message||String(e),'error');}}
+async function openOtp(){show('otp');notice('otp-msg','등록된 OTP 확인 중…');const {data,error}=await sb.auth.mfa.listFactors();if(error)throw error;const f=(data?.totp||[]).find(x=>x.status==='verified');if(!f){notice('otp-msg','기존 관리자 홈페이지에서 OTP를 먼저 등록해 줘.','error');$('otp-btn').disabled=true;return;}factorId=f.id;$('otp-code').value='';$('otp-btn').disabled=false;notice('otp-msg','');}
+$('login-form').addEventListener('submit',async e=>{e.preventDefault();const pass=$('password').value;if(!pass)return;$('login-btn').disabled=true;notice('login-msg','로그인 확인 중…');try{const {data,error}=await sb.auth.signInWithPassword({email:ADMIN_EMAIL,password:pass});if(error||!data?.session||String(data?.user?.email||'').toLowerCase()!==ADMIN_EMAIL)throw Error('관리자 비밀번호를 확인해 줘.');$('password').value='';if((await assurance())==='aal2')await openApp();else await openOtp();}catch(err){notice('login-msg',err.message||'로그인 실패','error');}finally{$('login-btn').disabled=false;}});
+$('otp-code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);});
+$('paste').addEventListener('click',async()=>{try{const digits=(await navigator.clipboard.readText()).replace(/\D/g,'');if(digits.length!==6)throw Error('bad');$('otp-code').value=digits;notice('otp-msg','인증번호 입력 완료','success');}catch{notice('otp-msg','입력칸을 길게 눌러 붙여넣기 해줘.','warn');}});
+$('otp-form').addEventListener('submit',async e=>{e.preventDefault();const code=$('otp-code').value.trim();if(!/^\d{6}$/.test(code))return notice('otp-msg','6자리 숫자를 입력해 줘.','error');$('otp-btn').disabled=true;notice('otp-msg','인증 확인 중…');try{const {data,error}=await sb.auth.mfa.challenge({factorId});if(error||!data?.id)throw Error('챌린지 실패');const {error:ve}=await sb.auth.mfa.verify({factorId,challengeId:data.id,code});if(ve)throw ve;if((await assurance())!=='aal2')throw Error('OTP 인증 수준이 갱신되지 않았어.');$('otp-code').value='';await openApp();}catch(e){notice('otp-msg','OTP 인증에 실패했어. 최신 코드를 확인해 줘.','error');}finally{$('otp-btn').disabled=false;}});
+$('change-login').addEventListener('click',async()=>{await sb.auth.signOut();show('login');});
+$('logout').addEventListener('click',async()=>{stopRequested=true;jobSerial++;if(sb)await sb.auth.signOut();results.clear();allStocks=[];selected=null;currentTest=null;$('logout').hidden=true;show('login');});
+async function openApp(){if(!(await identity())||(await assurance())!=='aal2'){await openOtp();return;}show('app');$('logout').hidden=false;await loadStocks();}
+function maskAddress(s){let [u,d]=s.split('@');return (u||'').slice(0,2)+'***@'+(d||'');}
+function decodeStock(row){const v=String(row.code||'').split(/-{4,}/).map(x=>x.trim());const product=String(row.product_type||'').toLowerCase();const emailType=product.includes('email')||product.includes('메일');const maybeEmail=String(v[2]||'').includes('@');if(!emailType&&!maybeEmail)return null;const email=String(v[2]||'').toLowerCase();const valid=v.length>=5&&!!v[3]&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);const domain=valid?email.split('@')[1]:'';return {id:Number(row.id),name:v[0]||'(ID 없음)',email:valid?email:'',masked:valid?maskAddress(email):'메일 정보 형식 오류',domain,supported:valid&&domains.has(domain),invalid:!valid,excluded:row.is_excluded===true};}
+function state(row){return results.get(row.id)||{status:row.invalid?'error':row.supported?'waiting':'unsupported',message:row.invalid?'이메일 주소나 메일 비밀번호 형식을 확인해 줘.':row.supported?'검사 전':'현재 IMAP 미지원'};}
+function stateText(s){return ({waiting:'미검사',running:'검사 중',connected:'연결 정상',received:'수신 성공',sent:'발송 접수',missing:'미수신·재확인',error:'연결 오류',send_failed:'발송 오류',unsupported:'미지원',excluded:'제외 보관'})[s]||'확인 필요';}
+function stateTone(s){return ({connected:'good',received:'good',sent:'warn',missing:'warn',error:'bad',send_failed:'bad',unsupported:'mute',waiting:'mute',running:'warn'})[s]||'mute';}
+function setResult(row,status,message='',test){const prev=results.get(row.id)||{};results.set(row.id,{...prev,status,message,updated:new Date().toISOString(),...(test!==undefined?{test}:{})});updateStats();renderStocks();if(selected?.id===row.id)renderDetail();}
+function updateStats(){let received=0,connected=0,problems=0;for(const r of allStocks){let s=state(r).status;if(s==='received')received++;if(s==='connected')connected++;if(['missing','error','send_failed'].includes(s))problems++;}$('stat-total').textContent=allStocks.length;$('stat-received').textContent=received;$('stat-connected').textContent=connected;$('stat-problem').textContent=problems;}
+function matchesFilter(row){const s=state(row).status;if(filter==='all')return true;if(filter==='error')return ['error','send_failed'].includes(s);if(filter==='waiting')return ['waiting','running'].includes(s);return s===filter;}
+function renderStocks(){if($('app').hidden)return;const q=$('search').value.trim().toLowerCase();const found=allStocks.filter(row=>(String(row.id).includes(q)||row.name.toLowerCase().includes(q)||row.email.includes(q))&&matchesFilter(row));$('count').textContent=found.length+'개 표시 · 전체 '+allStocks.length+'개 검사 대상';const root=$('stock-list');const previousScroll=root.scrollTop;root.replaceChildren();for(const r of found.slice(0,listLimit)){const s=state(r);const b=document.createElement('button');b.type='button';b.className='b-stock';b.setAttribute('aria-selected',String(selected?.id===r.id));const n=document.createElement('span');n.className='code';n.textContent='#'+r.id;const id=document.createElement('span');id.className='ident';const strong=document.createElement('strong');strong.textContent=r.name;const small=document.createElement('small');small.textContent=r.masked+(r.excluded?' · 판매 제외':'');id.append(strong,small);const stat=document.createElement('span');stat.className='state '+stateTone(s.status);stat.textContent=stateText(s.status);b.append(n,id,stat);b.addEventListener('click',()=>selectStock(r));root.append(b);}if(!found.length){const p=document.createElement('div');p.className='muted';p.style.padding='13px';p.textContent='이 조건에 해당하는 계정이 없어.';root.append(p);}$('more-list').hidden=found.length<=listLimit;root.scrollTop=previousScroll;}
+async function loadStocks(){if(working)return;setWorking(true);notice('bulk-msg','이메일 재고 목록을 불러오는 중…');try{if(!(await identity())||(await assurance())!=='aal2'){await openOtp();return;}let rows=[];for(let from=0;from<20000;from+=500){const {data,error}=await sb.from('xa_stock').select('id,code,product_type,is_used,is_excluded').or('is_used.eq.false,is_used.is.null').order('id',{ascending:false}).range(from,from+499);if(error)throw error;rows.push(...(data||[]));if(!data||data.length<500)break;}allStocks=rows.map(decodeStock).filter(Boolean);const ids=new Set(allStocks.map(x=>x.id));for(const k of results.keys())if(!ids.has(k))results.delete(k);for(const r of allStocks)if(!r.supported&&!results.has(r.id))results.set(r.id,r.invalid?{status:'error',message:'이메일 주소나 메일 비밀번호 형식을 확인해 줘.'}:{status:'unsupported',message:'현재 지원되는 IMAP 제공업체가 아니야.'});updateStats();renderStocks();notice('bulk-msg','총 '+allStocks.length+'개 이메일 재고를 불러왔어. ‘전체 연결 검사’는 메일을 발송하지 않고 접근 상태만 확인해.');}catch(e){notice('bulk-msg','재고를 불러올 수 없어. OTP 로그인 또는 재고 RLS를 확인해 줘. ('+(e.message||e)+')','error');}finally{setWorking(false);}}
+function setWorking(v){working=v;for(const id of ['scan-all','delivery-all','retry-all','refresh','send','check','inbox'])$(id).disabled=v;$('stop-all').hidden=!v;renderDetail();}
+function progress(i,total,label){$('progress-area').hidden=false;$('progress-label').textContent=label;$('progress-count').textContent=i+'/'+total;const percent=total?Math.round(100*i/total):0;$('progress-track').setAttribute('aria-valuenow',percent);$('progress-fill').style.width=percent+'%';}
+function doneProgress(){ $('progress-area').hidden=true; }
+const fatalCodes=new Set(['AUTH_REQUIRED','OTP_REQUIRED_LOCAL','MFA_REQUIRED','ORIGIN_NOT_ALLOWED','SERVER_NOT_CONFIGURED']);
+function messageFor(e){const s=String(e?.message||e);return errors[s]||'서버 요청 오류 ('+s+')';}
+async function edge(action,stockId,extra={}){const {data:{session},error}=await sb.auth.getSession();if(error||!session?.access_token)throw Error('AUTH_REQUIRED');if(jwtAal(session.access_token)!=='aal2')throw Error('OTP_REQUIRED_LOCAL');const response=await fetch(EDGE_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_ANON_KEY},body:JSON.stringify({action,stock_id:stockId,...extra}),cache:'no-store'});const payload=await response.json().catch(()=>null);if(!response.ok||!payload?.ok){const e=new Error(String(payload?.error||'HTTP_'+response.status));e.httpStatus=response.status;throw e;}return payload;}
+function scanCandidate(r){return r.supported;}
+function shouldStop(serial){return stopRequested||serial!==jobSerial;}
+async function runJob(kind){if(working||!allStocks.length)return;let targets=[],label='',maxSend=40;
+ if(kind==='connect'){targets=allStocks.filter(scanCandidate);label='메일함 접속 검사';}
+ else if(kind==='delivery'){targets=allStocks.filter(x=>x.supported&&!x.excluded&&['waiting','connected'].includes(state(x).status));if(targets.length===0)return notice('bulk-msg','새로 발송할 미검증 재고가 없어. 미수신 계정은 ‘미수신 재확인’으로 다시 검사해 줘.','warn');const amount=Math.min(targets.length,maxSend);if(!confirm('판매 중인 이메일 '+amount+'개까지 테스트 메일을 발송할 수 있어.\n하루 발송 한도 40통, 이미 발송한 기록은 재사용해.\n계속할까?'))return;label='테스트 발송·수신 확인';}
+ else {targets=allStocks.filter(x=>x.supported&&['missing','sent'].includes(state(x).status)&&state(x).test?.id);label='미수신 계정 재확인';}
+ if(!targets.length)return notice('bulk-msg','해당되는 이메일 계정이 없어.','warn');
+ stopRequested=false;const serial=++jobSerial;setWorking(true);let processed=0,failed=0,pending=[];const batch=kind==='delivery'?targets.slice(0,maxSend):targets;
+ notice('bulk-msg',label+' 진행 중. 검사 결과는 아래 목록에 바로 표시돼.');progress(0,batch.length,label);
+ try{
+  for(const r of batch){if(shouldStop(serial))break;
+   const prev=state(r);setResult(r,'running','검사 중…');
+   try{
+    if(kind==='connect'){await edge('inbox2',r.id);setResult(r,prev.status==='received'?'received':'connected','메일함 로그인 및 받은편지함 접속 성공',prev.test);}
+    else if(kind==='retry'){const res=await edge('check',r.id,{test_id:prev.test.id});const t=res.test||prev.test;setResult(r,res.received?'received':'missing',res.received?'테스트 메일 실제 수신 확인':'발송된 메일을 아직 찾지 못했어. 지연 가능성 있음',t);}
+    else {
+     // Reuse last server-issued test before requesting new mail.
+     const old=await edge('latest',r.id);let test=old.test||null;
+     if(test?.status==='received'){setResult(r,'received','이전에 보낸 테스트 메일 수신 성공',test);}
+     else if(test?.status==='sent'){pending.push({r,test});setResult(r,'sent','기존 발송 기록을 수신 확인할 예정',test);}
+     else {
+      // Do not send to an unavailable IMAP mailbox or excluded stock.
+      // A readable inbox alone is not proof that new mail can be received.
+      if(prev.status!=='connected'&&prev.status!=='missing'&&prev.status!=='sent'){
+       await edge('inbox2',r.id);
+      }
+      const sent=await edge('send',r.id);test=sent.test;pending.push({r,test});setResult(r,'sent','Resend 발송 접수, 실제 도착 확인 예정',test);
+     }
+    }
+   }catch(err){const code=String(err?.message||err);if(kind==='delivery'&&code==='TOO_SOON'){ // Recent delivery may have been created by another session.
+       try{const data=await edge('latest',r.id);if(data.test?.status==='sent'){pending.push({r,test:data.test});setResult(r,'sent','기존 테스트 확인 예정',data.test);}else setResult(r,'error',messageFor(err));}catch{setResult(r,'error',messageFor(err));}
+      }else if(code==='DAILY_LIMIT'){setResult(r,'error','일일 발송 한도 도달. 나머지는 내일 재검사 가능');failed++;stopRequested=true;}
+      else {setResult(r,code==='MAIL_SEND_FAILED'?'send_failed':'error',messageFor(err));failed++;if(fatalCodes.has(code))stopRequested=true;}
+   }
+   processed++;progress(processed,kind==='delivery'?batch.length+pending.length:batch.length,label);await new Promise(resolve=>setTimeout(resolve,130));
+  }
+  if(kind==='delivery'&&!shouldStop(serial)&&pending.length){const total=processed+pending.length;progress(processed,total,'메일함에서 발송 결과 확인 중');
+    // Delivery may take a short period; do not label as failed when it has not arrived yet.
+    await new Promise(resolve=>setTimeout(resolve,2500));
+    for(const {r,test} of pending){if(shouldStop(serial))break;try{const ck=await edge('check',r.id,{test_id:test.id});setResult(r,ck.received?'received':'missing',ck.received?'테스트 메일 수신 확인':'발송 접수됨. 현재 미수신 (나중에 재확인)',ck.test||test);}catch(e){setResult(r,'error',messageFor(e),test);failed++;if(fatalCodes.has(String(e?.message||e)))stopRequested=true;}processed++;progress(processed,total,'실제 수신 결과 확인 중');}
+  }
+ }finally{setWorking(false);doneProgress();const msg=shouldStop(serial)?label+' 중지됨. 이미 완료된 결과는 유지돼.':label+' 완료. 수신 성공 / 연결 정상 / 미수신 / 오류 필터에서 결과를 확인해.';notice('bulk-msg',msg+(kind==='delivery'&&targets.length>maxSend?' 이번에는 최대 40개만 발송 시도했어. 남은 대상은 다음 회차에 확인해.':''),failed?'warn':'success');updateStats();renderStocks();}
+}
+function selectStock(r){selected=r;currentTest=state(r).test||null;$('test-area').hidden=false;renderDetail();renderStocks();$('test-area').scrollIntoView({block:'nearest',behavior:'smooth'});}
+function renderDetail(){if(!selected)return;$('selected-name').textContent='@'+selected.name;$('selected-mail').textContent=selected.masked;$('selected-stock').textContent='#'+selected.id;const s=state(selected);notice('result',s.message||'계정 검사 결과가 없어.');$('send').disabled=working||!selected.supported||selected.excluded;$('inbox').disabled=working||!selected.supported;$('check').disabled=working||!selected.supported||!s.test?.id||!['sent','missing'].includes(s.status);}
+$('scan-all').addEventListener('click',()=>runJob('connect'));
+$('delivery-all').addEventListener('click',()=>runJob('delivery'));
+$('retry-all').addEventListener('click',()=>runJob('retry'));
+$('stop-all').addEventListener('click',()=>{stopRequested=true;notice('bulk-msg','현재 요청 완료 후 중지할게.','warn');});
+$('refresh').addEventListener('click',loadStocks);
+$('search').addEventListener('input',()=>{listLimit=120;renderStocks();});
+$('filters').addEventListener('click',e=>{const btn=e.target.closest('button[data-filter]');if(!btn)return;filter=btn.dataset.filter;for(const b of $('filters').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===btn));listLimit=120;renderStocks();});
+$('more-list').addEventListener('click',()=>{listLimit+=120;renderStocks();});
+$('close-detail').addEventListener('click',()=>{selected=null;currentTest=null;$('test-area').hidden=true;renderStocks();});
+$('copy-results').addEventListener('click',async()=>{const lines=['재고번호\t계정ID\t이메일(마스킹)\t상태\t사유'];for(const r of allStocks){const s=state(r);lines.push([r.id,r.name,r.masked,stateText(s.status),s.message||''].map(v=>String(v).replace(/[\t\n\r]/g,' ')).join('\t'));}try{await navigator.clipboard.writeText(lines.join('\n'));notice('bulk-msg','전체 '+allStocks.length+'개 결과를 복사했어.','success');}catch{notice('bulk-msg','복사가 차단됐어. 크롬 HTTPS에서 다시 시도해 줘.','warn');}});
+$('send').addEventListener('click',async()=>{if(!selected||working||selected.excluded)return;const r=selected;if(!confirm('#'+r.id+' 이메일로 테스트 메일 1통을 발송할까?'))return;setWorking(true);try{const res=await edge('send',r.id);setResult(r,'sent','발송 접수됨. 수신 확인을 눌러 실제 도착 여부를 확인해.',res.test);$('mails').replaceChildren();}catch(e){setResult(r,'error',messageFor(e));}finally{setWorking(false);}});
+$('check').addEventListener('click',async()=>{if(!selected||working)return;const r=selected;const t=state(r).test;if(!t?.id)return;setWorking(true);try{const ck=await edge('check',r.id,{test_id:t.id});setResult(r,ck.received?'received':'missing',ck.received?'테스트 메일 수신 확인':'아직 도착하지 않았어. 이후 재확인 가능',ck.test||t);}catch(e){setResult(r,'error',messageFor(e),t);}finally{setWorking(false);}});
+$('inbox').addEventListener('click',async()=>{if(!selected||working)return;const r=selected;setWorking(true);try{const data=await edge('inbox2',r.id);const list=$('mails');list.replaceChildren();const prev=state(r);setResult(r,prev.status==='received'?'received':'connected','메일함 정상 연결. 최근 '+(data.mails||[]).length+'개 조회됨.',prev.test);for(const m of data.mails||[]){const div=document.createElement('div');div.className='mail';const h=document.createElement('div');h.className='mail-head';h.textContent=String(m.subject||'(제목 없음)');const dt=document.createElement('div');dt.className='mail-time';dt.textContent=m.date?new Date(m.date).toLocaleString('ko-KR'):'날짜 없음';const det=document.createElement('details');const sum=document.createElement('summary');sum.textContent='본문 펼치기';const body=document.createElement('div');body.className='preview';body.textContent=String(m.text||'').slice(0,2400);det.append(sum,body);div.append(h,dt,det);list.append(div);} }catch(e){setResult(r,'error',messageFor(e));}finally{setWorking(false);}});
+start();
+</script>
+</body>
+</html>
