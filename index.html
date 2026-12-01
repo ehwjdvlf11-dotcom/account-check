@@ -1353,6 +1353,32 @@ body>.ambient-bg{display:none!important}
 #xa152-old-price-warning .xa187-new-order-button:focus-visible{outline:3px solid #176cbe;outline-offset:2px}
 #xa152-old-price-warning .xa187-previous-note{display:block;margin-top:7px;font-size:11px;line-height:1.55;color:#725630}
 </style>
+
+<style id="xa218-icon-polish-only">
+/* v218: ICONS ONLY. All original v211-v217 colors, backgrounds, text and cards remain unchanged. */
+.xa218-icon{display:inline-block;width:15px;height:15px;min-width:15px;vertical-align:middle;flex:none;stroke:currentColor}
+#admin-console-modal .xa62-head-actions .xa218-icon{width:17px;height:17px;min-width:17px}
+#admin-console-modal .xa62-btn:has(.xa218-icon){display:inline-flex;align-items:center;justify-content:center;gap:4px}
+#admin-console-modal .xa127-stock-actions .xa218-icon{width:13px;height:13px;min-width:13px}
+#admin-console-modal .xa210-problem-actions>button,#admin-console-modal .xa210-problem-actions>a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#admin-console-modal .xa210-problem-actions .xa218-icon{width:14px;height:14px;min-width:14px}
+#admin-console-modal .xa211-quick-actions button{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+#admin-console-modal .xa211-quick-actions .xa218-icon{width:13px;height:13px;min-width:13px}
+#admin-console-modal .xa211-server-action{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+#admin-console-modal .xa211-server-action .xa218-icon{width:14px;height:14px;min-width:14px}
+#xa157-import-overlay .xa157-import-head button{display:grid;place-items:center}
+#xa157-import-overlay .xa157-import-head .xa218-icon{width:17px;height:17px;min-width:17px}
+#xa214-mfa-modal .xa214-mfa-head button{display:grid;place-items:center}
+#xa214-mfa-modal .xa214-mfa-head .xa218-icon{width:17px;height:17px;min-width:17px}
+#xa214-mfa-modal #xa214-mfa-title{display:flex;align-items:center;gap:8px}
+#xa214-mfa-modal #xa214-mfa-title .xa218-icon{width:18px;height:18px;min-width:18px}
+#step-waiting .xa-sub-actions button.danger{display:inline-flex;align-items:center;gap:5px}
+#step-waiting .xa-sub-actions .xa218-icon{width:13px;height:13px;min-width:13px}
+@media(max-width:350px){
+  #admin-console-modal .xa210-problem-actions .xa218-icon{width:12px;height:12px;min-width:12px}
+  #admin-console-modal .xa211-quick-actions .xa218-icon{width:12px;height:12px;min-width:12px}
+}
+</style>
 </head>
 <body>
 <div aria-hidden="true" class="ambient-bg">
@@ -1392,26 +1418,26 @@ body>.ambient-bg{display:none!important}
 
   
   <div class="xa-merged-grid xa151-purchase-layout">
-    <div class="xa-merged-pane"><div class="xa-merged-pane-head"><span class="xa-mini-number">01</span><strong>상품 선택</strong><div class="xa-utility xa151-inline-query"><button type="button" class="xa-link-button" onclick="showScreen('step-query')">기존 코드 조회 <span aria-hidden="true">↗</span></button></div></div><div class="xa-product-grid">
+    <div class="xa-merged-pane"><div class="xa-merged-pane-head"><span class="xa-mini-number">01</span><strong>상품 선택</strong><div class="xa-utility xa151-inline-query"><button type="button" class="xa-link-button" onclick="showScreen('step-query')">발급 코드 조회 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></button></div></div><div class="xa-product-grid">
 <div aria-pressed="true" class="product-card x-inner selected" onclick="selectProduct(this, '일반 계정', '15,000 KRW')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectProduct(this, '일반 계정', '15,000 KRW')}" role="button" tabindex="0">
-<span class="product-badge">비 이메일 계정</span>
-<div class="product-name"><span class="xa-compact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/></svg></span>비 이메일 계정<span class="product-name-note">이메일 변경 제한 · 메일 인증 뜰 시 별도 해제 X</span></div>
+<span class="product-badge">메일 미포함</span>
+<div class="product-name"><span class="xa-compact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/></svg></span>비 이메일 계정<span class="product-name-note">메일 미제공 · 추가 인증 시 이용 제한 가능</span></div>
 <div class="product-price">15,000<small>원</small></div>
 <span class="xa-select-ind"></span>
 </div>
 <div aria-disabled="true" class="product-card x-inner xa212-soldout" role="group" aria-label="이메일 계정 SOLD OUT · 현재 주문 불가" tabindex="-1">
-<span class="product-badge alt">이메일 계정</span><span class="xa212-soldout-stamp">SOLD OUT</span>
+<span class="product-badge alt">메일 포함</span><span class="xa212-soldout-stamp">SOLD OUT</span>
 <div class="product-name"><span class="xa-compact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>이메일 계정<span class="product-name-note">현재 판매 일시 중단</span></div>
-<div class="product-price xa212-soldout-price">품절<small> SOLD OUT</small></div>
+<div class="product-price xa212-soldout-price">판매 중단</div>
 
 <span class="xa-select-ind"></span>
 </div>
 <div class="xa-email-change-notice" role="note" aria-label="비 이메일 계정 필독 안내">
   <div class="xa-email-notice-inline">
-    <span class="xa-inline-warning-icon" aria-hidden="true">!</span>
+    <span class="xa-inline-warning-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.8h.01"/></svg></span>
     <div class="xa-inline-warning-text">
-      <div><strong>이메일 미제공</strong> · 이메일 계정 상품은 현재 품절입니다.</div>
-      <div><strong>잠금·이메일 인증 발생 시</strong> 해제가 불가능할 수 있습니다.</div>
+      <div><strong>이메일 미제공</strong> · 이메일 계정은 현재 판매 중단 상태입니다.</div>
+      <div><strong>이메일 인증이 요구되면</strong> 해제가 불가능할 수 있습니다.</div>
     </div>
   </div>
 </div>
@@ -1443,7 +1469,7 @@ body>.ambient-bg{display:none!important}
   <div class="xa77-order-time-hint" id="xa77-order-time-hint">승인 가능 시간 20분</div>
 <div class="hidden" id="xa82-recovery-error" role="status" style="color:#ffdcad;font-size:12px;line-height:1.5;margin:12px 0"></div>
   <div class="xa-screen-actions xa-merged-actions">
-    <button class="xa-primary-cta" id="btn-to-payment" onclick="openAgreementModal()" type="button"><span>약관 확인하고 주문 접수</span><i data-lucide="arrow-right" style="width:16px;height:16px"></i></button>
+    <button class="xa-primary-cta" id="btn-to-payment" onclick="openAgreementModal()" type="button"><span>약관 확인 후 주문하기</span><i data-lucide="arrow-right" style="width:16px;height:16px"></i></button>
     
   </div>
 </section>
@@ -1494,7 +1520,7 @@ body>.ambient-bg{display:none!important}
 </div>
 <div class="xa-sub-actions">
 <button onclick="reopenChatUrl()" type="button"><i data-lucide="external-link" style="width:13px;height:13px"></i> 채팅 다시 열기</button>
-<button class="danger" onclick="cancelWaitingOrder()" type="button">주문 종료</button>
+<button class="danger" onclick="cancelWaitingOrder()" type="button"><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg> 주문 종료</button>
 </div>
 </section>
 <section class="xa-screen hidden" id="step-bulk"><div id="xa87-bulk-status-wrap"><div class="xa87-bulk-panel"><strong>여러 계정 발급 현황</strong><p id="xa87-bulk-summary">발급 확인 중</p><div id="xa87-bulk-progress" style="font-weight:800;margin-bottom:10px">조회 중</div><div id="xa87-bulk-list"></div><div class="xa87-subtotal">승인 완료 후에는 이 화면이 통합 조회 화면으로 바뀝니다. 발급 정보는 브라우저에 저장하지 않습니다.</div></div><div class="xa-screen-actions"><button class="xa-primary-cta" type="button" onclick="xa87CheckBulkStatus()">발급 상태 다시 확인</button></div></div><div id="xa90-bulk-issued" class="hidden xa90-issued-wrap xa100-issued">
@@ -1954,15 +1980,15 @@ body>.ambient-bg{display:none!important}
   <div class="xa62-shell" role="document">
     <header class="xa62-header">
       <div class="xa62-head-title">
-        <span class="xa62-kicker">X ACCOUNT · 관리자 <span id="xa118-build-tag" style="color:#435a72;font-size:9px;font-weight:900;letter-spacing:0">v212</span></span>
-        <div class="xa112-title-row"><h3>주문·재고 관리</h3><span id="xa112-admin-day-counter" class="xa112-day-counter" title="기준일: 2024년 8월 8일">D+829</span></div>
+        <span class="xa62-kicker">X ACCOUNT · 관리자 <span id="xa118-build-tag" style="color:#435a72;font-size:9px;font-weight:900;letter-spacing:0">v219</span></span>
+        <div class="xa112-title-row"><h3>주문 · 재고 관리</h3><span id="xa112-admin-day-counter" class="xa112-day-counter" title="기준일: 2024년 8월 8일">D+829</span></div>
         <span class="xa62-subtitle">오늘 주문 · 결제수단별 승인기한</span>
       </div>
       <div class="xa62-head-actions">
-        <button class="xa62-icon-btn xa120-health-trigger" id="xa120-health-trigger" onclick="xa120OpenDiagnostics()" type="button" aria-label="시스템 점검 열기" title="시스템 점검 · 관리자 창이 열린 동안 자동 확인"><i data-lucide="stethoscope">?</i><span id="xa120-health-dot" class="xa120-health-dot" hidden></span></button>
-        <button class="xa62-icon-btn" onclick="refreshAdminData()" type="button" aria-label="데이터 새로고침" title="새로고침"><i data-lucide="refresh-cw">↻</i></button>
-        <button class="xa62-icon-btn xa62-logout" onclick="logoutAdmin()" type="button" aria-label="로그아웃" title="로그아웃"><i data-lucide="log-out">⇥</i></button>
-        <button class="xa62-icon-btn" onclick="closeAdminConsole()" type="button" aria-label="창 닫기" title="닫기"><i data-lucide="x">×</i></button>
+        <button class="xa62-icon-btn xa120-health-trigger" id="xa120-health-trigger" onclick="xa120OpenDiagnostics()" type="button" aria-label="시스템 점검 열기" title="시스템 점검 · 관리자 창이 열린 동안 자동 확인"><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><span id="xa120-health-dot" class="xa120-health-dot" hidden></span></button>
+        <button class="xa62-icon-btn" onclick="refreshAdminData()" type="button" aria-label="데이터 새로고침" title="새로고침"><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14-5L4 8"/><path d="M4 4v4h4M4 13a8 8 0 0 0 14 5l2-2"/><path d="M20 20v-4h-4"/></svg></button>
+        <button class="xa62-icon-btn xa62-logout" onclick="logoutAdmin()" type="button" aria-label="로그아웃" title="로그아웃"><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h5a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-5"/></svg></button>
+        <button class="xa62-icon-btn" onclick="closeAdminConsole()" type="button" aria-label="창 닫기" title="닫기"><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
     </header>
     <section id="xa93-diagnostic-panel" class="xa120-health-panel hidden" aria-label="시스템 점검 결과" aria-live="polite">
@@ -1989,7 +2015,7 @@ body>.ambient-bg{display:none!important}
     <div class="xa62-toolbar">
       <label class="xa62-searchbox"><i data-lucide="search"></i><input id="xa62-search" type="search" autocomplete="off" placeholder="주문번호·계정 ID 검색" oninput="setV62Search(this.value)" aria-label="목록 검색" /></label>
 
-      <button id="xa157-open-stock-import" class="xa157-add-stock hidden" type="button" onclick="xa157OpenImport()">+ 재고 추가</button>
+      <button id="xa157-open-stock-import" class="xa157-add-stock hidden" type="button" onclick="xa157OpenImport()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> 재고 추가</button>
       <select id="xa62-stock-filter" class="hidden" onchange="setV62StockFilter(this.value)" aria-label="재고 종류">
         <option value="ALL">전체 재고</option><option value="GENERAL">비 이메일 계정</option><option value="EMAIL">이메일 계정</option>
       </select>
@@ -2016,7 +2042,7 @@ body>.ambient-bg{display:none!important}
 
 <div id="xa157-import-overlay" class="xa157-import-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="xa157-import-title" onclick="if(event.target===this)xa157CloseImport()">
   <div class="xa157-import-dialog" role="document">
-    <div class="xa157-import-head"><div><small>관리자 · 현재 재고</small><h3 id="xa157-import-title">재고 일괄 추가</h3></div><button type="button" onclick="xa157CloseImport()" aria-label="닫기">×</button></div>
+    <div class="xa157-import-head"><div><small>관리자 · 현재 재고</small><h3 id="xa157-import-title">재고 일괄 추가</h3></div><button type="button" onclick="xa157CloseImport()" aria-label="닫기"><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     <div class="xa157-import-body">
       <label for="xa157-import-type">상품 종류</label>
       <select id="xa157-import-type" onchange="xa157PreviewImport()"><option value="일반 계정">비 이메일 계정</option><option value="이메일 계정">이메일 계정</option></select>
@@ -3905,8 +3931,9 @@ async function verifyManualCode() {
     return;
   }
 
+  const originalButtonHtml=btn.innerHTML;
   btn.disabled = true;
-  btn.innerText = '코드 검증 중...';
+  btn.textContent = '코드 검증 중...';
   if (errEl) errEl.classList.add('hidden');
 
   try {
@@ -3940,7 +3967,8 @@ async function verifyManualCode() {
     if (errEl) { errEl.classList.remove('hidden'); errEl.innerText = '코드 조회 중 오류가 발생했습니다.'; }
   } finally {
     btn.disabled = false;
-    btn.innerText = '코드 조회 및 계정 정보 확인 →';
+    btn.innerHTML = originalButtonHtml;
+    if(window.lucide)lucide.createIcons();
   }
 }
 
@@ -3974,10 +4002,18 @@ async function lookupFromResultHeader() {
 }
 
 async function pasteManualCode() {
+  const input=document.getElementById('manual-code-input');
+  const error=document.getElementById('manual-code-err');
   try {
-    const text = await navigator.clipboard.readText();
-    if (text) document.getElementById('manual-code-input').value = text.trim();
-  } catch (e) {}
+    if(!navigator.clipboard?.readText)throw new Error('CLIPBOARD_UNAVAILABLE');
+    const text=await navigator.clipboard.readText();
+    if(!text?.trim())throw new Error('CLIPBOARD_EMPTY');
+    if(input){input.value=text.trim();input.focus();}
+    error?.classList.add('hidden');
+  }catch(_){
+    if(error){error.textContent='클립보드 접근이 안 됩니다. 입력칸을 눌러 직접 붙여넣기 해주세요.';error.classList.remove('hidden');}
+    input?.focus();
+  }
 }
 
 // ==========================================
@@ -4054,6 +4090,8 @@ async function openAdminConsole() {
     alert('관리자 계정 인증 후 조회할 수 있습니다.');
     return;
   }
+  // v214: Admin inventory RPC requires Supabase Auth AAL2. No security bypass.
+  if(!await xa214RequireMfa()) return;
   document.getElementById('admin-console-modal').classList.remove('hidden');
   xa120State.health='loading';
   xa120State.serverChecked=false;
@@ -4964,7 +5002,12 @@ async function loadAdminStock(options={}) {
     v62AllStock=[];v62AvailableStock=[];v62InvalidStock=[];
     v62StockById=new Map();v62StockByCode=new Map();
     const el=document.getElementById('adm-stock-view');
-    if(el)el.innerHTML=v62Empty('재고 조회 실패',e?.message||'관리자 권한 및 연결 상태 확인');
+    if(el){
+      const message=String(e?.message||'관리자 권한 및 연결 상태 확인');
+      if(/ADMIN_MFA_REQUIRED|insufficient_aal|aal2/i.test(message)){
+        el.innerHTML='<div class="xa214-auth-recovery" role="alert"><strong>관리자 OTP 인증 필요</strong><p>보안 세션이 AAL2가 아니라 재고를 표시하지 않았습니다. Google Authenticator의 6자리 코드로 다시 인증해 주세요.</p><button type="button" onclick="xa214StartMfaRecovery()">OTP 인증 후 재고 다시 조회</button></div>';
+      }else el.innerHTML=v62Empty('재고 조회 실패',message);
+    }
     const count=document.getElementById('adm-count-stock');if(count)count.textContent='—';
     console.error('[X ACCOUNT v162] Admin stock:',e);
     return false;
@@ -5058,8 +5101,8 @@ function v62StockCard(s,flag='available') {
     ${flag==='available'?xa121StockCardStatus(s):''}
     <button type="button" class="xa109-stock-detail-button" onclick='openV109StockDetails(${stockId})'><i data-lucide="shield-check" aria-hidden="true"></i> 관리자 상세정보 보기 <span aria-hidden="true">›</span></button>
     <div class="xa62-actions xa127-stock-actions ${flag==='available'?'xa172-triple-actions':'xa172-dual-actions'}" aria-label="재고 관리 동작">
-      <button type="button" class="xa62-btn" onclick='copyV62Stock(${stockId})'>원본 복사</button>
-      ${flag==='available'?`<button type="button" class="xa62-btn xa71-exclude-stock" onclick='excludeV71Stock(${stockId},this)'>판매 제외</button><button type="button" class="xa62-btn xa127-exchange-btn" onclick='xa127ManageStock(${stockId},"EXCHANGE",this)'><i data-lucide="gift" aria-hidden="true"></i> 교환 지급</button>`:''}
+      <button type="button" class="xa62-btn" onclick='copyV62Stock(${stockId})'><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>원본 복사</button>
+      ${flag==='available'?`<button type="button" class="xa62-btn xa71-exclude-stock" onclick='excludeV71Stock(${stockId},this)'><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M9 9l6 6M15 9l-6 6"/></svg>판매 제외</button><button type="button" class="xa62-btn xa127-exchange-btn" onclick='xa127ManageStock(${stockId},"EXCHANGE",this)'><i data-lucide="gift" aria-hidden="true"></i> 교환 지급</button>`:''}
       ${flag==='excluded'?`<button type="button" class="xa62-btn xa127-restore-btn" onclick='xa127ManageStock(${stockId},"RESTORE",this)'><i data-lucide="rotate-ccw" aria-hidden="true"></i> 판매 가능 복구</button>`:''}
     </div>
     ${xa129HasMailbox(s.product_type,parts)?`<button type="button" class="xa62-btn xa128-mail-check xa172-mail-action" onclick='xa128OpenAdminInbox(${stockId},this)'><i data-lucide="mail-search" aria-hidden="true"></i> 메일함 연결 검사</button>`:''}
@@ -5081,7 +5124,7 @@ async function excludeV71Stock(stockId, button) {
   );
   if (!confirmed) return;
   button.disabled = true;
-  const previous = button.textContent;
+  const previousHtml = button.innerHTML;
   button.textContent = '제외 중…';
   try {
     const {data,error} = await supabaseClient.rpc('xa_exclude_available_stock_v75', {p_stock_id:String(stockId),p_reason:'관리자 품질 점검'});
@@ -5102,7 +5145,8 @@ async function excludeV71Stock(stockId, button) {
     }
     showAdminFlash('판매 제외 실패: '+hint,true);
     button.disabled=false;
-    button.textContent=previous;
+    button.innerHTML=previousHtml;
+    if(window.lucide)lucide.createIcons();
   }
 }
 
@@ -7312,16 +7356,16 @@ function xa121ProblemListHtml(){
     const status=xa121StatusFor(row),rec=xa121RecordFor(row),id=JSON.stringify(String(row.id));
     const username=xa121Username(row)||String(row.code||'').split(/-{4,}/)[0]||'아이디 확인 필요';
     const details=rec?.detail||'계정 형식 또는 검사 결과 확인 필요';
-    const profile=xa121Username(row)?`<a href="https://x.com/${encodeURIComponent(xa121Username(row))}" target="_blank" rel="noopener noreferrer">X 확인</a>`:'';
+    const profile=xa121Username(row)?`<a href="https://x.com/${encodeURIComponent(xa121Username(row))}" target="_blank" rel="noopener noreferrer"><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v6H5V5h6"/></svg>X 확인</a>`:'';
     return `<article class="xa210-problem-card">
       <div class="xa210-problem-top"><strong>@${escapeHTML(username)} <small>재고 #${escapeHTML(row.id)}</small></strong><span class="xa121-badge" data-status="${status}">${escapeHTML(XA121_STATUS_LABELS[status])}</span></div>
       <div class="xa210-problem-detail">${escapeHTML(details)}</div>
       <p class="xa210-problem-advice">${escapeHTML(xa121ProblemAdvice(status))}</p>
       <div class="xa210-problem-actions">
-        <button type="button" onclick='xa121ScanOne(${id})' ${xa121State.busy?'disabled':''}>재검사</button>
-        <button type="button" onclick='xa121InspectStock(${id})'>계정 상세</button>
+        <button type="button" onclick='xa121ScanOne(${id})' ${xa121State.busy?'disabled':''}><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 3.1 6.8"/><path d="M3 4v7h7"/></svg>재검사</button>
+        <button type="button" onclick='xa121InspectStock(${id})'><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M8 10.5h5"/></svg>계정 상세</button>
         ${profile}
-        <button type="button" class="xa210-exclude" onclick='excludeV71Stock(${id},this)' ${xa121State.busy?'disabled':''}>판매 제외</button>
+        <button type="button" class="xa210-exclude" onclick='excludeV71Stock(${id},this)' ${xa121State.busy?'disabled':''}><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M9 9l6 6M15 9l-6 6"/></svg>판매 제외</button>
       </div>
     </article>`;
   }).join(''):`<div class="xa210-problem-empty">${c.unchecked?`아직 ${c.unchecked}개 계정이 미검사 상태입니다. '전체 계정 검사'로 검사한 후 결과를 확인하세요.`:
@@ -7350,9 +7394,9 @@ function xa121StockPanel(){
     <div class="xa211-status-body">
       <div class="xa211-mini-stats"><span>정상 <b>${c.found}</b></span><span>정지 응답 <b>${c.suspended}</b></span><span>미발견 <b>${c.not_found}</b></span><span>확인 필요 <b>${c.review}</b></span></div>
       <div class="xa211-quick-actions">
-        <button type="button" class="xa121-primary" onclick="xa121ScanAll()" ${xa121State.busy?'disabled':''}>전체 검사</button>
-        <button type="button" onclick="xa121ScanAttention()" ${xa121State.busy?'disabled':''}>문제 재검사</button>
-        <button type="button" onclick="xa121LoadStatuses(true)" ${xa121State.busy?'disabled':''}>결과 갱신</button>
+        <button type="button" class="xa121-primary" onclick="xa121ScanAll()" ${xa121State.busy?'disabled':''}><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>전체 검사</button>
+        <button type="button" onclick="xa121ScanAttention()" ${xa121State.busy?'disabled':''}><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 3.1 6.8"/><path d="M3 4v7h7"/></svg>문제 재검사</button>
+        <button type="button" onclick="xa121LoadStatuses(true)" ${xa121State.busy?'disabled':''}><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14-5L4 8"/><path d="M4 4v4h4M4 13a8 8 0 0 0 14 5l2-2"/><path d="M20 20v-4h-4"/></svg>결과 갱신</button>
         ${xa121State.busy?'<button type="button" onclick="xa121CancelScan()">검사 중단</button>':''}
       </div>
       <div class="xa121-progress xa211-compact-progress" data-error="${xa121State.progressError}" title="${escapeHTML(progress)}">${escapeHTML(progress)}</div>
@@ -7365,7 +7409,7 @@ function xa121StockPanel(){
             <option value="attention" ${xa121State.filter==='attention'?'selected':''}>문제 계정만 표시</option>
             ${[['found','정상 조회'],['suspended','정지 응답'],['not_found','미발견'],['review','확인 필요'],['unchecked','미검사']].map(([value,label])=>`<option value="${value}" ${xa121State.filter===value?'selected':''}>${label}</option>`).join('')}
           </select>
-          <button type="button" class="xa211-server-action" onclick="xa171Diagnose()" ${xa121State.busy?'disabled':''}>서버 연결 진단</button>
+          <button type="button" class="xa211-server-action" onclick="xa171Diagnose()" ${xa121State.busy?'disabled':''}><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M8 12h8M12 8v8"/></svg>서버 연결 진단</button>
           <div class="xa121-help">정상 조회는 공개 프로필 확인이며 로그인 가능 보장은 아닙니다. FxTwitter 결과만으로 정지 판정·판매 제외를 자동 적용하지 않습니다.</div>
         </div>
       </details>
@@ -7379,7 +7423,7 @@ function xa121StockCardStatus(row){
   if(!xa121Username(row))extra='X 아이디 형식 확인 필요';
   else if(!rec&&xa121State.statuses.has(String(row.id)))extra='X 아이디 변경 감지 · 재검사 필요';
   const safeDetail=escapeHTML(extra||'');
-  return `<div class="xa121-row"><div class="xa121-row-main"><span class="xa121-badge" data-status="${s}">${XA121_STATUS_LABELS[s]}</span><small>${escapeHTML(xa121Time(rec?.checked_at))} · ${safeDetail}</small></div><button type="button" onclick='xa121ScanOne(${id})' ${xa121State.busy?'disabled':''}>재검사</button></div>`;
+  return `<div class="xa121-row"><div class="xa121-row-main"><span class="xa121-badge" data-status="${s}">${XA121_STATUS_LABELS[s]}</span><small>${escapeHTML(xa121Time(rec?.checked_at))} · ${safeDetail}</small></div><button type="button" onclick='xa121ScanOne(${id})' ${xa121State.busy?'disabled':''}><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 3.1 6.8"/><path d="M3 4v7h7"/></svg>재검사</button></div>`;
 }
 function xa121SetFilter(value){
   const allowed=['all','attention','found','suspended','not_found','review','unchecked'];
@@ -9572,14 +9616,12 @@ document.addEventListener('keydown',function(e){
  #admin-console-modal .xa211-status-body{padding:6px;gap:5px}
 }
 </style>
-<style id="xa212-mobile-buttons-and-soldout">
-/* v212: final mobile-first layout and dark slate / blue-gray interactive palette.
-   Only visual styles and public email product guards change; admin inventory remains available. */
-:root { --xa212-deep:#26394e; --xa212-slate:#40566e; --xa212-border:#c5d1df; --xa212-soft:#eef2f7; }
-html,body { max-width:100%; overflow-x:hidden!important; }
-#main-card, #main-card .xa-screen, #admin-console-modal .xa62-shell,
-#admin-console-modal .xa62-view, #admin-console-modal .xa62-scroll,
-#admin-console-modal .xa62-toolbar { min-width:0!important; box-sizing:border-box!important; }
+<style id="xa216-original-theme-mobile-and-buttons">
+
+html,body{max-width:100%;overflow-x:hidden!important}
+#main-card,#main-card .xa-screen,#admin-console-modal .xa62-shell,
+#admin-console-modal .xa62-view,#admin-console-modal .xa62-scroll,
+#admin-console-modal .xa62-toolbar{min-width:0!important;box-sizing:border-box!important}
 /* SOLD OUT display is visible but never a selectable product; no green selection indicator. */
 #main-card #step-price .product-card.xa212-soldout {
   pointer-events:none!important;cursor:not-allowed!important;
@@ -9606,56 +9648,6 @@ html,body { max-width:100%; overflow-x:hidden!important; }
 #main-card #step-price .product-card.xa212-soldout .product-name-note{color:#697b89!important}
 #main-card #step-price .product-card .product-name,
 #main-card #step-price .product-card .product-name-note{overflow-wrap:anywhere!important;word-break:keep-all!important}
-/* Unified button color throughout public, buyer, admin and dialog screens. */
-#main-card .xa-primary-cta,
-#agreement-modal .xa55-submit:not(:disabled),
-#email-inbox-modal .email-notice-v46-confirm,
-#xa-inbox-viewer .xa-inbox-refresh,
-#admin-login-modal #btn-admin-login,
-#admin-console-modal .xa62-btn.primary,
-#admin-console-modal .xa121-primary,
-#admin-console-modal .xa157-add-stock,
-#admin-console-modal .xa123-filter.is-selected,
-#xa157-import-overlay #xa157-import-submit:not(:disabled){
- background:#3e5168!important;background-image:linear-gradient(155deg,#475d76,#2c4058)!important;
- border-color:#344a64!important;color:#fff!important;text-shadow:none!important;
- box-shadow:0 3px 10px rgba(32,47,66,.14)!important;
-}
-#main-card .xa-link-button, #main-card .copy-btn, #main-card .x-btn-dark,
-#main-card .x-btn-white, #main-card .xa87-counter button,
-#admin-console-modal .xa62-icon-btn,
-#admin-console-modal .xa62-btn:not(.primary):not(.warn):not(.xa210-exclude),
-#admin-console-modal .xa211-quick-actions button:not(.xa121-primary),
-#admin-console-modal .xa210-problem-actions button:not(.xa210-exclude),
-#admin-console-modal .xa210-problem-actions a,
-#admin-console-modal .xa121-row button,
-#admin-console-modal .xa109-stock-detail-button,
-#admin-console-modal .xa128-mail-check,
-#admin-console-modal .xa211-convert-button,
-#admin-console-modal .xa123-audit-actions button,
-#xa157-import-overlay .xa157-import-actions button:not(#xa157-import-submit),
-#admin-login-modal .x-btn-dark,
-#email-inbox-modal .email-notice-v46-cancel {
- background:#f3f6fa!important;background-image:linear-gradient(180deg,#fff,#e8eef5)!important;
- border-color:#cad5e2!important;color:#354c66!important;text-shadow:none!important;box-shadow:none!important;
-}
-#admin-console-modal .xa62-tabbar button.is-active,
-#main-card #step-price .payment-chip.selected { border-color:#7e96b1!important; }
-#admin-console-modal .xa62-tabbar button.is-active{
- background:linear-gradient(150deg,#526982,#30455d)!important;color:#fff!important;box-shadow:none!important;
-}
-#main-card #step-price .payment-chip.selected{background:linear-gradient(150deg,#edf3fa,#fff)!important;box-shadow:0 0 0 1px #cbd8e6!important}
-#main-card #step-price .payment-chip.selected .pay-badge-icon{background:#dce7f3!important;color:#2c4864!important}
-#main-card #step-price .product-card.selected{border-color:#8aa5bd!important;background:linear-gradient(155deg,#f5f9fd,#eaf1f9)!important;box-shadow:0 0 0 1px #d3deeb!important}
-#main-card #step-price .product-card.selected .xa-select-ind{background:#3d5974!important;border-color:#3d5974!important}
-#main-card #step-price .product-badge:not(.alt){background:#e4ecf5!important;border-color:#cbd9e8!important;color:#335575!important}
-#main-card #step-price .xa-mini-number{background:#edf2f7!important;border-color:#d0dce8!important;color:#355470!important}
-#main-card #step-price .product-card:not(.xa212-soldout) .product-price{color:#263d56!important}
-#main-card #step-price .product-card:not(.xa212-soldout) .product-price:before{color:#667f9a!important}
-#main-card #step-price .xa-merged-summary{background:#f0f4f9!important;border-color:#d4deea!important}
-#main-card #step-price #summary-total-price{color:#293f57!important}
-#admin-console-modal .xa62-btn.warn,
-#admin-console-modal .xa210-exclude{color:#a35141!important;border-color:#e8c7c1!important;background:#fff5f3!important}
 /* Shared responsive controls, stable tap targets. */
 #admin-console-modal button,#main-card button,#xa157-import-overlay button,
 #email-inbox-modal button,#agreement-modal button { touch-action:manipulation; }
@@ -9710,11 +9702,6 @@ html,body { max-width:100%; overflow-x:hidden!important; }
 #xa157-import-overlay textarea, #xa157-import-overlay select{min-width:0!important;max-width:100%!important;}
 #admin-console-modal .xa211-status-panel:not([open])>.xa211-status-body{display:none!important}
 @media(max-width:430px){
- body{padding:6px!important}
- #main-card .xa-screen{padding:10px 10px 13px!important}
- #main-card #step-price .xa-merged-pane{padding:10px!important}
- #main-card #step-price .xa-product-grid{gap:7px!important}
- #main-card #step-price .product-card{min-height:110px!important;padding:10px 9px!important}
  #admin-console-modal.xa62-backdrop{padding:4px!important}
  #admin-console-modal .xa62-shell{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 8px)!important;height:calc(100dvh - 8px)!important;border-radius:13px!important}
  #admin-console-modal .xa62-header{padding:8px 8px 5px!important}
@@ -9732,23 +9719,376 @@ html,body { max-width:100%; overflow-x:hidden!important; }
  #admin-console-modal .xa210-problem-body{max-height:min(36dvh,255px)!important}
 }
 @media(max-width:350px){
- #main-card #step-price .product-card{min-height:108px!important;padding:8px 6px!important}
- #main-card #step-price .product-name{font-size:12px!important}
- #main-card #step-price .product-name-note{font-size:8px!important}
  #main-card #step-price .xa212-soldout-stamp{font-size:7px!important;padding:3px 4px!important;right:4px!important;top:4px!important}
  #admin-console-modal .xa62-icon-btn{flex-basis:29px!important;width:29px!important;min-width:29px!important;height:30px!important;padding:5px!important}
  #admin-console-modal .xa62-toolbar select{max-width:76px!important;min-width:65px!important}
  #admin-console-modal .xa210-problem-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  #admin-console-modal .xa211-status-counts{font-size:8.2px!important}
 }
+
+/* v216: green filled ACTION BUTTONS ONLY -> blue-grey, never recolor background, cards or labels. */
+#main-card button.xa-primary-cta:not(:disabled),
+#main-card button.x-btn-white:not(:disabled),
+#main-card button.xa77-gift-buy:not(:disabled),
+#main-card button.xa90-copy-all:not(:disabled),
+#admin-console-modal button.xa121-primary:not(:disabled),
+#admin-console-modal button.xa62-btn.primary:not(:disabled),
+#admin-console-modal button.xa178-copyall:not(:disabled),
+#admin-console-modal button.xa157-add-stock:not(:disabled),
+#admin-console-modal button.xa123-filter.is-selected:not(:disabled),
+#xa157-import-overlay button#xa157-import-submit:not(:disabled),
+#xa179-sold-modal button.xa178-copyall:not(:disabled),
+#xa179-sold-modal button.xa178-copyone:not(:disabled),
+#admin-console-modal button.xa211-convert-button:not(:disabled),
+#admin-console-modal button.xa211-server-action:not(:disabled){
+  background:#40566e!important;
+  background-image:linear-gradient(155deg,#4d637c,#344b63)!important;
+  border-color:#344b63!important;
+  color:#fff!important;
+}
+/* Interactive green secondary BUTTONS, keep original gray/white card surfaces. */
+#main-card .xa87-counter button:not(:disabled),
+#main-card button.xa91-mail-btn:not(:disabled),
+#admin-console-modal button.xa62-btn.xa127-restore-btn:not(:disabled){
+  background:#e9eff6!important;
+  background-image:none!important;
+  border-color:#b8c9db!important;
+  color:#314a66!important;
+}
 </style>
+<style id="xa213-token-ui">
+/* Only newly introduced token detail field; inherit original v211 palette. */
+#admin-console-modal .xa213-token-field{border-radius:10px!important;overflow-wrap:anywhere}
+#admin-console-modal .xa157-import-dialog{max-width:470px!important}
+@media(max-width:430px){#xa157-import-overlay .xa157-import-dialog{width:100%!important}}
+</style>
+
+<!-- v214: Supabase Auth AAL2 challenge. This never sends OTP to an app-owned table. -->
+<div id="xa214-mfa-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="xa214-mfa-title">
+  <div class="xa214-mfa-card" role="document">
+    <div class="xa214-mfa-head"><span>ADMIN SECURITY</span><button type="button" aria-label="닫기" onclick="xa214CloseMfa()"><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <h3 id="xa214-mfa-title"><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><span>관리자 2단계 인증</span></h3>
+    <p id="xa214-mfa-help">Google Authenticator에서 생성된 6자리 인증번호를 입력하세요.</p>
+    <div id="xa214-mfa-enroll" class="hidden">
+      <p>이 관리자 계정에는 등록된 OTP 인증 수단이 없습니다. 비밀번호 로그인 이후 2단계 인증을 먼저 등록해야 재고를 조회할 수 있습니다.</p>
+      <button type="button" onclick="xa214EnrollMfa()" id="xa214-enroll-start">새 OTP 등록 시작</button>
+      <div id="xa214-mfa-enroll-details" class="hidden">
+        <img id="xa214-mfa-qr" alt="관리자 OTP 등록 QR 코드"/>
+        <p>OTP 앱에서 QR을 스캔하고 생성된 6자리 번호를 입력하세요. QR은 다른 사람에게 보여주지 마세요.</p>
+      </div>
+    </div>
+    <div class="xa219-mfa-otp-entry">
+      <input id="xa214-mfa-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6자리 OTP" aria-label="Google Authenticator 6자리 인증번호" onkeydown="if(event.key==='Enter')xa214VerifyMfa()" onpaste="xa219HandleMfaOtpPaste(event)" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" />
+      <button type="button" class="xa219-mfa-paste" onclick="xa219PasteMfaOtp()" aria-label="클립보드 OTP 6자리 붙여넣기"><i data-lucide="clipboard-paste" aria-hidden="true"></i><span>붙여넣기</span></button>
+    </div>
+    <p id="xa214-mfa-error" role="alert" aria-live="polite"></p>
+    <div class="xa214-mfa-actions"><button type="button" onclick="xa214CloseMfa()">취소</button><button id="xa214-mfa-submit" type="button" onclick="xa214VerifyMfa()">OTP 인증 후 열기</button></div>
+  </div>
+</div>
+
+<style id="xa216-mfa-overlay-only">
+/* AAL2 flow only: isolated overlay styling. Does not change the site theme. */
+#admin-console-modal .xa214-auth-recovery{
+  padding:14px 12px;
+  background:#fff!important;
+  border:1px solid #cad5e2!important;
+  border-radius:12px;
+  color:#31485d!important;
+  text-align:center;
+}
+#admin-console-modal .xa214-auth-recovery strong{font-size:13px}
+#admin-console-modal .xa214-auth-recovery p{font-size:11px;line-height:1.6;color:#5c7084!important;margin:9px 0}
+#admin-console-modal .xa214-auth-recovery button{
+  padding:10px 12px;border-radius:9px;color:#fff!important;
+  background:#40566f!important;border:1px solid #607a96!important;
+  font-size:11px;font-weight:800;
+}
+#xa214-mfa-modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(18,32,42,.58);backdrop-filter:blur(8px)}
+#xa214-mfa-modal.hidden{display:none!important}
+#xa214-mfa-modal .xa214-mfa-card{width:min(100%,365px);padding:17px;border-radius:16px;color:#243c50;background:#fff;border:1px solid #cbd8e3;box-shadow:0 20px 50px #162b3b38;max-height:94dvh;overflow:auto}
+#xa214-mfa-modal .xa214-mfa-head{display:flex;justify-content:space-between;align-items:center;color:#5d7590;font-size:9px;letter-spacing:.12em;font-weight:900}
+#xa214-mfa-modal .xa214-mfa-head button{border:0;background:none;color:#53687b;font-size:23px;cursor:pointer}
+#xa214-mfa-modal h3{font-size:18px;font-weight:850;margin:10px 0 5px;color:#253d53}
+#xa214-mfa-modal p{color:#5d7185;font-size:11px;line-height:1.65;margin:6px 0 10px}
+#xa214-mfa-input{width:100%;height:48px;padding:0 10px;border:1px solid #9db0c2;border-radius:10px;background:#f7fafc;color:#253b52;text-align:center;font-size:21px;font-weight:900;letter-spacing:.22em;outline:none}
+#xa214-mfa-error{min-height:14px;color:#a44339!important;font-size:10px!important}
+#xa214-mfa-modal .xa214-mfa-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:7px}
+#xa214-mfa-modal .xa214-mfa-actions button,#xa214-enroll-start{min-height:38px;padding:7px;border-radius:9px;border:1px solid #cad6e1;background:#f0f4f8;color:#344e69;font-weight:750;font-size:11px;cursor:pointer}
+#xa214-mfa-modal .xa214-mfa-actions button:last-child,#xa214-enroll-start{background:#40566f;color:#fff;border-color:#637c95}
+#xa214-mfa-modal button:disabled{opacity:.5;cursor:wait}
+#xa214-mfa-modal #xa214-mfa-enroll-details{display:grid;justify-items:center;gap:5px;padding:8px;border:1px solid #d1deea;border-radius:9px;background:#f7fafc}
+#xa214-mfa-modal #xa214-mfa-qr{max-width:190px;width:100%;background:#fff;border-radius:7px;padding:7px}
+#xa214-mfa-modal .hidden{display:none!important}
+@media(max-width:430px){#xa214-mfa-modal{padding:7px!important}#xa214-mfa-modal .xa214-mfa-card{padding:14px!important}}
+</style>
+<style id="xa219-mfa-paste-only">
+/* Extra control inside the pre-existing MFA dialog. Does NOT alter site colors or other UI. */
+#xa214-mfa-modal .xa219-mfa-otp-entry{display:flex;align-items:center;gap:8px;min-width:0}
+#xa214-mfa-modal .xa219-mfa-otp-entry #xa214-mfa-input{flex:1;width:0;min-width:0;letter-spacing:.13em;font-size:19px}
+#xa214-mfa-modal .xa219-mfa-paste{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:48px;padding:0 10px;min-width:86px;border-radius:10px;border:1px solid #c5d3df;background:#f7fafc;color:#253b52;font-size:11px;font-weight:800;cursor:pointer}
+#xa214-mfa-modal .xa219-mfa-paste svg{height:15px;width:15px;stroke-width:1.9}
+@media(max-width:350px){#xa214-mfa-modal .xa219-mfa-paste{min-width:75px;padding:0 8px;font-size:10px}#xa214-mfa-modal .xa219-mfa-otp-entry #xa214-mfa-input{font-size:17px}}
+</style>
+
+<style id="xa217-typography-icons-only">
+/* v217 visual polish. IMPORTANT: no color/background/shadow/border-color properties.
+   Keep the v211/v216 palette 100% intact. Functions, network, authentication untouched. */
+#main-card, #admin-console-modal, #xa157-import-overlay,
+#agreement-modal, #email-inbox-modal {
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-feature-settings:"kern" 1;
+  text-rendering:optimizeLegibility;
+}
+#main-card .xa-brandline{font-size:11px!important;font-weight:900!important;letter-spacing:.075em!important}
+#main-card .log-viewer-open-btn{font-size:11px!important;font-weight:800!important;gap:6px!important}
+#main-card #step-indicator-bar .xa-progress-step b{font-size:11px!important;font-weight:850!important;letter-spacing:-.02em!important}
+#main-card #step-indicator-bar .xa-progress-step span{font-size:10px!important;font-weight:850!important}
+#main-card #step-price .xa-merged-pane-head{gap:7px!important;align-items:center!important}
+#main-card #step-price .xa-merged-pane-head strong{font-size:13.2px!important;font-weight:850!important;letter-spacing:-.03em!important;line-height:1.3!important}
+#main-card #step-price .xa-mini-number{font-size:9.7px!important;font-weight:900!important}
+#main-card #step-price .xa151-inline-query{margin-left:auto!important}
+#main-card #step-price .xa151-inline-query .xa-link-button{display:inline-flex!important;align-items:center!important;gap:4px!important;white-space:nowrap!important;font-size:10px!important;font-weight:750!important;letter-spacing:-.015em!important}
+#main-card #step-price .xa151-inline-query svg{width:12px!important;height:12px!important;flex:none!important}
+#main-card #step-price .product-card{min-width:0!important;justify-content:space-between!important}
+#main-card #step-price .product-badge{font-size:9px!important;font-weight:800!important;letter-spacing:-.01em!important;line-height:1.2!important}
+#main-card #step-price .product-name{font-size:14px!important;font-weight:850!important;letter-spacing:-.035em!important;line-height:1.4!important;word-break:keep-all!important}
+#main-card #step-price .product-name-note{font-size:10px!important;line-height:1.45!important;letter-spacing:-.012em!important;font-weight:550!important;word-break:keep-all!important}
+#main-card #step-price .xa-compact-icon{width:22px!important;height:22px!important;display:inline-flex!important;vertical-align:middle!important;align-items:center!important;justify-content:center!important;flex:0 0 22px!important;margin-right:5px!important}
+#main-card #step-price .xa-compact-icon svg{width:14px!important;height:14px!important;stroke-width:1.9!important}
+#main-card #step-price .product-price{font-size:20px!important;font-weight:900!important;letter-spacing:-.045em!important;line-height:1.22!important}
+#main-card #step-price .product-price small{font-size:10px!important;font-weight:700!important;letter-spacing:-.005em!important}
+#main-card #step-price .product-card.xa212-soldout .xa212-soldout-price{font-size:17px!important;line-height:1.25!important;letter-spacing:-.02em!important}
+#main-card #step-price .xa212-soldout-stamp{font-size:8px!important;letter-spacing:.035em!important;font-weight:850!important}
+#main-card #step-price .xa-inline-warning-icon{display:grid!important;place-items:center!important;flex:none!important}
+#main-card #step-price .xa-inline-warning-icon svg{width:13px!important;height:13px!important}
+#main-card #step-price .xa-inline-warning-text{font-size:10.1px!important;line-height:1.5!important;letter-spacing:-.014em!important;word-break:keep-all!important}
+#main-card #step-price .xa-inline-warning-text strong{font-weight:850!important}
+#main-card #step-price .xa87-qty-copy strong{font-size:11.5px!important;font-weight:850!important;letter-spacing:-.022em!important}
+#main-card #step-price .xa87-qty-copy small{font-size:9.7px!important;line-height:1.5!important;letter-spacing:-.02em!important}
+#main-card #step-price .xa87-counter button{font-size:17px!important;font-weight:700!important}
+#main-card #step-price .xa-pay-copy strong{font-size:11.2px!important;font-weight:850!important;letter-spacing:-.025em!important;line-height:1.35!important}
+#main-card #step-price .xa-pay-copy small{font-size:9.7px!important;line-height:1.4!important;letter-spacing:-.01em!important}
+#main-card #step-price .pay-badge-icon{display:grid!important;place-items:center!important}
+#main-card #step-price .pay-badge-icon svg{width:15px!important;height:15px!important;stroke-width:1.9!important}
+#main-card #step-price .xa-pay-action{font-size:9px!important;font-weight:750!important}
+#main-card #step-price .xa-merged-summary-choice{font-size:11.4px!important;font-weight:800!important;letter-spacing:-.025em!important;line-height:1.4!important}
+#main-card #step-price .xa-merged-summary-breakdown{font-size:9.8px!important;line-height:1.4!important}
+#main-card #step-price .xa-merged-summary-right small{font-size:9.5px!important;letter-spacing:-.015em!important}
+#main-card #step-price #summary-total-price{font-size:23px!important;font-weight:900!important;letter-spacing:-.045em!important}
+#main-card #step-price #btn-to-payment{gap:8px!important;font-size:12.5px!important;font-weight:850!important;letter-spacing:-.02em!important}
+#main-card #step-price #btn-to-payment svg{width:15px!important;height:15px!important;stroke-width:1.9!important}
+#main-card #step-price .xa77-order-time-hint{font-size:10px!important;letter-spacing:-.015em!important}
+/* Buyer result and modal labels share the same readable type rhythm. */
+#main-card #step-result .result-label-line b{font-size:11px!important;font-weight:850!important;letter-spacing:-.025em!important}
+#main-card #step-result .result-value{font-size:12.5px!important;letter-spacing:-.015em!important}
+#main-card #step-result button{font-weight:800!important;letter-spacing:-.015em!important}
+#agreement-modal .xa55-agreement-head strong{letter-spacing:-.025em!important}
+/* Admin: consistent hierarchy without changing existing surfaces or layout. */
+#admin-console-modal .xa62-kicker{font-size:9.5px!important;font-weight:800!important;letter-spacing:.045em!important}
+#admin-console-modal .xa62-head-title h3{font-size:17px!important;font-weight:900!important;letter-spacing:-.045em!important;line-height:1.25!important}
+#admin-console-modal .xa112-day-counter{font-size:9.5px!important;font-weight:850!important;letter-spacing:-.01em!important}
+#admin-console-modal .xa62-head-actions{gap:4px!important}
+#admin-console-modal .xa62-icon-btn{display:grid!important;place-items:center!important}
+#admin-console-modal .xa62-icon-btn svg{width:16px!important;height:16px!important;stroke-width:1.9!important;flex:none!important}
+#admin-console-modal .xa62-tabbar>button{font-size:10px!important;font-weight:850!important;letter-spacing:-.02em!important;line-height:1.25!important;gap:3px!important}
+#admin-console-modal .xa62-tabbar .xa72-admin-icon{display:grid!important;place-items:center!important;width:18px!important;height:18px!important;flex:none!important}
+#admin-console-modal .xa62-tabbar .xa72-admin-icon svg{width:17px!important;height:17px!important;stroke-width:1.9!important}
+#admin-console-modal .xa62-toolbar .xa62-searchbox input{font-size:11px!important;letter-spacing:-.014em!important}
+#admin-console-modal .xa62-toolbar select{font-size:10px!important;font-weight:750!important;letter-spacing:-.02em!important}
+#admin-console-modal #xa157-open-stock-import{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;font-size:10.5px!important;font-weight:800!important;letter-spacing:-.025em!important}
+#admin-console-modal #xa157-open-stock-import.hidden{display:none!important}
+#admin-console-modal #xa157-open-stock-import svg{width:13px!important;height:13px!important;flex:none!important}
+#admin-console-modal .xa62-kpi span{font-size:9.8px!important;font-weight:750!important;letter-spacing:-.012em!important}
+#admin-console-modal .xa62-kpi b{font-weight:900!important;letter-spacing:-.03em!important}
+#admin-console-modal .xa108-overview{font-size:10px!important;line-height:1.45!important;letter-spacing:-.017em!important}
+#admin-console-modal .xa62-stockcard .xa62-card-head,
+#admin-console-modal .xa76-stockcard .xa62-card-head{gap:8px!important}
+#admin-console-modal .xa62-order-num{font-size:11.5px!important;font-weight:850!important;letter-spacing:-.02em!important}
+#admin-console-modal .xa76-preview strong{font-size:12px!important;font-weight:850!important;letter-spacing:-.02em!important}
+#admin-console-modal .xa62-actions>button,#admin-console-modal .xa127-stock-actions>button{font-size:9.7px!important;font-weight:800!important;letter-spacing:-.025em!important;line-height:1.3!important;gap:4px!important}
+#admin-console-modal .xa62-actions svg,#admin-console-modal .xa127-stock-actions svg{width:13px!important;height:13px!important;stroke-width:1.9!important;flex:none!important}
+#admin-console-modal .xa211-status-name strong{font-size:11px!important;font-weight:850!important;letter-spacing:-.027em!important}
+#admin-console-modal .xa211-status-counts{font-size:10px!important;letter-spacing:-.01em!important}
+#admin-console-modal .xa211-quick-actions button{font-size:9.7px!important;font-weight:800!important;line-height:1.3!important;letter-spacing:-.02em!important}
+#admin-console-modal .xa210-problem-card strong{font-weight:850!important;letter-spacing:-.02em!important}
+#admin-console-modal .xa210-problem-actions button{font-size:9.7px!important;font-weight:750!important;letter-spacing:-.02em!important;line-height:1.25!important}
+#admin-console-modal .xa62-footer{font-size:9.5px!important;line-height:1.4!important}
+#xa157-import-overlay .xa157-import-head h3{font-size:17px!important;font-weight:900!important;letter-spacing:-.035em!important}
+#xa157-import-overlay .xa157-import-body label{font-size:11px!important;font-weight:850!important;letter-spacing:-.015em!important}
+#xa157-import-overlay .xa157-import-body button{font-weight:800!important;letter-spacing:-.01em!important}
+@media(max-width:430px){
+ #main-card #step-price .product-name{font-size:13.3px!important}
+ #main-card #step-price .product-name-note{font-size:9.6px!important;line-height:1.38!important}
+ #main-card #step-price .xa-compact-icon{width:20px!important;height:20px!important;flex-basis:20px!important;margin-right:3px!important}
+ #main-card #step-price .xa-compact-icon svg{width:13px!important;height:13px!important}
+ #main-card #step-price .xa-merged-pane-head strong{font-size:13px!important}
+ #main-card #step-price .xa-inline-warning-text{font-size:9.8px!important}
+ #admin-console-modal .xa62-head-title h3{font-size:16px!important}
+ #admin-console-modal .xa62-tabbar>button{font-size:9.7px!important}
+ #admin-console-modal .xa62-toolbar .xa62-searchbox input{font-size:10.5px!important}
+}
+@media(max-width:350px){
+ #main-card #step-price .product-name{font-size:12.4px!important}
+ #main-card #step-price .xa-merged-pane-head strong{font-size:12.5px!important}
+ #main-card #step-price .xa151-inline-query .xa-link-button{font-size:9.2px!important}
+ #admin-console-modal .xa62-tabbar>button{font-size:9.2px!important}
+ #main-card #step-price .xa-merged-summary{flex-wrap:nowrap!important;gap:5px!important;padding:9px 10px!important}
+ #main-card #step-price .xa-merged-summary-left{flex:1 1 auto!important;min-width:0!important}
+ #main-card #step-price .xa-merged-summary-choice{font-size:10px!important}
+ #main-card #step-price .xa-merged-summary-right{flex:0 0 auto!important;min-width:0!important}
+ #main-card #step-price .xa-merged-summary-right small{font-size:8.7px!important;white-space:nowrap!important}
+ #main-card #step-price #summary-total-price{font-size:20px!important}
+}
+</style>
+
+
+<script id="xa214-admin-mfa-flow">
+// Backend retains responsibility for authorization (Supabase AAL2 policies).
+let xa214MfaChallenge=null;
+let xa214MfaBusy=false;
+function xa214MfaMessage(msg){
+  const el=document.getElementById('xa214-mfa-error');
+  if(el) el.textContent=String(msg||'').slice(0,260);
+}
+function xa214CloseMfa(){
+  document.getElementById('xa214-mfa-modal')?.classList.add('hidden');
+  const input=document.getElementById('xa214-mfa-input');
+  if(input)input.value='';
+  xa214MfaChallenge=null;
+  xa214MfaMessage('');
+}
+function xa214ShowMfa(){
+  document.getElementById('xa214-mfa-modal')?.classList.remove('hidden');
+  const input=document.getElementById('xa214-mfa-input');
+  if(input){input.value='';input.focus();}
+}
+async function xa214RequireMfa(){
+  if(!supabaseClient?.auth?.mfa){
+    alert('관리자 OTP 인증 기능을 사용할 수 없습니다. Supabase Auth 연결 상태를 확인해 주세요.');
+    return false;
+  }
+  try{
+    const {data:level,error:levelErr}=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(levelErr)throw levelErr;
+    if(level?.currentLevel==='aal2')return true;
+    const {data:factorData,error:factorErr}=await supabaseClient.auth.mfa.listFactors();
+    if(factorErr)throw factorErr;
+    const factor=(factorData?.totp||[]).find(f=>f.status==='verified');
+    xa214ShowMfa();
+    const enroll=document.getElementById('xa214-mfa-enroll');
+    const enrollDetails=document.getElementById('xa214-mfa-enroll-details');
+    if(enroll)enroll.classList.toggle('hidden',!!factor);
+    if(enrollDetails)enrollDetails.classList.add('hidden');
+    if(!factor){
+      document.getElementById('xa214-mfa-help').textContent='관리자 비밀번호는 인증됐지만 OTP 등록이 필요합니다.';
+      document.getElementById('xa214-mfa-submit').disabled=true;
+      xa214MfaChallenge=null;
+      return false;
+    }
+    document.getElementById('xa214-mfa-help').textContent='Google Authenticator에서 생성된 6자리 OTP를 입력하세요.';
+    document.getElementById('xa214-mfa-submit').disabled=false;
+    const {data:challenge,error:challengeErr}=await supabaseClient.auth.mfa.challenge({factorId:factor.id});
+    if(challengeErr)throw challengeErr;
+    xa214MfaChallenge={factorId:factor.id,challengeId:challenge.id};
+  }catch(err){
+    xa214ShowMfa();
+    xa214MfaMessage('OTP 인증 준비 실패: '+String(err?.message||'로그인 세션을 확인해 주세요.'));
+  }
+  return false;
+}
+async function xa214EnrollMfa(){
+  if(xa214MfaBusy)return;
+  xa214MfaBusy=true;
+  xa214MfaMessage('');
+  const btn=document.getElementById('xa214-enroll-start');
+  if(btn)btn.disabled=true;
+  try{
+    const {data,error}=await supabaseClient.auth.mfa.enroll({factorType:'totp',friendlyName:'X ACCOUNT 관리자 OTP'});
+    if(error)throw error;
+    const img=document.getElementById('xa214-mfa-qr');
+    // Supabase returns a QR data URI; no external QR rendering service is used.
+    if(img)img.src=data?.totp?.qr_code||'';
+    const area=document.getElementById('xa214-mfa-enroll-details');
+    if(area)area.classList.remove('hidden');
+    const {data:challenge,error:challengeErr}=await supabaseClient.auth.mfa.challenge({factorId:data.id});
+    if(challengeErr)throw challengeErr;
+    xa214MfaChallenge={factorId:data.id,challengeId:challenge.id};
+    const submit=document.getElementById('xa214-mfa-submit');
+    if(submit)submit.disabled=false;
+    document.getElementById('xa214-mfa-input')?.focus();
+  }catch(e){
+    xa214MfaMessage('OTP 등록 실패: '+String(e?.message||'서버 응답을 확인해 주세요.'));
+    if(btn)btn.disabled=false;
+  }finally{xa214MfaBusy=false;}
+}
+async function xa214VerifyMfa(){
+  if(xa214MfaBusy)return;
+  const code=String(document.getElementById('xa214-mfa-input')?.value||'').trim();
+  if(!/^\d{6}$/.test(code)){xa214MfaMessage('6자리 숫자를 입력해 주세요.');return;}
+  if(!xa214MfaChallenge){xa214MfaMessage('인증 요청이 만료됐습니다. 관리자 화면을 다시 열어 주세요.');return;}
+  xa214MfaBusy=true;
+  const submit=document.getElementById('xa214-mfa-submit');
+  if(submit){submit.disabled=true;submit.textContent='인증 확인 중…';}
+  xa214MfaMessage('');
+  try{
+    const {data,error}=await supabaseClient.auth.mfa.verify({
+      factorId:xa214MfaChallenge.factorId,
+      challengeId:xa214MfaChallenge.challengeId,
+      code
+    });
+    if(error)throw error;
+    const {data:level,error:levelErr}=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(levelErr)throw levelErr;
+    if(level?.currentLevel!=='aal2')throw new Error('OTP 인증 후에도 보안 등급 AAL2를 확인하지 못했습니다.');
+    xa214CloseMfa();
+    if(document.getElementById('admin-console-modal')?.classList.contains('hidden')){
+      await openAdminConsole();
+    }else{
+      await refreshAdminData();
+    }
+  }catch(err){
+    xa214MfaMessage('인증 실패: '+String(err?.message||'번호가 유효한지 확인해 주세요.'));
+    // A wrong/expired code needs a fresh challenge; allow recovery without page reload.
+    try{
+      if(xa214MfaChallenge?.factorId){
+        const {data:again,error:againErr}=await supabaseClient.auth.mfa.challenge({factorId:xa214MfaChallenge.factorId});
+        if(!againErr&&again?.id)xa214MfaChallenge.challengeId=again.id;
+      }
+    }catch(_){ }
+  }finally{
+    xa214MfaBusy=false;
+    if(submit){submit.textContent='OTP 인증 후 열기';submit.disabled=!xa214MfaChallenge;}
+  }
+}
+async function xa214StartMfaRecovery(){
+  if(await xa214RequireMfa())await refreshAdminData();
+}
+// v219: OTP clipboard convenience only. It never stores the code or submits verification automatically.
+function xa219NormalizeOtpClipboard(raw){
+  const candidate=String(raw||'').trim().replace(/[\s-]/g,'');
+  return /^\d{6}$/.test(candidate)?candidate:'';
+}
+function xa219HandleMfaOtpPaste(event){
+  const value=xa219NormalizeOtpClipboard(event.clipboardData?.getData('text')||'');
+  if(!value)return; // Native paste remains available for unsupported clipboard formats.
+  event.preventDefault();
+  const input=document.getElementById('xa214-mfa-input');
+  if(input){input.value=value;input.focus();}
+  xa214MfaMessage('');
+}
+async function xa219PasteMfaOtp(){
+  const input=document.getElementById('xa214-mfa-input');
+  if(!input)return;
+  try{
+    if(!navigator.clipboard?.readText)throw new Error('CLIPBOARD_UNAVAILABLE');
+    const value=xa219NormalizeOtpClipboard(await navigator.clipboard.readText());
+    if(!value){xa214MfaMessage('복사된 내용에서 6자리 OTP를 찾지 못했습니다.');input.focus();return;}
+    input.value=value;input.focus();xa214MfaMessage('');
+  }catch(_){
+    xa214MfaMessage('클립보드 읽기가 차단됐습니다. 입력칸을 눌러 직접 붙여넣거나 입력해 주세요.');
+    input.focus();
+  }
+}
+</script>
 </body>
 </html>
-
-<style id="xa213-token-ui">
-#admin-console-modal .xa213-token-field{border:1px solid #cbd4e1!important;background:#f1f4f8!important;border-radius:10px!important}
-#admin-console-modal .xa213-token-field .xa81-field-label{color:#3b4f67!important}
-#xa157-import-guide{color:#475c74!important}
-#admin-console-modal .xa157-import-dialog{max-width:470px!important}
-@media(max-width:430px){#admin-console-modal .xa213-token-field{overflow-wrap:anywhere} #xa157-import-overlay .xa157-import-dialog{width:100%!important;max-height:90dvh!important}}
-</style>
