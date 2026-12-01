@@ -4753,12 +4753,12 @@ function v62MatchesSearch(...fields) {
 }
 function v62TypeMatch(row) {
   if (v62StockFilter === 'ALL') return true;
-  const general = /일반|general/i.test(String(row?.product_type || ''));
+  const general = /일반|비\s*이메일|general/i.test(String(row?.product_type || ''));
   return v62StockFilter === 'GENERAL' ? general : !general;
 }
 function xa108StockProblem(row) {
   const parts=String(row?.code||'').trim().split(/-{4,}/).map(x=>x.trim());
-  const general=/일반|general/i.test(String(row?.product_type||''));
+  const general=/일반|비\s*이메일|general/i.test(String(row?.product_type||''));
   if(general){
     if(parts.length<3 || !parts[0] || !parts[1])return '계정 ID 또는 비밀번호 누락';
     if(!normalizeTotpSecret(parts[2]))return '2FA 인증키 형식 오류';
@@ -5111,80 +5111,117 @@ function v62StockCard(s,flag='available') {
 }
 // v109: 재고 세부 항목은 주문과 동일한 관리자 전용 중앙 팝업에서만 표시합니다.
 // v71: server-only exclusion: don't delete, change a sold order, or fake local stock state.
+// v220: verify database state after sale exclusion; never trust a success toast alone.
 async function excludeV71Stock(stockId, button) {
-  const stock = v62StockById.get(String(stockId));
-  if (!stock || stock.is_used === true || !v62AvailableStock.some(x => String(x.id) === String(stockId))) {
-    showAdminFlash('현재 판매 가능한 재고가 아닙니다. 목록을 새로고침해 주세요.', true);
-    return;
+  const key=String(stockId);
+  const stock=v62StockById.get(key);
+  if(!stock || stock.is_used!==false || !v62AvailableStock.some(x=>String(x.id)===key)) {
+    showAdminFlash('현재 판매 가능한 재고가 아닙니다. 목록을 새로고침해 주세요.',true);return;
   }
-  const confirmed = await askAdminConfirm(
-    '문제 재고 판매 제외',
-    `재고번호: ${stockId}\n상품: ${stock.product_type}\n이 계정은 판매 가능 목록에서 제외되고 자동 발급 대상에서도 빠집니다.\n이미 판매된 주문이나 고객 발급 기록은 변경하지 않습니다.`,
-    '이 재고 판매 제외'
-  );
-  if (!confirmed) return;
-  button.disabled = true;
-  const previousHtml = button.innerHTML;
-  button.textContent = '제외 중…';
-  try {
-    const {data,error} = await supabaseClient.rpc('xa_exclude_available_stock_v75', {p_stock_id:String(stockId),p_reason:'관리자 품질 점검'});
-    if (error) throw error;
-    if (!data?.success) throw new Error(data?.message || '판매 제외를 확인할 수 없습니다.');
-    xa108NoteAction('재고 판매 제외','#'+stockId);
+  const confirmed=await askAdminConfirm('문제 재고 판매 제외',
+    `재고 #${key} · ${xa213DisplayType(stock.product_type)}\n이 계정을 판매 가능 목록에서 제외합니다.\n기존 고객 발급 및 주문 기록은 변경하지 않습니다.`,
+    '판매 제외 확정');
+  if(!confirmed)return;
+  const prev=button?.innerHTML||'';
+  if(button){button.disabled=true;button.textContent='제외 확인 중…';}
+  let serverChanged=false;
+  try{
+    const {data,error}=await supabaseClient.rpc('xa_exclude_available_stock_v75',{p_stock_id:key,p_reason:'관리자 품질 점검'});
+    if(error)throw error;
+    if(!data?.success)throw new Error(data?.message||'판매 제외 서버 응답을 확인할 수 없습니다.');
+    serverChanged=true;
+    const {data:actual,error:checkError}=await supabaseClient.from('xa_stock')
+      .select('id,is_used,is_excluded').eq('id',key).single();
+    if(checkError)throw new Error('실제 DB 재확인 실패: '+String(checkError.message||checkError));
+    if(!actual || actual.is_used!==true || actual.is_excluded!==true)
+      throw new Error('서버 성공 응답과 실제 DB 제외 상태가 일치하지 않습니다.');
     await loadAdminStock();
-    showAdminFlash(`재고 #${stockId}: 판매 가능 목록에서 제외했습니다. 주문 기록은 유지됩니다.`);
-  } catch(err) {
-    const raw = String(err?.message || err || '서버 연결 오류');
-    let hint = raw;
-    if (/could not find the function|schema cache|does not exist|PGRST202|42883/i.test(raw)) {
-      hint = '재고 판매 제외 서버 함수가 없습니다. 동봉한 v75 SQL을 Supabase SQL 편집기에 실행한 다음 관리자 창을 새로고침해 주세요.';
-    } else if (/ADMIN_ONLY|permission denied|42501|JWT|not authenticated/i.test(raw)) {
-      hint = '관리자 로그인 권한을 확인해 주세요. 로그아웃 후 관리자 계정으로 다시 로그인해 주세요.';
-    } else if (/STOCK_NOT_AVAILABLE|STOCK_ALREADY_ISSUED|STOCK_NOT_FOUND/i.test(raw)) {
-      hint = '해당 재고가 이미 판매·제외됐거나 목록이 변경됐습니다. 재고 목록을 새로고침해 주세요.';
-    }
-    showAdminFlash('판매 제외 실패: '+hint,true);
-    button.disabled=false;
-    button.innerHTML=previousHtml;
-    if(window.lucide)lucide.createIcons();
+    if(!v62LastStockSuccess || v62AvailableStock.some(x=>String(x.id)===key))
+      throw new Error('판매 목록 갱신을 확인하지 못했습니다. 재고 다시 조회가 필요합니다.');
+    xa108NoteAction('재고 판매 제외','#'+key);
+    showAdminFlash(`재고 #${key}: DB 확인 완료 · 판매 재고에서 제외됐습니다.`);
+  }catch(err){
+    let msg=String(err?.message||err||'서버 연결 오류');
+    if(/could not find the function|schema cache|does not exist|PGRST202|42883/i.test(msg))
+      msg='재고 판매 제외 서버 함수가 없습니다. v75 SQL 설치 여부를 확인하세요.';
+    else if(/ADMIN_ONLY|permission denied|42501|JWT|not authenticated/i.test(msg))
+      msg='관리자 로그인 및 OTP 인증 권한을 확인해 주세요.';
+    showAdminFlash((serverChanged?'서버 제외 후 검증 필요: ':'판매 제외 실패: ')+msg,true);
+  }finally{
+    if(button?.isConnected){button.disabled=false;button.innerHTML=prev;if(window.lucide)window.lucide.createIcons();}
   }
 }
 
 let xa127ExcludedOpen = false;
 function xa127ExcludedToggle(el){if(el?.isConnected)xa127ExcludedOpen=!!el.open}
+// v220: Exchange is successful only after the database and displayed inventory agree.
+// The database RPC must atomically mark exchanged stock as used + excluded.
 async function xa127ManageStock(stockId, action, button){
-  const row=v62StockById.get(String(stockId));
+  const key=String(stockId);
+  const row=v62StockById.get(key);
   const exchange=action==='EXCHANGE';
   if(!row||!['EXCHANGE','RESTORE'].includes(action)){
-    showAdminFlash('재고 정보를 확인할 수 없습니다. 새로고침해 주세요.',true);return;
+    showAdminFlash('재고 정보를 확인할 수 없습니다. 목록을 다시 조회해 주세요.',true);return;
   }
-  if(exchange && (row.is_used===true||row.is_excluded===true)){
-    showAdminFlash('교환 지급은 판매 가능한 재고만 처리할 수 있습니다.',true);return;
+  if(exchange && (row.is_used!==false||row.is_excluded===true||!v62AvailableStock.some(s=>String(s.id)===key))){
+    showAdminFlash('교환 지급은 실제 판매 가능한 재고에서만 처리할 수 있습니다.',true);return;
   }
-  if(!exchange && row.is_excluded!==true){
-    showAdminFlash('판매 제외된 재고만 복구할 수 있습니다.',true);return;
+  if(!exchange && (row.is_excluded!==true||row.is_used!==true)){
+    showAdminFlash('판매 제외 처리된 재고만 복구할 수 있습니다.',true);return;
   }
   const idLabel=String(row.code||'').split(/-{4,}/)[0]||'계정 ID 확인 필요';
-  const title=exchange?'교환 지급 · 재고 차감':'판매 제외 · 재고 복구';
-  const description=exchange
-    ? `재고 #${stockId} · ${idLabel}\n이 계정을 교환으로 제공했다는 사실을 확인한 뒤 처리하세요.\n판매 가능 수량에서 즉시 빠지고, 주문·발급 기록은 변경되지 않습니다.\n교환 지급으로 표시한 재고는 일반 복구가 차단됩니다.`
-    : `재고 #${stockId} · ${idLabel}\n판매 제외 표시를 해제하고 다시 판매 가능한 재고로 전환합니다.\n서버에서 과거 주문 배정·동일 계정 중복·2FA 형식·교환 지급 이력을 검사합니다.\n기존 주문 또는 재고 이력은 삭제하지 않습니다.`;
-  const confirmed=await askAdminConfirm(title,description,exchange?'교환 지급 확정':'판매 가능으로 복구');
+  const confirmed=await askAdminConfirm(
+    exchange?'교환 지급 · 재고 1개 차감':'판매 제외 재고 복구',
+    exchange
+      ? `재고 #${key} · ${idLabel}\n교환으로 지급했다면 이 계정을 즉시 판매 재고에서 1개 차감합니다.\n실제 DB가 차감되지 않으면 완료로 표시하지 않습니다.\n구매자 주문과 기존 발급 기록은 변경하지 않습니다.`
+      : `재고 #${key} · ${idLabel}\n이 재고에 판매·교환 이력이 없는 경우에만 다시 판매 가능으로 복구합니다.\n서버에서 주문 배정과 중복 여부를 확인합니다.`,
+    exchange?'교환 확정 · 1개 차감':'판매 가능으로 복구'
+  );
   if(!confirmed)return;
-  if(button){button.disabled=true;button.dataset.originalHtml=button.innerHTML;button.textContent=exchange?'처리 중…':'복구 중…'}
+  const originalHtml=button?.innerHTML||'';
+  if(button){button.disabled=true;button.textContent=exchange?'DB 차감 확인 중…':'DB 복구 확인 중…';}
+  let changedOnServer=false;
   try{
-    const {data,error}=await supabaseClient.rpc('xa127_manage_stock',{p_stock_id:String(stockId),p_action:action});
+    if(!supabaseClient)throw new Error('Supabase 연결이 없습니다.');
+    const {data,error}=await supabaseClient.rpc('xa127_manage_stock',{
+      p_stock_id:key,p_action:action
+    });
     if(error)throw error;
-    if(!data?.success)throw new Error(data?.message||'서버에서 처리할 수 없다고 응답했습니다.');
-    xa108NoteAction(exchange?'교환 지급 · 재고 차감':'판매 제외 재고 복구','#'+stockId);
+    if(!data||data.success!==true||String(data.action||'')!==action||String(data.stock_id||'')!==key)
+      throw new Error(data?.message||'서버 변경 응답이 일치하지 않습니다. 재고를 다시 확인하세요.');
+    changedOnServer=true;
+    // Query the real row, not only the RPC response or a stale client cache.
+    const {data:actual,error:checkError}=await supabaseClient.from('xa_stock')
+      .select('id,is_used,is_excluded').eq('id',key).single();
+    if(checkError)throw new Error('서버가 변경을 보고했지만 실제 DB 재확인에 실패했습니다: '+String(checkError.message||checkError));
+    const expectedUsed=exchange,expectedExcluded=exchange;
+    if(!actual||actual.is_used!==expectedUsed||actual.is_excluded!==expectedExcluded)
+      throw new Error('DB 재고 상태가 예상과 다릅니다. 완료 처리하지 않았습니다.');
+    // Read the full inventory again so the count and stock cards reconcile.
     await loadAdminStock();
-    showAdminFlash(exchange?`재고 #${stockId}: 교환 지급 처리 · 판매 가능 수량에서 제외했습니다.`:`재고 #${stockId}: 판매 가능 재고로 복구했습니다.`);
+    if(!v62LastStockSuccess)throw new Error('DB 상태는 변경됐지만 관리자 재고 목록 갱신에 실패했습니다. 새로고침으로 재확인하세요.');
+    const visible=v62AvailableStock.some(s=>String(s.id)===key);
+    if(exchange&&visible)throw new Error('실제 DB에서 제외됐지만 판매 목록에 아직 표시됩니다. 목록 새로고침이 필요합니다.');
+    if(!exchange&&!visible)throw new Error('실제 DB에서 복구됐지만 판매 목록에 아직 표시되지 않습니다. 중복·형식 검사를 확인하세요.');
+    xa108NoteAction(exchange?'교환 지급 · 판매 재고 1개 차감':'판매 제외 재고 복구','#'+key);
+    showAdminFlash(exchange
+      ? `교환 지급 확인 완료 · #${key} (${idLabel}) · 판매 재고에서 1개 차감됨`
+      : `복구 확인 완료 · #${key} (${idLabel}) · 판매 재고에 반영됨`);
   }catch(err){
-    let msg=String(err?.message||err||'처리 오류');
-    if(/PGRST202|42883|schema cache|could not find the function/i.test(msg))msg='v127 관리자 재고 처리 SQL을 Supabase에 먼저 설치해 주세요.';
-    else if(/JWT|not authenticated|permission denied|42501/i.test(msg))msg='관리자 로그인 권한을 확인해 주세요.';
-    showAdminFlash((exchange?'교환 지급':'재고 복구')+' 실패: '+msg,true);
-    if(button?.isConnected){button.disabled=false;button.innerHTML=button.dataset.originalHtml||button.innerHTML;if(window.lucide)lucide.createIcons()}
+    let msg=String(err?.message||err||'처리 실패');
+    if(/PGRST202|42883|schema cache|could not find the function/i.test(msg))
+      msg='교환·복구 서버 함수가 없습니다. v220 SQL을 설치해 주세요.';
+    else if(/ADMIN_MFA_REQUIRED|insufficient_aal|aal2/i.test(msg))
+      msg='관리자 OTP 인증이 필요합니다. 인증 후 다시 확인해 주세요.';
+    else if(/JWT|not authenticated|permission denied|42501/i.test(msg))
+      msg='관리자 인증 권한을 확인해 주세요.';
+    showAdminFlash((changedOnServer?'서버 변경 후 검증 필요: ':exchange?'교환 지급 실패: ':'재고 복구 실패: ')+msg,true);
+  }finally{
+    if(button?.isConnected){
+      button.disabled=false;
+      button.innerHTML=originalHtml;
+      if(window.lucide)window.lucide.createIcons();
+    }
   }
 }
 // v211: Only the authenticated admin can request a reclassification;
@@ -8876,7 +8913,7 @@ body{background:radial-gradient(ellipse at 50% 5%,#f9fefa 0%,#eaf3ed 80%)!import
       }
       const username=p[0].toLowerCase(), token=p[expected-1];
       const otp=p[email?4:2].replace(/[\s=]/g,'').toUpperCase();
-      if(!/^[a-zA-Z0-9_]{1,30}$/.test(p[0]))errors.push(`${i+1}번째 줄: X 아이디 형식 오류`);
+      if(!/^[a-zA-Z0-9_]{1,15}$/.test(p[0]))errors.push(`${i+1}번째 줄: X 아이디 형식 오류`);
       if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p[2]))errors.push(`${i+1}번째 줄: 이메일 주소 형식 오류`);
       if(!/^[A-Z2-7]{16,128}$/.test(otp))errors.push(`${i+1}번째 줄: 2FA 형식 오류`);
       if(token.length<8 || token.length>512 || /\s/.test(token))errors.push(`${i+1}번째 줄: 토큰은 공백 없이 8~512자로 입력`);
