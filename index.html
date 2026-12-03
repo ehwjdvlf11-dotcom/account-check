@@ -1379,6 +1379,37 @@ body>.ambient-bg{display:none!important}
   #admin-console-modal .xa211-quick-actions .xa218-icon{width:12px;height:12px;min-width:12px}
 }
 </style>
+
+<style id="xa221-receipt-guide-flow">
+/* v221: Only the new security acknowledgment and reveal motion. Original palette, cards and buttons untouched. */
+#main-card #xa221-result-guide[hidden], #main-card #xa221-bulk-guide[hidden] {display:none!important}
+#main-card #step-result.xa221-guide-locked > :not(#xa221-result-guide){display:none!important}
+#main-card #xa90-bulk-issued.xa221-bulk-locked > :not(#xa221-bulk-guide){display:none!important}
+#main-card .xa221-guide {display:block; padding:15px!important; margin:2px 0 11px!important; border-radius:13px!important; min-width:0}
+#main-card .xa221-guide-heading{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:850;min-height:26px;color:#184a37!important}
+#main-card .xa221-guide-heading svg{width:18px;height:18px;flex:none}
+#main-card #xa221-result-guide .xa221-guide-heading strong,#main-card #xa221-bulk-guide .xa221-guide-heading strong{color:#184a37!important}
+#main-card .xa221-guide-body{display:grid;gap:9px;margin-top:11px}
+#main-card .xa221-guide-body p{margin:0;font-size:11.5px;line-height:1.7;word-break:keep-all;color:#526f60!important}
+#main-card .xa221-guide-body p strong{color:#244f3d!important}
+#main-card .xa221-guide-body .xa-primary-cta{min-height:46px!important;margin-top:4px!important;display:flex!important;align-items:center;justify-content:center;gap:9px}
+#main-card .xa221-guide-body .xa-primary-cta svg{width:15px;height:15px;flex:none}
+#main-card .xa221-guide-status{font-size:10px!important;opacity:1!important;text-align:center;color:#668273!important}
+#main-card .xa221-guide.is-confirmed .xa221-guide-body{display:none!important}
+#main-card .xa221-guide-done[hidden]{display:none!important}
+#main-card .xa221-guide-done{display:flex;align-items:center;gap:6px;margin:8px 0 0!important;font-size:10.5px!important;color:#3e7356!important}
+#main-card .xa221-guide-done svg{height:14px;width:14px;flex:none}
+/* Prevent a duplicated security accordion after the dedicated first-step notice. */
+#main-card #step-result #xa68-result-existing-notice{display:none!important}
+@keyframes xa221SlideDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+#main-card #step-result.xa221-guide-revealed > .xa-result-head,
+#main-card #step-result.xa221-guide-revealed > .space-y-2,
+#main-card #step-result.xa221-guide-revealed > #result-action-row,
+#main-card #xa90-bulk-issued.xa221-bulk-revealed > :not(#xa221-bulk-guide){animation:xa221SlideDown .36s ease-out both}
+@media(prefers-reduced-motion:reduce){#main-card #step-result.xa221-guide-revealed > *,#main-card #xa90-bulk-issued.xa221-bulk-revealed > *{animation:none!important}}
+</style>
+
+
 </head>
 <body>
 <div aria-hidden="true" class="ambient-bg">
@@ -1524,6 +1555,16 @@ body>.ambient-bg{display:none!important}
 </div>
 </section>
 <section class="xa-screen hidden" id="step-bulk"><div id="xa87-bulk-status-wrap"><div class="xa87-bulk-panel"><strong>여러 계정 발급 현황</strong><p id="xa87-bulk-summary">발급 확인 중</p><div id="xa87-bulk-progress" style="font-weight:800;margin-bottom:10px">조회 중</div><div id="xa87-bulk-list"></div><div class="xa87-subtotal">승인 완료 후에는 이 화면이 통합 조회 화면으로 바뀝니다. 발급 정보는 브라우저에 저장하지 않습니다.</div></div><div class="xa-screen-actions"><button class="xa-primary-cta" type="button" onclick="xa87CheckBulkStatus()">발급 상태 다시 확인</button></div></div><div id="xa90-bulk-issued" class="hidden xa90-issued-wrap xa100-issued">
+<!-- v221: bulk issued account cards remain unrendered until the buyer confirms the notice -->
+<div id="xa221-bulk-guide" class="xa-notice xa221-guide" role="region" aria-label="수령·보안 안내" hidden>
+  <div class="xa221-guide-heading"><i data-lucide="shield-check" aria-hidden="true"></i><strong>수령·보안 안내</strong></div>
+  <div class="xa221-guide-body">
+    <p><strong>여러 계정의 비밀번호와 2FA 코드는 각각 안전하게 보관</strong>해 주세요. 계정마다 로그인 및 보안 상태를 확인하세요.</p>
+    <p>발급 결과에는 계정별 정보가 표시됩니다. 타인에게 공유하지 마세요.</p>
+    <button class="xa-primary-cta" type="button" onclick="xa221ConfirmBulkGuide()"><i data-lucide="check-circle-2" aria-hidden="true"></i><span>확인 후 계정 목록 보기</span><i data-lucide="chevron-down" aria-hidden="true"></i></button>
+  </div>
+</div>
+
   <div class="xa100-result-top" role="status">
     <div class="xa100-done-emblem" aria-hidden="true">✓</div>
     <div class="xa100-result-copy">
@@ -1586,7 +1627,19 @@ body>.ambient-bg{display:none!important}
   <button type="button" class="xa-primary-cta xa67-continue xa69-guide-continue" onclick="proceedToResult()"><span>확인하고 계정 정보 보기</span><span aria-hidden="true">→</span></button>
 </section>
 <!-- 4. 계정 결과 화면 (step-result) -->
-<section class="xa-screen hidden" id="step-result" data-xa-mail-access="no"><button class="hidden xa-link-button" id="xa87-return-bulk" type="button" onclick="showScreen('step-bulk');xa87CheckBulkStatus()">← 여러 계정 목록으로</button>
+<section class="xa-screen hidden" id="step-result" data-xa-mail-access="no">
+<!-- v221: every individual account lookup must acknowledge the receipt/security notice BEFORE credentials appear -->
+<div id="xa221-result-guide" class="xa-notice xa221-guide" role="region" aria-label="수령·보안 안내" hidden>
+  <div class="xa221-guide-heading"><i data-lucide="shield-check" aria-hidden="true"></i><strong id="xa221-result-guide-title">수령·보안 안내</strong></div>
+  <div class="xa221-guide-body">
+    <p><strong>계정 정보와 2FA는 반드시 안전하게 보관</strong>해 주세요. 다른 사람에게 비밀번호나 인증 정보를 공유하지 마세요.</p>
+    <p>수령한 계정의 로그인 상태와 보안 설정을 확인해 주세요. 계정 문제 발생 시 관리자에게 문의해 주세요.</p>
+    <button id="xa221-result-confirm" class="xa-primary-cta" type="button" onclick="xa221ConfirmResultGuide()" disabled><i data-lucide="check-circle-2" aria-hidden="true"></i><span>확인 후 계정 정보 보기</span><i data-lucide="chevron-down" aria-hidden="true"></i></button>
+    <p id="xa221-result-guide-loading" class="xa221-guide-status" role="status">계정 정보 확인 중…</p>
+  </div>
+  <p class="xa221-guide-done" hidden><i data-lucide="check" aria-hidden="true"></i> 안내 확인 완료 · 아래에서 계정 정보를 확인하세요.</p>
+</div>
+<button class="hidden xa-link-button" id="xa87-return-bulk" type="button" onclick="showScreen('step-bulk');xa87CheckBulkStatus()">← 여러 계정 목록으로</button>
 <div class="xa68-quick-lookup" aria-label="기존 발급 코드 바로 조회">
   <div class="xa68-quick-head"><span>발급 코드 바로 조회</span></div>
   <div class="xa68-quick-controls">
@@ -1980,7 +2033,7 @@ body>.ambient-bg{display:none!important}
   <div class="xa62-shell" role="document">
     <header class="xa62-header">
       <div class="xa62-head-title">
-        <span class="xa62-kicker">X ACCOUNT · 관리자 <span id="xa118-build-tag" style="color:#435a72;font-size:9px;font-weight:900;letter-spacing:0">v219</span></span>
+        <span class="xa62-kicker">X ACCOUNT · 관리자 <span id="xa118-build-tag" style="color:#435a72;font-size:9px;font-weight:900;letter-spacing:0">v221</span></span>
         <div class="xa112-title-row"><h3>주문 · 재고 관리</h3><span id="xa112-admin-day-counter" class="xa112-day-counter" title="기준일: 2024년 8월 8일">D+829</span></div>
         <span class="xa62-subtitle">오늘 주문 · 결제수단별 승인기한</span>
       </div>
@@ -2298,8 +2351,11 @@ async function xa90MaybeRenderBulkIssued(rows){
   if(groupNo!==xa90IssuedOrderNo || !xa90IssuedAccounts.length || xa90IssuedAccounts.some(x=>x.error)){
     xa90IssuedOrderNo=groupNo;
     const accounts=await xa90LoadIssuedAccounts(approved);
-    xa90RenderIssuedAccounts(accounts);
+    xa90IssuedAccounts=accounts;
+    if(xa221BulkConfirmedOrderNo===groupNo) xa90RenderIssuedAccounts(accounts);
+    else document.getElementById('xa90-issued-list')?.replaceChildren();
   }
+  xa221PrepareBulkGuide(groupNo);
   xa90SetIssuedVisible(true);
   return true;
 }
@@ -3449,6 +3505,7 @@ async function onOrderApproved(orderRow) {
   if (!code) {
     showScreen('step-result');
     setAccountResultState('error', '승인된 주문에 조회 코드가 연결되지 않았습니다. 관리자에게 문의해 주세요.');
+    xa221ResultFailed();
     return;
   }
   v68DirectCodeLookup = false;
@@ -3543,7 +3600,7 @@ function normalizeTotpSecret(candidate) {
 }
 function xa129HasMailbox(productType, parts) {
   const label = String(productType || '').replace(/\s+/g, '');
-  if (/일반계정|generalaccount|normalaccount/i.test(label)) return false;
+  if (/^(?:비이메일계정|일반계정|generalaccount|normalaccount)$/i.test(label)) return false;
   return Boolean(parts?.length >= 5 && parts[2]?.includes('@') && parts[3]);
 }
 function parseIssuedAccountRecord(rawRecord) {
@@ -3583,7 +3640,7 @@ function parseIssuedAccountRecord(rawRecord) {
   // v129: source-of-truth is the account's CURRENT record shape.
   // A converted general account can retain stale email metadata in older orders.
   const normalizedProductType = productType.replace(/\s+/g, '');
-  const explicitGeneral = /일반계정|generalaccount|normalaccount/i.test(normalizedProductType);
+  const explicitGeneral = /^(?:비이메일계정|일반계정|generalaccount|normalaccount)$/i.test(normalizedProductType);
   const explicitEmail = /이메일계정|emailaccount/i.test(normalizedProductType);
   const recordHasMailbox = xa129HasMailbox(productType, parts);
   const recordHasGeneralLayout = parts.length >= 3 && !parts[2].includes('@');
@@ -3607,7 +3664,7 @@ function xa118Only2FA(value){
 }
 function xa118SecretFromStock(raw){
   const chunks=String(raw??'').split(/-{4,}/).map(x=>x.trim());
-  if(chunks.length===3 && chunks[0] && chunks[1]) return xa118Only2FA(chunks[2]);
+  if((chunks.length===3 || chunks.length===4) && chunks[0] && chunks[1] && !chunks[2].includes('@')) return xa118Only2FA(chunks[2]);
   if(chunks.length>=5 && chunks[0] && chunks[1] && chunks[2].includes('@') && chunks[3])
     return xa118Only2FA(chunks[4]);
   return '';
@@ -3727,11 +3784,71 @@ async function retryAccountResult() {
 }
 
 // 계정 정보 조회 및 화면 표시 (전용 RPC: get_account_result)
+
+// v221: security guide is always required before showing each new lookup result.
+let xa221BulkConfirmedOrderNo='';
+function xa221PrepareResultGuide(){
+  const section=document.getElementById('step-result');
+  const guide=document.getElementById('xa221-result-guide');
+  if(!section||!guide)return;
+  section.classList.add('xa221-guide-locked');
+  section.classList.remove('xa221-guide-revealed');
+  guide.hidden=false;
+  guide.classList.remove('is-confirmed');
+  const done=guide.querySelector('.xa221-guide-done');if(done)done.hidden=true;
+  const btn=document.getElementById('xa221-result-confirm');if(btn)btn.disabled=true;
+  const status=document.getElementById('xa221-result-guide-loading');if(status)status.textContent='계정 정보를 확인하는 중입니다…';
+}
+function xa221ResultReady(){
+  const btn=document.getElementById('xa221-result-confirm');if(btn)btn.disabled=false;
+  const status=document.getElementById('xa221-result-guide-loading');if(status)status.textContent='확인을 누르면 아래 계정 정보가 표시됩니다.';
+  if(window.lucide)lucide.createIcons();
+}
+function xa221ResultFailed(){
+  // Allow error and retry UI to be seen when the lookup fails, without unlocking any real credentials.
+  const section=document.getElementById('step-result');
+  if(section){section.classList.remove('xa221-guide-locked');section.classList.remove('xa221-guide-revealed');}
+  const guide=document.getElementById('xa221-result-guide');if(guide)guide.hidden=true;
+}
+function xa221ConfirmResultGuide(){
+  const section=document.getElementById('step-result');
+  const btn=document.getElementById('xa221-result-confirm');
+  if(!section||btn?.disabled||document.getElementById('account-status-pill')?.dataset.state!=='success')return;
+  section.classList.remove('xa221-guide-locked');
+  section.classList.add('xa221-guide-revealed');
+  const guide=document.getElementById('xa221-result-guide');
+  if(guide){guide.classList.add('is-confirmed');const done=guide.querySelector('.xa221-guide-done');if(done)done.hidden=false;}
+  window.requestAnimationFrame(()=>document.querySelector('#step-result .xa-result-head')?.scrollIntoView({behavior:'smooth',block:'nearest'}));
+}
+function xa221PrepareBulkGuide(orderNo){
+  const box=document.getElementById('xa90-bulk-issued');
+  const guide=document.getElementById('xa221-bulk-guide');
+  if(!box||!guide)return;
+  if(xa221BulkConfirmedOrderNo===orderNo){box.classList.remove('xa221-bulk-locked');guide.hidden=true;return;}
+  box.classList.add('xa221-bulk-locked');
+  box.classList.remove('xa221-bulk-revealed');
+  guide.hidden=false;
+  guide.dataset.orderNo=orderNo;
+}
+function xa221ConfirmBulkGuide(){
+  const box=document.getElementById('xa90-bulk-issued'),guide=document.getElementById('xa221-bulk-guide');
+  if(!box||!guide||!box.classList.contains('xa221-bulk-locked')||!xa90IssuedAccounts.length)return;
+  const orderNo=String(guide.dataset.orderNo||'');
+  if(!orderNo||orderNo!==String(currentActiveOrder?.order_no||''))return;
+  xa221BulkConfirmedOrderNo=orderNo;
+  xa90RenderIssuedAccounts(xa90IssuedAccounts.slice());
+  box.classList.remove('xa221-bulk-locked');
+  box.classList.add('xa221-bulk-revealed');
+  guide.hidden=true;
+  window.requestAnimationFrame(()=>document.getElementById('xa90-issued-list')?.scrollIntoView({behavior:'smooth',block:'nearest'}));
+}
+
 async function displayAccountResult(code, preloadedResult=undefined) {
   const cleanCode = xa124NormalizeLookupInput(code);
   if (!cleanCode) { setAccountResultState('error', '발급 코드가 비어 있습니다.'); return; }
   const requestId = ++accountResultRequestSequence;
   currentSearchKey = cleanCode;
+  xa221PrepareResultGuide();
   xa131SetIndividualMailVisibility(false); // hide mail UI immediately for every lookup
   currentMailboxLookupKey = ''; // prevent stale mail lookup keys from another account
   document.getElementById('xa68-result-existing-notice')?.classList.toggle('hidden',v68DirectCodeLookup);
@@ -3813,6 +3930,7 @@ async function displayAccountResult(code, preloadedResult=undefined) {
     const preview = document.getElementById('v51-code-preview');
     if (preview) preview.textContent = '다음 조회에 필요한 발급 코드입니다. 타인과 공유하지 마세요.';
     setAccountResultState('success');
+    xa221ResultReady();
     document.getElementById('v51-code-disclosure')?.setAttribute('open','');
   } catch (err) {
     if (requestId !== accountResultRequestSequence) return;
@@ -3828,6 +3946,7 @@ async function displayAccountResult(code, preloadedResult=undefined) {
     xa131SetIndividualMailVisibility(false);
     currentMailboxLookupKey = '';
     setAccountResultState('error', err?.message || '계정 정보 조회 중 알 수 없는 오류가 발생했습니다.');
+    xa221ResultFailed();
   }
 }
 
@@ -3883,6 +4002,7 @@ function xa187StartFreshOrder(){
   updateSummaryBadges();
 }
 function resetToHome() {
+  xa221BulkConfirmedOrderNo='';
   ++accountResultRequestSequence;
   xa131SetIndividualMailVisibility(false);
   currentMailboxLookupKey = '';
@@ -3960,7 +4080,7 @@ async function verifyManualCode() {
     }
 
     approvedCodeReady = code;
-    // Direct code lookup skips the buyer guide and all agreement dialogs.
+    // Direct code lookup skips purchase agreement, but v221 requires the receipt/security notice.
     v68DirectCodeLookup = true;
     await displayAccountResult(code, order);
   } catch (e) {
@@ -3992,7 +4112,7 @@ async function lookupFromResultHeader() {
     if (document.getElementById('account-status-pill')?.dataset.state !== 'success') {
       throw new Error(document.getElementById('account-result-error-text')?.textContent || '계정 정보를 불러오지 못했습니다.');
     }
-    // A manual lookup remains direct; no terms, reissue, or guide panels are opened.
+    // A manual lookup has no purchase/consent dialog; v221 receipt notice remains required.
   } catch (error) {
     showInlineError(error?.message || '코드 조회 중 문제가 발생했습니다.');
   } finally {
@@ -5106,7 +5226,7 @@ function v62StockCard(s,flag='available') {
       ${flag==='excluded'?`<button type="button" class="xa62-btn xa127-restore-btn" onclick='xa127ManageStock(${stockId},"RESTORE",this)'><i data-lucide="rotate-ccw" aria-hidden="true"></i> 판매 가능 복구</button>`:''}
     </div>
     ${xa129HasMailbox(s.product_type,parts)?`<button type="button" class="xa62-btn xa128-mail-check xa172-mail-action" onclick='xa128OpenAdminInbox(${stockId},this)'><i data-lucide="mail-search" aria-hidden="true"></i> 메일함 연결 검사</button>`:''}
-    ${/이메일|email/i.test(String(s.product_type||'')) && s.is_used===false?`<button type="button" class="xa211-convert-button" onclick='xa211ConvertEmailStock(${stockId},this)' title="X에 이메일이 연결되지 않은 경우, 계정 유형을 비 이메일로 바꿉니다"><i data-lucide="arrow-left-right" aria-hidden="true"></i> X 이메일 미등록 시 · 비 이메일 계정으로 변경</button>`:''}
+    ${/^(?:이메일계정|emailaccount)$/i.test(String(s.product_type||'').replace(/\s+/g,'')) && s.is_used===false?`<button type="button" class="xa211-convert-button" onclick='xa211ConvertEmailStock(${stockId},this)' title="X에 이메일이 연결되지 않은 경우, 계정 유형을 비 이메일로 바꿉니다"><i data-lucide="arrow-left-right" aria-hidden="true"></i> X 이메일 미등록 시 · 비 이메일 계정으로 변경</button>`:''}
   </article>`;
 }
 // v109: 재고 세부 항목은 주문과 동일한 관리자 전용 중앙 팝업에서만 표시합니다.
@@ -10127,5 +10247,100 @@ async function xa219PasteMfaOtp(){
   }
 }
 </script>
+<style id="xa222-only-green-click-buttons">
+/* v222: ONLY CLICKABLE BUTTON COLOR OVERRIDES. No page/card/panel/product/selection/status colors or JS changed. */
+/* Filled green action buttons -> existing slate blue-gray action style. */
+#main-card #step-result .xa68-quick-controls button,
+#main-card #step-result #result-mail-card button.result-mail-btn,
+#main-card #step-bulk button.xa100-mail-open,
+#xa-inbox-viewer .xa-mail-code button,
+#xa152-old-price-warning button.xa187-new-order-button,
+#main-card #step-result button.xa68-result-code-button,
+#admin-console-modal button.xa178-copyall,
+#xa179-sold-modal button.xa178-copyall {
+  background:#40566e!important;
+  background-image:linear-gradient(155deg,#4d637c,#344b63)!important;
+  border-color:#344b63!important;
+  color:#fff!important;
+}
+/* Pale-green / green-text buttons -> pale slate controls (not their surrounding cards). */
+#main-card button.log-viewer-open-btn,
+#main-card #step-price button.xa-link-button,
+#main-card #step-price .xa87-counter button,
+#main-card #step-query button.xa-paste-btn,
+#main-card #step-result button.copy-btn,
+#main-card #step-result button.v51-code-copy,
+#main-card #step-result button#btn-open-mail,
+#main-card #step-bulk button.xa100-copy,
+#main-card #step-bulk button.xa90-copy-btn,
+#main-card #step-bulk button.xa90-home-btn,
+#admin-console-modal button.xa62-icon-btn,
+#admin-console-modal .xa62-tabbar button:not(.is-active),
+#admin-console-modal button.xa127-exchange-btn,
+#admin-console-modal button.xa127-restore-btn,
+#admin-console-modal button.xa179-launch,
+#admin-console-modal button.xa178-copyone,
+#admin-console-modal button.xa123-filter:not(.is-selected),
+#admin-console-modal .xa120-panel-actions button:first-child,
+#xa179-sold-modal button.xa179-close,
+#xa179-sold-modal button.xa178-copyone,
+#admin-console-modal button.xa109-stock-detail-button,
+#admin-console-modal button.xa128-mail-check {
+  background:#f3f6fa!important;
+  background-image:linear-gradient(180deg,#fff,#eaf0f7)!important;
+  border-color:#cbd6e3!important;
+  color:#344d68!important;
+}
+/* Text-only green BUTTONS -> blue-grey text. No surface/spacing modifications. */
+#main-card #step-waiting .xa-sub-actions button:not(.danger),
+#main-card #step-query button.xa-back-link,
+#main-card #step-price .xa-link-button,
+#admin-console-modal .xa62-toolbar button:not(.xa157-add-stock):not(.xa62-btn) {
+  color:#40566e!important;
+}
+/* Only hover appearance for the same controls; disabled states still use their existing opacity. */
+#main-card #step-result .xa68-quick-controls button:hover:not(:disabled),
+#main-card #step-result #result-mail-card button.result-mail-btn:hover:not(:disabled),
+#main-card #step-bulk button.xa100-mail-open:hover:not(:disabled),
+#xa-inbox-viewer .xa-mail-code button:hover:not(:disabled),
+#xa152-old-price-warning button.xa187-new-order-button:hover:not(:disabled) {
+  background:#33475e!important;
+  background-image:linear-gradient(155deg,#455d76,#2f4259)!important;
+  border-color:#2f4259!important;
+  color:#fff!important;
+}
+#main-card button.log-viewer-open-btn:hover:not(:disabled),
+#main-card #step-price button.xa-link-button:hover:not(:disabled),
+#main-card #step-price .xa87-counter button:hover:not(:disabled),
+#main-card #step-query button.xa-paste-btn:hover:not(:disabled),
+#main-card #step-result button.copy-btn:hover:not(:disabled),
+#main-card #step-result button#btn-open-mail:hover:not(:disabled),
+#admin-console-modal button.xa62-icon-btn:hover:not(:disabled),
+#admin-console-modal .xa62-tabbar button:not(.is-active):hover:not(:disabled),
+#admin-console-modal button.xa127-exchange-btn:hover:not(:disabled),
+#admin-console-modal button.xa127-restore-btn:hover:not(:disabled),
+#admin-console-modal button.xa179-launch:hover:not(:disabled) {
+  background:#e7edf5!important;
+  background-image:none!important;
+  border-color:#aabacf!important;
+  color:#2c435d!important;
+}
+
+/* Stock card buttons have a stronger legacy green rule; target that exact button only. */
+#admin-console-modal #adm-stock-view .xa62-stockcard .xa62-actions.xa127-stock-actions > button.xa127-exchange-btn,
+#admin-console-modal #adm-stock-view .xa62-stockcard .xa62-actions.xa127-stock-actions > button.xa127-restore-btn {
+  background:#f3f6fa!important;
+  background-image:linear-gradient(180deg,#fff,#eaf0f7)!important;
+  border-color:#cbd6e3!important;
+  color:#344d68!important;
+}
+#admin-console-modal #adm-stock-view .xa62-stockcard .xa62-actions.xa127-stock-actions > button.xa127-exchange-btn:hover:not(:disabled),
+#admin-console-modal #adm-stock-view .xa62-stockcard .xa62-actions.xa127-stock-actions > button.xa127-restore-btn:hover:not(:disabled) {
+  background:#e7edf5!important;
+  background-image:none!important;
+  border-color:#aabacf!important;
+  color:#2c435d!important;
+}
+</style>
 </body>
 </html>
