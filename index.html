@@ -1449,7 +1449,7 @@ body>.ambient-bg{display:none!important}
 
   
   <div class="xa-merged-grid xa151-purchase-layout">
-    <div class="xa-merged-pane"><div class="xa-merged-pane-head"><span class="xa-mini-number">01</span><strong>상품 선택</strong><div class="xa-utility xa151-inline-query"><button type="button" class="xa-link-button" onclick="showScreen('step-query')">발급 코드 조회 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></button></div></div><div class="xa-product-grid">
+    <div class="xa-merged-pane"><div class="xa-merged-pane-head"><span class="xa-mini-number">01</span><strong>상품 선택</strong><div class="xa-utility xa151-inline-query"><button type="button" class="xa-link-button" onclick="showScreen('step-query')">계정 조회코드 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></button></div></div><div class="xa-product-grid">
 <div aria-pressed="true" class="product-card x-inner selected" onclick="selectProduct(this, '일반 계정', '15,000 KRW')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectProduct(this, '일반 계정', '15,000 KRW')}" role="button" tabindex="0">
 <span class="product-badge">메일 미포함</span>
 <div class="product-name"><span class="xa-compact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/></svg></span>비 이메일 계정<span class="product-name-note">메일 미제공 · 추가 인증 시 이용 제한 가능</span></div>
@@ -1583,13 +1583,13 @@ body>.ambient-bg{display:none!important}
 <!-- 3. 기존 코드 직접 조회 화면 (step-query) -->
 <section class="xa-screen hidden" id="step-query">
 <div class="xa-query-progress">
-<div class="xa-query-progress__meta"><span>STEP 03</span><b>발급 코드 입력</b></div>
+<div class="xa-query-progress__meta"><span>STEP 03</span><b>계정 조회코드 입력</b></div>
 <p>이미 발급받은 코드를 입력해 계정 정보를 확인해 주세요.</p>
 <div class="xa-query-progress__track"><i></i></div>
 </div>
 <div class="xa-subrow">
 <button class="xa-back-link" onclick="showScreen('step-price')" type="button">← 가격표로 돌아가기</button>
-<span>기존 발급 코드 조회</span>
+<span>계정 조회코드 조회</span>
 </div>
 
 <details class="xa-notice v51-query-note">
@@ -1600,7 +1600,7 @@ body>.ambient-bg{display:none!important}
 <div class="x-inner access-panel xa105-access">
   <div class="xa105-access-top">
     <div class="xa105-access-symbol"><i data-lucide="scan-line"></i></div>
-    <div class="xa105-access-heading"><strong>발급 코드 조회</strong><span>2FA를 입력하면 계정 정보를 조회할 수 있어요.</span></div>
+    <div class="xa105-access-heading"><strong>계정 조회코드 확인</strong><span>2FA를 입력하면 계정 정보를 조회할 수 있어요.</span></div>
     <span class="xa105-access-secure"><i data-lucide="lock-keyhole"></i> 보안 조회</span>
   </div>
   <label class="xa105-code-label" for="manual-code-input">계정 조회코드 (2FA)</label>
@@ -2035,7 +2035,7 @@ body>.ambient-bg{display:none!important}
   <div class="xa62-shell" role="document">
     <header class="xa62-header">
       <div class="xa62-head-title">
-        <span class="xa62-kicker">X ACCOUNT · 관리자 <span id="xa118-build-tag" style="color:#435a72;font-size:9px;font-weight:900;letter-spacing:0">v224</span></span>
+        <span class="xa62-kicker">X ACCOUNT · 관리자 <span id="xa118-build-tag" style="color:#435a72;font-size:9px;font-weight:900;letter-spacing:0">v227</span></span>
         <div class="xa112-title-row"><h3>주문 · 재고 관리</h3><span id="xa112-admin-day-counter" class="xa112-day-counter" title="기준일: 2024년 8월 8일">D+829</span></div>
         <span class="xa62-subtitle">오늘 주문 · 결제수단별 승인기한</span>
       </div>
@@ -2928,7 +2928,7 @@ function showRealInbox() {
     return;
   }
   if(!currentSearchKey){
-    alert('메일 조회에 필요한 발급 코드를 찾을 수 없습니다. 관리자에게 문의해 주세요.');
+    alert('메일 조회에 필요한 계정 조회코드를 찾을 수 없습니다. 관리자에게 문의해 주세요.');
     return;
   }
   closeInboxModal();
@@ -3562,7 +3562,7 @@ function setAccountResultState(state, message = '') {
   if (pill) pill.dataset.state = state;
   if (statusLabel) statusLabel.textContent = state === 'success' ? '조회 완료' : state === 'loading' ? '조회 중' : '조회 실패';
   const kicker = document.getElementById('account-result-kicker');
-  if (kicker) kicker.textContent = state === 'success' ? 'ACCESS VERIFIED · v132' : state === 'loading' ? 'CHECKING ACCESS · v132' : 'LOOKUP UNAVAILABLE · v132';
+  if (kicker) kicker.textContent = state === 'success' ? 'ACCOUNT VERIFIED' : state === 'loading' ? 'CHECKING ACCESS' : 'LOOKUP UNAVAILABLE';
   if (state === 'loading') {
     if (title) title.textContent = '계정 정보를 확인하고 있습니다';
     if (desc) desc.textContent = '계정 정보 조회 중…';
@@ -3779,7 +3779,7 @@ function adminCodePreview(code) {
 async function retryAccountResult() {
   const code = currentSearchKey || approvedCodeReady || document.getElementById('res-code')?.innerText;
   if (!code || ['정보 없음', '불러오는 중...'].includes(code)) {
-    setAccountResultState('error', '재조회할 발급 코드가 없습니다. 처음 화면에서 발급 코드를 다시 입력해 주세요.');
+    setAccountResultState('error', '재조회할 계정 조회코드가 없습니다. 조회 화면에서 2FA를 다시 입력해 주세요.');
     return;
   }
   await displayAccountResult(code);
@@ -4049,7 +4049,7 @@ async function verifyManualCode() {
   const btn = document.getElementById('btn-manual-verify');
 
   if (!code) {
-    if (errEl) { errEl.classList.remove('hidden'); errEl.innerText = '발급 코드를 입력해 주세요.'; }
+    if (errEl) { errEl.classList.remove('hidden'); errEl.innerText = '계정 조회코드(2FA)를 입력해 주세요.'; }
     return;
   }
 
@@ -4103,7 +4103,7 @@ async function lookupFromResultHeader() {
   const code = xa124NormalizeLookupInput(input.value);
   const showInlineError = (message) => {errorBox.textContent=message;errorBox.classList.remove('hidden');};
   errorBox.classList.add('hidden');
-  if (!code) {showInlineError('발급 코드를 입력해 주세요.');input.focus();return;}
+  if (!code) {showInlineError('계정 조회코드(2FA)를 입력해 주세요.');input.focus();return;}
   button.disabled = true;
   button.textContent = '조회 중…';
   try {
@@ -4660,7 +4660,7 @@ async function xa108Legacy_loadAdminStock() {
       return;
     }
 
-    const unusedGeneral = data.filter(s => s.product_type === '일반 계정' && !s.is_used);
+    const unusedGeneral = data.filter(s => xa225IsGeneralType(s.product_type) && s.is_used === false && s.is_excluded !== true);
     const unusedEmail = data.filter(s => s.product_type === '이메일 계정' && !s.is_used);
     const totalUnused = unusedGeneral.length + unusedEmail.length;
 
@@ -4873,14 +4873,25 @@ async function refreshAdminData(options={}) {
 function v62MatchesSearch(...fields) {
   return !v62Search || fields.some(v => String(v ?? '').toLowerCase().includes(v62Search));
 }
+// v225: Treat existing DB label (일반 계정) and display label (비 이메일 계정)
+// as the same product. Do not change historical product_type in orders or stock.
+function xa225IsGeneralType(value){
+  const type=String(value??'').replace(/[\s_-]+/g,'').toLowerCase();
+  return type.includes('비이메일') || type.includes('일반') ||
+    type.includes('general') || type.includes('nonemail') || type==='normalaccount';
+}
+function xa225IsEmailType(value){
+  const type=String(value??'').replace(/[\s_-]+/g,'').toLowerCase();
+  return !xa225IsGeneralType(value) && (type.includes('이메일') || type.includes('email'));
+}
 function v62TypeMatch(row) {
   if (v62StockFilter === 'ALL') return true;
-  const general = /일반|비\s*이메일|general/i.test(String(row?.product_type || ''));
+  const general = xa225IsGeneralType(row?.product_type);
   return v62StockFilter === 'GENERAL' ? general : !general;
 }
 function xa108StockProblem(row) {
   const parts=String(row?.code||'').trim().split(/-{4,}/).map(x=>x.trim());
-  const general=/일반|비\s*이메일|general/i.test(String(row?.product_type||''));
+  const general=xa225IsGeneralType(row?.product_type);
   if(general){
     if(parts.length<3 || !parts[0] || !parts[1])return '계정 ID 또는 비밀번호 누락';
     if(!normalizeTotpSecret(parts[2]))return '2FA 인증키 형식 오류';
@@ -5046,6 +5057,20 @@ async function loadAdminOrders(options={}) {
     return false;
   }
 }
+// v225: One complete, paged inventory read instead of separate full-table
+// fetches for used/un-used stocks. Never assume an incomplete page is all stock.
+async function xa225FetchAllStock(){
+  const all=[];
+  for(let offset=0;offset<20000;offset+=500){
+    const {data,error}=await supabaseClient.from('xa_stock')
+      .select('id,product_type,code,is_used,is_excluded')
+      .order('id',{ascending:true}).range(offset,offset+499);
+    if(error)throw error;
+    all.push(...(data||[]));
+    if(!data || data.length<500)return all;
+  }
+  throw new Error('재고가 20,000개를 넘어 전체 조회에 실패했습니다. 서버 페이지네이션이 필요합니다.');
+}
 async function v62FetchStockByUsed(isUsed) {
   const all = [];
   for(let offset=0;offset<10000;offset+=500){
@@ -5088,9 +5113,11 @@ async function loadAdminStock(options={}) {
   try {
     // Actual stock is still read from existing tables; only the historical
     // approved-code collision check is moved to the server.
-    const [available,used,conflicts]=await Promise.all([
-      v62FetchStockByUsed(false),v62FetchStockByUsed(true),xa162FetchStockConflicts()
+    const [stockRows,conflicts]=await Promise.all([
+      xa225FetchAllStock(),xa162FetchStockConflicts()
     ]);
+    const available=stockRows.filter(s=>s.is_used!==true);
+    const used=stockRows.filter(s=>s.is_used===true);
     const isConflict=s=>conflicts.kind==='ids'
       ? conflicts.values.has(String(s.id))
       : conflicts.values.has(String(s.code));
@@ -5234,8 +5261,11 @@ function v62StockCard(s,flag='available') {
 // v109: 재고 세부 항목은 주문과 동일한 관리자 전용 중앙 팝업에서만 표시합니다.
 // v71: server-only exclusion: don't delete, change a sold order, or fake local stock state.
 // v220: verify database state after sale exclusion; never trust a success toast alone.
+// v225: UI guard against duplicate actions on the same account across rerenders.
+const xa225PendingStockActions=new Set();
 async function excludeV71Stock(stockId, button) {
   const key=String(stockId);
+  if(xa225PendingStockActions.has(key)){showAdminFlash('이 재고는 서버 처리 중입니다.',true);return;}
   const stock=v62StockById.get(key);
   if(!stock || stock.is_used!==false || !v62AvailableStock.some(x=>String(x.id)===key)) {
     showAdminFlash('현재 판매 가능한 재고가 아닙니다. 목록을 새로고침해 주세요.',true);return;
@@ -5244,6 +5274,7 @@ async function excludeV71Stock(stockId, button) {
     `재고 #${key} · ${xa213DisplayType(stock.product_type)}\n이 계정을 판매 가능 목록에서 제외합니다.\n기존 고객 발급 및 주문 기록은 변경하지 않습니다.`,
     '판매 제외 확정');
   if(!confirmed)return;
+  xa225PendingStockActions.add(key);
   const prev=button?.innerHTML||'';
   if(button){button.disabled=true;button.textContent='제외 확인 중…';}
   let serverChanged=false;
@@ -5270,6 +5301,7 @@ async function excludeV71Stock(stockId, button) {
       msg='관리자 로그인 및 OTP 인증 권한을 확인해 주세요.';
     showAdminFlash((serverChanged?'서버 제외 후 검증 필요: ':'판매 제외 실패: ')+msg,true);
   }finally{
+    xa225PendingStockActions.delete(key);
     if(button?.isConnected){button.disabled=false;button.innerHTML=prev;if(window.lucide)window.lucide.createIcons();}
   }
 }
@@ -5280,6 +5312,7 @@ function xa127ExcludedToggle(el){if(el?.isConnected)xa127ExcludedOpen=!!el.open}
 // The database RPC must atomically mark exchanged stock as used + excluded.
 async function xa127ManageStock(stockId, action, button){
   const key=String(stockId);
+  if(xa225PendingStockActions.has(key)){showAdminFlash('이 재고는 서버 처리 중입니다.',true);return;}
   const row=v62StockById.get(key);
   const exchange=action==='EXCHANGE';
   if(!row||!['EXCHANGE','RESTORE'].includes(action)){
@@ -5300,6 +5333,7 @@ async function xa127ManageStock(stockId, action, button){
     exchange?'교환 확정 · 1개 차감':'판매 가능으로 복구'
   );
   if(!confirmed)return;
+  xa225PendingStockActions.add(key);
   const originalHtml=button?.innerHTML||'';
   if(button){button.disabled=true;button.textContent=exchange?'DB 차감 확인 중…':'DB 복구 확인 중…';}
   let changedOnServer=false;
@@ -5339,6 +5373,7 @@ async function xa127ManageStock(stockId, action, button){
       msg='관리자 인증 권한을 확인해 주세요.';
     showAdminFlash((changedOnServer?'서버 변경 후 검증 필요: ':exchange?'교환 지급 실패: ':'재고 복구 실패: ')+msg,true);
   }finally{
+    xa225PendingStockActions.delete(key);
     if(button?.isConnected){
       button.disabled=false;
       button.innerHTML=originalHtml;
@@ -5349,8 +5384,10 @@ async function xa127ManageStock(stockId, action, button){
 // v211: Only the authenticated admin can request a reclassification;
 // the installed server RPC owns all database changes and historical-sale guards.
 async function xa211ConvertEmailStock(stockId,button){
-  const row=v62StockById.get(String(stockId));
-  if(!row||row.is_used!==false||!/이메일|email/i.test(String(row.product_type||''))){
+  const key=String(stockId);
+  if(xa225PendingStockActions.has(key)){showAdminFlash('이 재고는 서버 처리 중입니다.',true);return;}
+  const row=v62StockById.get(key);
+  if(!row||row.is_used!==false||!xa225IsEmailType(row.product_type)){
     showAdminFlash('미판매 이메일 계정만 비 이메일 계정으로 변경할 수 있습니다.',true);return;
   }
   const accountId=String(row.code||'').split(/-{4,}/)[0]||'아이디 확인 필요';
@@ -5360,29 +5397,42 @@ async function xa211ConvertEmailStock(stockId,button){
     '비 이메일 계정으로 변경'
   );
   if(!ok)return;
-  if(button){button.disabled=true;button.dataset.xa211Html=button.innerHTML;button.textContent='변경 중…';}
+  xa225PendingStockActions.add(key);
+  const originalHtml=button?.innerHTML||'';
+  if(button){button.disabled=true;button.textContent='변경 중…';}
+  let changedOnServer=false;
   try{
     if(!supabaseClient)throw new Error('Supabase 연결을 확인해 주세요.');
     const {data,error}=await supabaseClient.rpc('xa211_convert_email_to_general',{p_stock_id:String(stockId)});
     if(error)throw error;
     if(!data?.success)throw new Error(data?.message||'서버에서 변경 완료를 확인할 수 없습니다.');
+    changedOnServer=true;
+    const {data:actual,error:checkError}=await supabaseClient.from('xa_stock')
+      .select('id,product_type,is_used,is_excluded').eq('id',key).single();
+    if(checkError)throw new Error('변경 후 DB 재확인 실패: '+String(checkError.message||checkError));
+    if(!actual||!xa225IsGeneralType(actual.product_type)||actual.is_used!==false||actual.is_excluded===true)
+      throw new Error('서버 응답과 실제 상품 유형/재고 상태가 일치하지 않습니다.');
     xa123State.cache=null;
-    xa108NoteAction('이메일 미등록 · 비 이메일 계정 전환','#'+stockId);
     await loadAdminStock();
-    showAdminFlash(`재고 #${stockId} (@${accountId}): 비 이메일 계정으로 변경됐습니다. 메일함 버튼도 숨겨집니다.`);
+    if(!v62LastStockSuccess||!v62AvailableStock.some(s=>String(s.id)===key))
+      throw new Error('변경 후 판매 가능 목록 갱신에 실패했습니다. 새로고침으로 재확인해 주세요.');
+    xa108NoteAction('이메일 미등록 · 비 이메일 계정 전환','#'+stockId);
+    showAdminFlash(`재고 #${stockId} (@${accountId}): DB 확인 완료 · 비 이메일 계정으로 변경됐습니다.`);
   }catch(e){
     let msg=String(e?.message||e||'전환 오류');
     if(/PGRST202|42883|schema cache|could not find the function/i.test(msg))msg='비 이메일 계정 전환 SQL(v211)을 Supabase SQL Editor에서 한 번 설치해야 합니다.';
     else if(/42501|permission denied|NOT_ADMIN|JWT|not authenticated/i.test(msg))msg='관리자 인증 권한을 확인해 주세요.';
-    showAdminFlash('비 이메일 계정 변경 실패: '+msg,true);
-    if(button?.isConnected){button.disabled=false;button.innerHTML=button.dataset.xa211Html||button.innerHTML;if(window.lucide)lucide.createIcons();}
+    showAdminFlash((changedOnServer?'서버 변경 후 검증 필요: ':'비 이메일 계정 변경 실패: ')+msg,true);
+  }finally{
+    xa225PendingStockActions.delete(key);
+    if(button?.isConnected){button.disabled=false;button.innerHTML=originalHtml;if(window.lucide)lucide.createIcons();}
   }
 }
 function renderV62Stock() {
   const el=document.getElementById('adm-stock-view');if(!el||!v62LastStockSuccess)return;
   const available=v62AvailableStock, bad=v62InvalidStock;
   const excluded=v62AllStock.filter(s=>s.is_excluded===true);
-  const g=available.filter(s=>/일반|general/i.test(String(s.product_type||''))).length;
+  const g=available.filter(s=>xa225IsGeneralType(s.product_type)).length;
   const e=available.length-g;
   const low=[['비 이메일',g],['이메일',e]].filter(([name,c])=>c<=3).map(([name,c])=>`${name} ${c}개`);
   const all=[...available.map(s=>({...s,xa108Flag:'available'})),...bad.map(s=>({...s,xa108Flag:'invalid'}))];
@@ -5527,7 +5577,7 @@ function xa179CopyMessage(msg,failed=false){
 function renderV63Sales(){
   const el=document.getElementById('adm-sales-view');if(!el||!v62LastOrdersSuccess)return;
   const rows=v63TodaySales();
-  const general=rows.filter(o=>/일반|general/i.test(String(o.product_type||''))).length;
+  const general=rows.filter(o=>xa225IsGeneralType(o.product_type)).length;
   const email=rows.length-general;
   const total=rows.reduce((sum,o)=>sum+parseWon(o.price),0);
   const title=xa108Period==='today'?'오늘':xa108Period==='all'?'전체':`최근 ${xa108Period}일`;
@@ -5584,9 +5634,9 @@ function xa108RenderOverview(){
   if(!v62LastOrdersSuccess || !v62LastStockSuccess){el.innerHTML='<span class="xa108-err">주문 또는 재고 조회 실패 · 진단 버튼을 눌러 확인</span>';return;}
   const pending=v62AllOrders.filter(v63IsVisiblePending);
   const urgent=pending.filter(o=>v63PendingRemainingMs(o)<300000).length;
-  const general=v62AvailableStock.filter(s=>/일반|general/i.test(String(s.product_type||''))).length;
+  const general=v62AvailableStock.filter(s=>xa225IsGeneralType(s.product_type)).length;
   const email=v62AvailableStock.length-general;
-  el.innerHTML=`<span class="xa108-online"><i></i> 주문·재고 조회 성공</span><span>${urgent?'마감 임박 '+urgent+'개 · ':''}일반 ${general}개 / 이메일 ${email}개</span><span>${v62InvalidStock.length?'재고 점검 '+v62InvalidStock.length+'개':'재고 형식 검사 완료'}</span>`;
+  el.innerHTML=`<span class="xa108-online"><i></i> 주문·재고 조회 성공</span><span>${urgent?'마감 임박 '+urgent+'개 · ':''}비 이메일 ${general}개 / 이메일 ${email}개</span><span>${v62InvalidStock.length?'재고 점검 '+v62InvalidStock.length+'개':'재고 형식 검사 완료'}</span>`;
 }
 function xa108NoteAction(label,detail){
   xa108SessionEvents.unshift({label:String(label||'작업'),detail:xa120SafeLogDetail(detail),when:new Date()});
@@ -5660,7 +5710,7 @@ function xa120StockDuplicateCount(){
   let duplicates=0;
   for(const stock of v62AvailableStock){
     const parts=String(stock.code||'').split(/-{4,}/).map(x=>x.trim());
-    const isGeneral=/일반|general/i.test(String(stock.product_type||''));
+    const isGeneral=xa225IsGeneralType(stock.product_type);
     const triples=[['id',parts[0]?.toLowerCase()],['email',isGeneral?'':parts[2]?.toLowerCase()],['key',normalizeTotpSecret(isGeneral?parts[2]:parts[4])]];
     let duplicate=false;
     for(const [kind,key] of triples){if(!key)continue;if(seen[kind].has(key))duplicate=true;else seen[kind].add(key);}
@@ -5688,7 +5738,7 @@ function xa120MakeChecks(){
     if(invalid)add('warning','재고 품질 점검',invalid+'건 · 데이터 누락/형식 또는 승인 코드 연결을 확인하세요.');
     const duplicates=xa120StockDuplicateCount();
     if(duplicates)add('warning','판매 가능 재고 중복 의심',duplicates+'건 · ID/메일/2FA가 중복된 재고를 확인하세요.');
-    const general=v62AvailableStock.filter(s=>/일반|general/i.test(String(s.product_type||''))).length;
+    const general=v62AvailableStock.filter(s=>xa225IsGeneralType(s.product_type)).length;
     const email=v62AvailableStock.length-general;
     if(general<=3||email<=3)add('warning','재고 부족','일반 '+general+'개 · 이메일 '+email+'개 (3개 이하 품목 주의)');
   }
@@ -9107,7 +9157,7 @@ body{background:radial-gradient(ellipse at 50% 5%,#f9fefa 0%,#eaf3ed 80%)!import
     <div class="xa159-chat-body" id="xa159-guide-body">
       <div class="xa159-chat-step"><span class="xa159-chat-index">01</span><div><b>입금 확인 후 자동 발급</b><p id="xa159-payment-text">카카오페이로 송금한 뒤 판매자의 입금 확인 및 승인이 완료되면 이 화면에서 계정 정보가 발급되고 조회할 수 있습니다.</p></div></div>
       <div class="xa159-chat-step"><span class="xa159-chat-index">02</span><div><b>계정 보안 설정</b><p>발급된 계정에 로그인한 뒤 ID·비밀번호(PW) 등 변경 가능한 정보를 확인하고, 보안 설정을 강화해 주세요.</p></div></div>
-      <div class="xa159-chat-step"><span class="xa159-chat-index">03</span><div><b>발급 정보는 반드시 저장</b><p>발급된 계정 정보는 추가 지급되지 않으니 ID·PW·2FA·발급 코드를 꼭 복사해 개인적으로 안전하게 보관해 주세요.</p></div></div>
+      <div class="xa159-chat-step"><span class="xa159-chat-index">03</span><div><b>발급 정보는 반드시 저장</b><p>발급된 계정 정보는 추가 지급되지 않으니 아이디·비밀번호·계정 조회코드(2FA)를 확인하고 개인적으로 보관해 주세요.</p></div></div>
     </div>
     <div class="xa159-copy-status" id="xa159-copy-status" role="status">안내를 확인한 후 버튼을 누르면 주문 문구가 복사되고 채팅방이 열립니다.</div>
     <div class="xa159-chat-footer"><p>이 페이지를 닫지 말고 돌아와 발급 상태를 확인해 주세요.</p><button type="button" id="xa159-guide-okay" onclick="xa161ConfirmAndOpenChat(this)"><span>확인하고 채팅 열기</span><i data-lucide="external-link" aria-hidden="true"></i></button></div>
@@ -10426,6 +10476,149 @@ async function xa219PasteMfaOtp(){
   flex-shrink:0;
 }
 </style>
+
+
+<style id="xa226-motion-only">
+/* v226: MOTION ONLY. Existing palette, dimensions, positions, text, logic, stock and order flows are unchanged. */
+@keyframes xa226SoftEnter {
+  from {opacity:.78;transform:translateY(7px) scale(.992)}
+  to {opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes xa226PanelIn {
+  from {opacity:.82;transform:translateY(5px)}
+  to {opacity:1;transform:translateY(0)}
+}
+@keyframes xa226CopyPulse {
+  0%,100% {transform:scale(1)}
+  40% {transform:scale(1.035)}
+}
+/* Touch response; no changes to normal button states or theme. */
+#main-card button:not(:disabled):active,
+#admin-console-modal button:not(:disabled):active,
+#agreement-modal button:not(:disabled):active,
+#admin-login-modal button:not(:disabled):active,
+#xa157-import-overlay button:not(:disabled):active,
+#xa214-mfa-modal button:not(:disabled):active,
+#email-inbox-modal button:not(:disabled):active,
+#xa-inbox-viewer button:not(:disabled):active {
+  transform:scale(.982);
+  transition:transform .13s ease-out;
+}
+/* The v221 consent-first reveal stays in charge; only soften its existing movement. */
+#main-card #step-result.xa221-guide-revealed > .xa-result-head,
+#main-card #step-result.xa221-guide-revealed > .space-y-2,
+#main-card #step-result.xa221-guide-revealed > #result-action-row,
+#main-card #xa90-bulk-issued.xa221-bulk-revealed > :not(#xa221-bulk-guide) {
+  animation-duration:.26s;
+  animation-timing-function:cubic-bezier(.2,.75,.25,1);
+}
+/* Existing tabs and dialogs appear softly without delaying underlying operations. */
+#admin-console-modal #adm-orders-view:not(.hidden),
+#admin-console-modal #adm-stock-view:not(.hidden),
+#admin-console-modal #adm-sales-view:not(.hidden),
+#admin-console-modal #adm-history-view:not(.hidden) {
+  animation:xa226PanelIn .18s ease-out both;
+}
+#agreement-modal:not(.hidden) > .xa-modal-panel,
+#admin-login-modal:not(.hidden) > .xa-modal-panel,
+#admin-console-modal:not(.hidden) > .xa62-shell,
+#xa157-import-overlay:not(.hidden) > .xa157-import-dialog,
+#xa214-mfa-modal:not(.hidden) > .xa214-mfa-card,
+#email-inbox-modal:not(.hidden) > .email-notice-v46:not(.hidden),
+#email-inbox-modal:not(.hidden) > .xa97-hotmail-panel:not(.hidden),
+#xa-inbox-viewer:not(.hidden) > .xa-inbox-window {
+  animation:xa226SoftEnter .23s cubic-bezier(.2,.7,.2,1) both;
+}
+#main-card #step-price:not(.hidden),
+#main-card #step-query:not(.hidden),
+#main-card #step-waiting:not(.hidden) {
+  animation:xa226PanelIn .18s ease-out both;
+}
+/* Copy success supplements existing "복사됨" text, without touching the content. */
+#main-card button.xa226-copied,
+#admin-console-modal button.xa226-copied,
+#xa-inbox-viewer button.xa226-copied,
+#email-inbox-modal button.xa226-copied {
+  animation:xa226CopyPulse .29s ease-out;
+}
+@media (prefers-reduced-motion:reduce) {
+  #main-card button, #admin-console-modal button,
+  #agreement-modal button,#admin-login-modal button,
+  #xa157-import-overlay button,#xa214-mfa-modal button,
+  #email-inbox-modal button,#xa-inbox-viewer button,
+  #main-card #step-result.xa221-guide-revealed > *,
+  #main-card #xa90-bulk-issued.xa221-bulk-revealed > *,
+  #admin-console-modal #adm-orders-view,
+  #admin-console-modal #adm-stock-view,
+  #admin-console-modal #adm-sales-view,
+  #admin-console-modal #adm-history-view,
+  #agreement-modal > .xa-modal-panel,
+  #admin-login-modal > .xa-modal-panel,
+  #admin-console-modal > .xa62-shell,
+  #xa157-import-overlay > .xa157-import-dialog,
+  #xa214-mfa-modal > .xa214-mfa-card,
+  #email-inbox-modal > section,
+  #xa-inbox-viewer > .xa-inbox-window,
+  #main-card .xa-screen {
+    animation:none!important;
+    transition:none!important;
+  }
+}
+</style>
+<script id="xa226-microinteraction-only">
+/* v226: independent visual-only feedback. No database, auth, order or stock calls. */
+(()=>{
+  'use strict';
+  const reduceMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true;
+  const copyButtonPattern=/복사|copy/i;
+  let lastCopyButton=null;
+  let lastCopyAt=0;
+  document.addEventListener('click',event=>{
+    const btn=event.target?.closest?.('button');
+    if(!btn||btn.disabled)return;
+    const label=String(btn.textContent||'');
+    const handler=String(btn.getAttribute('onclick')||'');
+    if(copyButtonPattern.test(label)||/copy/i.test(handler)){
+      lastCopyButton=btn;
+      lastCopyAt=Date.now();
+    }
+  },true);
+  const copyOriginal=window.copyText;
+  if(typeof copyOriginal==='function'){
+    window.copyText=async function(...args){
+      const origin=lastCopyButton;
+      const clickTime=lastCopyAt;
+      const ok=await copyOriginal.apply(this,args);
+      if(ok && origin?.isConnected && Date.now()-clickTime<3000 && !reduceMotion()){
+        origin.classList.remove('xa226-copied');
+        void origin.offsetWidth; // Restart only a short visual feedback animation.
+        origin.classList.add('xa226-copied');
+        window.setTimeout(()=>origin.classList.remove('xa226-copied'),350);
+      }
+      return ok;
+    };
+  }
+  // Animate changes in the four *display-only* KPI labels, no extra fetches.
+  const ids=['adm-count-pending','xa62-count-issued','adm-count-stock','xa62-count-holds'];
+  for(const id of ids){
+    const el=document.getElementById(id);
+    if(!el)continue;
+    let previous=el.textContent;
+    const observer=new MutationObserver(()=>{
+      const value=el.textContent;
+      if(value===previous)return;
+      const prior=previous;
+      previous=value;
+      if(reduceMotion()||!/^\d+$/.test(value)||!/^\d+$/.test(prior)||!el.animate)return;
+      el.animate([
+        {opacity:.72,transform:'translateY(2px)'},
+        {opacity:1,transform:'translateY(0)'}
+      ],{duration:210,easing:'ease-out'});
+    });
+    observer.observe(el,{childList:true,characterData:true,subtree:true});
+  }
+})();
+</script>
 
 </body>
 </html>
