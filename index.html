@@ -1410,6 +1410,111 @@ body>.ambient-bg{display:none!important}
 </style>
 
 
+
+<style id="xa228-hide-completed-security-notice">
+/* v228: Keep the required security acknowledgment before credentials appear.
+   After confirmation, reclaim its space; only the compact '다른 계정 조회'
+   control remains above the credentials. No colors or shared layout altered. */
+#main-card #step-result.xa221-guide-revealed > #xa221-result-guide,
+#main-card #step-result.xa221-guide-revealed > #xa68-result-existing-notice {
+  display:none!important;
+}
+</style>
+
+<style id="xa235-required-suspension-notice-style">
+/* v235 — New first-page notice only. Every existing theme color and layout remain unchanged. */
+#xa235-required-notice[hidden]{display:none!important}
+#xa235-required-notice{position:fixed;inset:0;z-index:2147483500;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;background:rgba(16,31,24,.60);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);font-family:inherit}
+body.xa235-notice-open{overflow:hidden!important}
+#xa235-required-notice,#xa235-required-notice *{box-sizing:border-box}
+#xa235-required-notice .xa235-dialog{width:min(100%,460px);max-height:min(91dvh,820px);background:#fbfdfb;border:1px solid #d9e7dd;border-radius:18px;box-shadow:0 24px 68px rgba(15,37,26,.24);overflow:hidden;display:flex;flex-direction:column;color:#243d32;text-align:left}
+#xa235-required-notice .xa235-header{padding:18px 18px 13px;border-bottom:1px solid #e2ece5;flex:none}
+#xa235-required-notice .xa235-eyebrow{font-size:10px;font-weight:850;letter-spacing:.08em;color:#627d70;margin:0 0 5px}
+#xa235-required-notice h2{font-size:19px;line-height:1.35;margin:0;font-weight:900;letter-spacing:-.035em;color:#193c2f;word-break:keep-all}
+#xa235-required-notice .xa235-intro{font-size:12px;line-height:1.65;margin:8px 0 0;word-break:keep-all;color:#526b5d}
+#xa235-required-notice .xa235-scroll{padding:15px 18px 18px;overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin}
+#xa235-required-notice .xa235-block{background:#fff;border:1px solid #e3ebe6;border-radius:12px;padding:11px 13px;margin-bottom:9px}
+#xa235-required-notice h3{margin:0 0 7px;color:#294637;font-size:12.5px;font-weight:850;line-height:1.4}
+#xa235-required-notice ul{margin:0;padding:0 0 0 18px;color:#54685e;font-size:11.4px;line-height:1.65;word-break:keep-all}
+#xa235-required-notice li+li{margin-top:3px}
+#xa235-required-notice .xa235-note{font-size:10.5px;line-height:1.55;color:#62776b;padding:0 2px;margin:9px 0 0;word-break:keep-all}
+#xa235-required-notice a{color:#2f5e74;text-decoration:underline;text-underline-offset:2px}
+#xa235-required-notice .xa235-footer{flex:none;border-top:1px solid #e2ebe5;background:#fff;padding:12px 18px 16px}
+#xa235-required-notice .xa235-check{display:flex;align-items:flex-start;gap:9px;font-size:12px;font-weight:750;line-height:1.5;color:#294738;cursor:pointer;word-break:keep-all}
+#xa235-required-notice .xa235-check input{width:18px;height:18px;flex:none;margin:0;accent-color:#425d72;cursor:pointer}
+#xa235-required-notice .xa235-continue{margin-top:12px;display:block;width:100%;min-height:43px;background:#425d72;color:white;border:0;border-radius:10px;font-family:inherit;font-size:12.5px;font-weight:800;line-height:1.3;cursor:pointer;transition:filter .15s ease}
+#xa235-required-notice .xa235-continue:disabled{background:#cbd5d6;color:#728381;cursor:not-allowed}
+#xa235-required-notice .xa235-continue:not(:disabled):hover{filter:brightness(.94)}
+#xa235-required-notice .xa235-footer-hint{font-size:10px;line-height:1.4;color:#718579;text-align:center;margin:7px 0 0}
+#main-card #step-price .xa232-dependent{transition:none!important;animation:none!important}
+@media(max-width:380px){#xa235-required-notice{padding:8px}#xa235-required-notice .xa235-header{padding:13px 14px 10px}#xa235-required-notice h2{font-size:17px}#xa235-required-notice .xa235-scroll{padding:10px 13px}#xa235-required-notice .xa235-footer{padding:11px 13px 12px}#xa235-required-notice .xa235-block{padding:9px 10px}#xa235-required-notice ul{font-size:10.9px}}
+@media(prefers-reduced-motion:reduce){#xa235-required-notice *,#main-card #step-price .xa232-dependent{animation:none!important;transition:none!important}}
+</style>
+<style id="xa236-purchase-slide-off">
+/* Keep the original theme, sizes and styles. The purchase screen has no slide/reveal animations. */
+#main-card #step-price .xa234-item,
+#main-card #step-price .xa232-dependent,
+#main-card #step-price .xa-merged-grid,
+#main-card #step-price .xa-merged-summary,
+#main-card #step-price .xa-merged-actions { animation:none!important; transition:none!important; }
+</style>
+<style id="xa237-notice-responsive-typography">
+/* v237: text layout only. Keep all existing theme colors, button colors and order/admin scripts. */
+#xa235-required-notice .xa235-dialog{
+  min-width:0;max-width:100%;max-height:calc(100dvh - 20px);
+}
+#xa235-required-notice .xa235-header,
+#xa235-required-notice .xa235-scroll,
+#xa235-required-notice .xa235-footer,
+#xa235-required-notice .xa235-block{min-width:0;max-width:100%}
+#xa235-required-notice h2{
+  font-size:clamp(17px,4.8vw,21px);line-height:1.4;
+  letter-spacing:-.025em;word-break:keep-all;overflow-wrap:break-word;
+  text-wrap:balance;
+}
+#xa235-required-notice .xa235-intro,
+#xa235-required-notice h3,
+#xa235-required-notice li,
+#xa235-required-notice .xa235-note,
+#xa235-required-notice .xa235-check span,
+#xa235-required-notice .xa235-footer-hint{
+  word-break:keep-all;overflow-wrap:anywhere;white-space:normal;
+}
+#xa235-required-notice .xa235-intro{line-height:1.65;text-wrap:pretty}
+#xa235-required-notice .xa235-scroll{flex:1 1 auto;min-height:0;overflow-y:auto}
+#xa235-required-notice ul{padding-left:17px;margin:0;line-height:1.7}
+#xa235-required-notice li{padding-left:1px}
+#xa235-required-notice .xa235-check{align-items:flex-start;min-width:0}
+#xa235-required-notice .xa235-check span{min-width:0;flex:1 1 auto;line-height:1.5}
+#xa235-required-notice .xa235-continue{white-space:normal;overflow-wrap:anywhere;padding:10px 12px}
+#main-card #step-price .xa234-item{min-width:0}
+#main-card #step-price .xa234-copy{min-width:0;flex:1 1 auto}
+#main-card #step-price .xa234-copy .xa234-note,
+#main-card #step-price .xa234-copy .xa234-benefit{
+  white-space:normal;overflow-wrap:break-word;word-break:keep-all;
+}
+#main-card #step-price .xa234-head{min-width:0;flex-wrap:wrap;row-gap:3px}
+#main-card #step-price .xa234-trailing{flex-shrink:0}
+#main-card #step-price .xa87-qty-copy,
+#main-card #step-price .xa-pay-copy{min-width:0}
+#main-card #step-price .xa87-qty-copy small,
+#main-card #step-price .xa-pay-copy small{white-space:normal;overflow-wrap:break-word}
+@media(max-width:380px){
+  #xa235-required-notice .xa235-dialog{max-height:calc(100dvh - 12px)}
+  #xa235-required-notice h2{font-size:clamp(17px,5vw,19px);line-height:1.42}
+  #xa235-required-notice .xa235-header{padding:14px 15px 11px}
+  #xa235-required-notice .xa235-scroll{padding:12px 14px}
+  #xa235-required-notice .xa235-footer{padding:12px 14px 13px}
+  #xa235-required-notice .xa235-block{padding:10px 11px}
+  #xa235-required-notice ul{font-size:11.3px;line-height:1.66}
+}
+@media(max-height:600px){
+  #xa235-required-notice{align-items:center;padding:6px}
+  #xa235-required-notice .xa235-dialog{max-height:calc(100dvh - 12px)}
+  #xa235-required-notice .xa235-header{padding-top:11px;padding-bottom:9px}
+  #xa235-required-notice .xa235-footer{padding-top:9px;padding-bottom:10px}
+}
+</style>
 </head>
 <body>
 <div aria-hidden="true" class="ambient-bg">
@@ -1449,34 +1554,43 @@ body>.ambient-bg{display:none!important}
 
   
   <div class="xa-merged-grid xa151-purchase-layout">
-    <div class="xa-merged-pane"><div class="xa-merged-pane-head"><span class="xa-mini-number">01</span><strong>상품 선택</strong><div class="xa-utility xa151-inline-query"><button type="button" class="xa-link-button" onclick="showScreen('step-query')">계정 조회코드 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></button></div></div><div class="xa-product-grid">
-<div aria-pressed="true" class="product-card x-inner selected" onclick="selectProduct(this, '일반 계정', '15,000 KRW')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectProduct(this, '일반 계정', '15,000 KRW')}" role="button" tabindex="0">
-<span class="product-badge">메일 미포함</span>
-<div class="product-name"><span class="xa-compact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/></svg></span>비 이메일 계정<span class="product-name-note">메일 미제공 · 추가 인증 시 이용 제한 가능</span></div>
-<div class="product-price">15,000<small>원</small></div>
-<span class="xa-select-ind"></span>
-</div>
-<div aria-disabled="true" class="product-card x-inner xa212-soldout" role="group" aria-label="이메일 계정 SOLD OUT · 현재 주문 불가" tabindex="-1">
-<span class="product-badge alt">메일 포함</span><span class="xa212-soldout-stamp">SOLD OUT</span>
-<div class="product-name"><span class="xa-compact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>이메일 계정<span class="product-name-note">현재 판매 일시 중단</span></div>
-<div class="product-price xa212-soldout-price">판매 중단</div>
-
-<span class="xa-select-ind"></span>
-</div>
-<div class="xa-email-change-notice" role="note" aria-label="비 이메일 계정 필독 안내">
-  <div class="xa-email-notice-inline">
-    <span class="xa-inline-warning-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.8h.01"/></svg></span>
-    <div class="xa-inline-warning-text">
-      <div><strong>이메일 미제공</strong> · 이메일 계정은 현재 판매 중단 상태입니다.</div>
-      <div><strong>이메일 인증이 요구되면</strong> 해제가 불가능할 수 있습니다.</div>
+    <div class="xa-merged-pane"><div class="xa-merged-pane-head"><span class="xa-mini-number">01</span><strong>상품 선택</strong><div class="xa-utility xa151-inline-query"><button type="button" class="xa-link-button" onclick="showScreen('step-query')">계정 조회코드 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></button></div></div><div class="xa-product-grid xa234-list" aria-label="상품 선택">
+  <!-- 일반 계정: 상품·수량·결제 정보는 처음부터 모두 표시되며 선택 시 주문 버튼이 활성화됩니다. -->
+  <div class="product-card x-inner xa234-item" role="button" tabindex="0" aria-pressed="false"
+       aria-label="X ID ONLY 일반 계정, 15,000원, 상품 선택"
+       onclick="xa234ChooseProduct(this)"
+       onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();xa234ChooseProduct(this)}">
+    <span class="xa234-leading" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/></svg></span>
+    <div class="xa234-copy">
+      <div class="xa234-head"><strong class="product-name">X ID ONLY</strong><span class="product-badge">일반 계정</span></div>
+      <p class="xa234-benefit"><b>지급</b> ID · PW <span aria-hidden="true">·</span> 이메일 미제공</p>
+      <p class="xa234-note">이메일 인증 시 잠금 해제가 어려울 수 있습니다.</p>
+    </div>
+    <div class="xa234-trailing">
+      <strong class="product-price">15,000<small>원</small></strong>
+      <span class="xa234-selected-hint" aria-hidden="true">✓ 선택됨</span>
+    </div>
+  </div>
+  <!-- 이메일 계정: 상세 정보는 보이지만 선택/주문은 불가능합니다. -->
+  <div class="product-card x-inner xa212-soldout xa234-item" data-purchase-disabled="true"
+       role="group" aria-label="X ID + MAIL 이메일 계정, 현재 품절">
+    <span class="xa234-leading" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
+    <div class="xa234-copy">
+      <div class="xa234-head"><strong class="product-name">X ID + MAIL</strong><span class="product-badge alt">이메일 계정</span></div>
+      <p class="xa234-benefit"><b>지급</b> ID · PW</p>
+      <p class="xa234-note">본인 이메일로 변경 가능한 계정입니다.</p>
+    </div>
+    <div class="xa234-trailing xa234-soldout-end">
+      <span class="xa212-soldout-stamp">SOLD OUT</span>
+      <strong class="product-price xa212-soldout-price">판매 중단</strong>
     </div>
   </div>
 </div>
-</div><div class="xa87-qty" aria-label="구매 수량 선택">
+<div class="xa87-qty xa232-dependent" aria-label="구매 수량 선택">
   <div class="xa87-qty-copy"><strong>구매 수량</strong><small>1~10개 · 같은 상품을 한 번에 주문</small></div>
   <div class="xa87-counter"><button type="button" onclick="xa87ChangeQuantity(-1)" id="xa87-qty-minus" aria-label="수량 줄이기" disabled>−</button><output id="xa87-quantity" aria-live="polite">1</output><button type="button" onclick="xa87ChangeQuantity(1)" id="xa87-qty-plus" aria-label="수량 늘리기">+</button></div>
 </div></div>
-    <div class="xa-merged-pane"><div class="xa-merged-pane-head"><span class="xa-mini-number">02</span><strong>결제 선택</strong></div><div class="xa-payment-options">
+    <div class="xa-merged-pane xa232-dependent"><div class="xa-merged-pane-head"><span class="xa-mini-number">02</span><strong>결제 선택</strong></div><div class="xa-payment-options">
 <div aria-pressed="true" class="payment-chip selected" id="chip-kakao" onclick="selectPayment('카카오페이 익명 송금', 'https://open.kakao.com/o/sBfi4rXi', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPayment('카카오페이 익명 송금', 'https://open.kakao.com/o/sBfi4rXi', this)}" role="button" tabindex="0">
 <span class="pay-badge-icon kakao" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8l-5 3V6a2 2 0 0 1 1-2Z"/><path d="M7 10h10M7 14h6"/></svg></span>
 <span class="xa-pay-copy"><strong>카카오페이</strong><small>판매자 안내에 따라 송금</small></span>
@@ -1489,18 +1603,18 @@ body>.ambient-bg{display:none!important}
 </div>
 </div></div>
   </div>
-  <div class="xa-order-summary-card xa-merged-summary" aria-live="polite">
+  <div class="xa-order-summary-card xa-merged-summary xa232-dependent" aria-live="polite">
     <div class="xa-merged-summary-left">
       
-      <div class="xa-merged-summary-choice"><b id="summary-prod-badge">비 이메일 계정</b><span aria-hidden="true">·</span><b id="summary-pay-badge">카카오페이</b></div>
+      <div class="xa-merged-summary-choice"><b id="summary-prod-badge">X ID ONLY</b><span aria-hidden="true">·</span><b id="summary-pay-badge">카카오페이</b></div>
       <div class="xa-merged-summary-breakdown">상품 <b id="summary-base-price">15,000원</b><span aria-hidden="true">·</span>추가금 <b id="summary-payment-fee">0원</b></div>
     </div>
     <div class="xa-merged-summary-right"><small>최종 결제금액</small><strong id="summary-total-price">15,000원</strong></div>
   </div>
-  <div class="xa77-order-time-hint" id="xa77-order-time-hint">승인 가능 시간 20분</div>
+  <div class="xa77-order-time-hint xa232-dependent" id="xa77-order-time-hint">승인 가능 시간 20분</div>
 <div class="hidden" id="xa82-recovery-error" role="status" style="color:#ffdcad;font-size:12px;line-height:1.5;margin:12px 0"></div>
-  <div class="xa-screen-actions xa-merged-actions">
-    <button class="xa-primary-cta" id="btn-to-payment" onclick="openAgreementModal()" type="button"><span>약관 확인 후 주문하기</span><i data-lucide="arrow-right" style="width:16px;height:16px"></i></button>
+  <div class="xa-screen-actions xa-merged-actions xa232-dependent">
+    <button class="xa-primary-cta" id="btn-to-payment" onclick="openAgreementModal()" type="button" disabled><span>상품을 선택해 주세요</span><i data-lucide="arrow-right" style="width:16px;height:16px"></i></button>
     
   </div>
 </section>
@@ -1760,7 +1874,7 @@ body>.ambient-bg{display:none!important}
       <li><div class="xa71-notice-row"><span class="xa71-notice-index">02</span><div><strong>이메일 변경 제한</strong><span>X의 계정 상태 및 보안 정책에 따라 이메일 변경이 제한될 수 있습니다. 변경할 수 없다면 계정 수령 후 48시간이 지난 뒤 다시 시도해 주세요.</span></div></div></li>
       <li><div class="xa71-notice-row"><span class="xa71-notice-index">03</span><div><strong>메일 수신 안내</strong><span>이메일 확인함에 메일이 도착하지 않을 수도 있습니다. 계정을 수령한 후 이메일 변경을 진행하고 이용해 주세요.</span></div></div></li>
       <li><div class="xa71-notice-row"><span class="xa71-notice-index">04</span><div><strong>재전송 후 확인</strong><span>이메일이 오지 않는다면 코드 다시 보내기를 시도한 후 메일함을 다시 확인해 주세요.</span></div></div></li>
-      <li><div class="xa71-notice-row"><span class="xa71-notice-index">05</span><div><strong>교환 및 문의</strong><span>메일함에 이메일이 도착하지 않는 경우 교환해 드립니다. 관리자에게 문의해 주세요.</span></div></div></li>
+      <li><div class="xa71-notice-row"><span class="xa71-notice-index">05</span><div><strong>교환 및 문의</strong><span>메일함에 이메일이 도착하지 않는다면 관리자에게 문의해 주세요. 확인 후 가능한 조치를 안내합니다.</span></div></div></li>
     </ol>
     <p class="email-notice-v46-foot"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v5"/><circle cx="12" cy="7" r="1" fill="currentColor" stroke="none"/></svg><span>확인을 누르면 이메일 확인함이 열립니다. 메일이 오지 않는 경우 관리자에게 문의해 주세요.</span></p>
     <div class="email-notice-v46-actions">
@@ -1848,18 +1962,15 @@ body>.ambient-bg{display:none!important}
           <span class="xa-terms-num">02</span>
           <div><strong>수령 직후 초기 검수 안내</strong>
             <p>계정 수령 후 가능한 한 빠르게 로그인 가능 여부, 주문 내용과의 일치 여부 및 안내된 계정 상태(검색 제한 여부 등)를 확인해 주세요.</p>
-            <p>초기 상태에 문제가 발견되었다면 <b>수령 후 24시간 이내</b>에 주문번호, 증상 및 민감정보를 가린 확인 자료를 함께 전달해 주시기 바랍니다. 접수 내용을 검토한 뒤 교환 가능 여부를 안내해 드립니다.</p>
+            <p>초기 상태에 문제가 발견되면 주문번호, 증상 및 민감정보를 가린 확인 자료를 관리자에게 보내 주세요. 확인 후 개별 처리 가능 여부를 안내합니다. 현재 별도의 일률적인 무상 교환 프로그램은 운영하지 않습니다.</p>
           </div>
         </article>
         <article class="xa-terms-item xa55-term-card">
           <span class="xa-terms-num">03</span>
-          <div><strong>교환 및 환불 안내</strong>
-            <p>디지털 계정 정보의 특성상 계정 정보가 제공된 후에는 단순 변심이나 구매자 과실에 따른 교환 및 환불이 제한될 수 있습니다.</p>
-            <ul class="xa65-condition-list">
-              <li><b>교환 가능:</b> 수령 후 <b>24시간 이내</b> 접수된 문제 중, 계정 활동이나 주요 설정 변경 이전부터 존재한 로그인 불가, 검색 제한, 계정 정지 등의 초기 하자가 확인되면 <b>1회 무상 교환</b>을 지원합니다.</li>
-              <li><b>교환 제한:</b> 구매자의 과도한 활동, 접속 환경 변경, 비밀번호·생년월일 등 주요 설정 변경으로 발생한 정지·잠금·검색 제한은 원인 및 증빙 확인 결과에 따라 교환이 제한될 수 있습니다.</li>
-              <li><b>기타 사항:</b> 인도 당시의 계정 상태와 문제 발생 원인을 확인하여 처리하며, 관련 법령에 따라 인정되는 환불 및 피해 구제는 별도로 적용됩니다.</li>
-            </ul>
+          <div><strong>교환·환불 안내 (별도 서비스 현재 미운영)</strong>
+            <p><b>현재 단순 변심에 따른 별도 자율 환불과 일률적인 1회 무상 교환 서비스는 운영하지 않습니다.</b></p>
+            <p>계정 수령 당시 로그인 불가 또는 안내된 상태와의 불일치 등 문제가 있다면 주문번호와 확인 자료를 관리자에게 보내 주세요. 접수 내용과 발생 시점을 확인한 후 처리 가능 여부를 안내합니다.</p>
+            <p>구매 후 활동이나 설정 변경 이후 발생한 정지·잠금 등은 사유에 따라 처리 결과가 달라질 수 있습니다. <b>관계 법령에 따른 환급·피해 구제 권리는 제한되지 않습니다.</b></p>
           </div>
         </article>
         <article class="xa-terms-item xa55-term-card">
@@ -1876,7 +1987,7 @@ body>.ambient-bg{display:none!important}
       <div class="xa64-read-status" id="xa64-read-status" role="status" aria-live="polite"><span class="xa64-read-dot"></span><span id="xa64-read-message">약관을 맨 아래까지 스크롤하면 동의할 수 있습니다.</span></div>
       <label class="xa-agree xa55-agree" id="xa64-agree-label">
         <input id="single-agree-check" onchange="toggleModalOrderBtn()" type="checkbox" disabled/>
-        <span><b>[필수]</b> 주문 내용 및 제01~04조(불법 행위·거래 제한, 초기 검수, 교환·환불, 계정 보안)를 모두 확인하고 동의합니다.</span>
+        <span><b>[필수]</b> 주문 내용 및 제01~04조(불법 행위·거래 제한, 초기 검수, 교환·환불 안내, 계정 보안)를 모두 확인하고 동의합니다.</span>
       </label>
       <div class="xa-modal-actions xa55-actions">
         <button class="xa55-cancel" onclick="closeAgreementModal()" type="button">돌아가기</button>
@@ -2035,7 +2146,7 @@ body>.ambient-bg{display:none!important}
   <div class="xa62-shell" role="document">
     <header class="xa62-header">
       <div class="xa62-head-title">
-        <span class="xa62-kicker">X ACCOUNT · 관리자 <span id="xa118-build-tag" style="color:#435a72;font-size:9px;font-weight:900;letter-spacing:0">v227</span></span>
+        <span class="xa62-kicker">X ACCOUNT · 관리자 <span id="xa118-build-tag" style="color:#435a72;font-size:9px;font-weight:900;letter-spacing:0">v228</span></span>
         <div class="xa112-title-row"><h3>주문 · 재고 관리</h3><span id="xa112-admin-day-counter" class="xa112-day-counter" title="기준일: 2024년 8월 8일">D+829</span></div>
         <span class="xa62-subtitle">오늘 주문 · 결제수단별 승인기한</span>
       </div>
@@ -3131,6 +3242,13 @@ document.addEventListener('keydown', event => {
 
 // v213: UI label only. Backend product_type '일반 계정' is retained for order/pricing compatibility.
 function xa213DisplayType(value){ return String(value ?? '').replaceAll('일반 계정','비 이메일 계정'); }
+// v229: buyer-facing brand label only; preserve DB product_type and order logic.
+function xa229ProductLabel(value){
+  const kind=String(value??'').trim().toLowerCase();
+  if(kind==='일반 계정'||kind==='비 이메일 계정'||kind==='비이메일 계정'||kind==='general')return 'X ID ONLY';
+  if(kind==='이메일 계정'||kind==='email')return 'X ID + MAIL';
+  return xa213DisplayType(value);
+}
 // 상품 선택
 function selectProduct(el, prod, price) {
   if (XA212_EMAIL_SOLD_OUT && prod === '이메일 계정') return;
@@ -3165,7 +3283,7 @@ function updateSummaryBadges() {
   const base = document.getElementById('summary-base-price');
   const fee = document.getElementById('summary-payment-fee');
   const total = document.getElementById('summary-total-price');
-  if (pBadge) pBadge.innerText = `${xa213DisplayType(selectedProduct)} × ${selectedQuantity}개`;
+  if (pBadge) pBadge.innerText = `${xa229ProductLabel(selectedProduct)} × ${selectedQuantity}개`;
   if (payBadge) payBadge.innerText = selectedPayment.includes('카카오') ? '카카오페이' : '컬쳐랜드 상품권';
   if (base) base.innerText = `${formatWon(parseWon(selectedPrice))} × ${selectedQuantity}개 = ${formatWon(parseWon(selectedPrice)*selectedQuantity)}`;
   if (fee) fee.innerText = formatWon(getPaymentFee());
@@ -3174,7 +3292,7 @@ function updateSummaryBadges() {
   if(timeHint) timeHint.textContent = `승인 가능 시간 ${xa77LimitMinutes(selectedPayment)}분`;
   const selectedProductEl = document.getElementById('payment-selected-product');
   const selectedPriceEl = document.getElementById('payment-selected-price');
-  if (selectedProductEl) selectedProductEl.innerText = xa213DisplayType(selectedProduct);
+  if (selectedProductEl) selectedProductEl.innerText = xa229ProductLabel(selectedProduct);
   if (selectedPriceEl) selectedPriceEl.innerText = `${formatWon(parseWon(selectedPrice))} × ${selectedQuantity}개`;
 }
 
@@ -3196,6 +3314,10 @@ function updateAgreementReadProgress() {
   toggleModalOrderBtn();
 }
 function openAgreementModal() {
+  if(window.xa235EnsureAck?.()!==true)return;
+  if (!document.querySelector('#step-price .xa234-item.selected:not(.xa212-soldout)')) {
+    return;
+  }
   if (XA212_EMAIL_SOLD_OUT && selectedProduct === '이메일 계정') {
     selectedProduct='일반 계정';selectedPrice='15,000 KRW';
     const general=document.querySelector('#step-price .product-card:not(.xa212-soldout)');
@@ -3205,7 +3327,7 @@ function openAgreementModal() {
   }
   const modalSummary = document.getElementById('modal-order-summary');
   const modalPay = document.getElementById('modal-pay-summary');
-  if (modalSummary) modalSummary.innerText = `${xa213DisplayType(selectedProduct)} ${selectedQuantity}개 · ${formatWon(parseWon(selectedPrice))} × ${selectedQuantity}`;
+  if (modalSummary) modalSummary.innerText = `${xa229ProductLabel(selectedProduct)} ${selectedQuantity}개 · ${formatWon(parseWon(selectedPrice))} × ${selectedQuantity}`;
   const modalTotal = document.getElementById('modal-total-summary');
   if (modalTotal) modalTotal.innerText = formatWon(getTotalPrice());
   if (modalPay) modalPay.innerText = selectedPayment;
@@ -3235,6 +3357,7 @@ function toggleModalOrderBtn() {
   if (btn) btn.disabled = !(xa64TermsReachedEnd && chk?.checked && !chk.disabled);
 }
 async function submitOrderFromModal() {
+  if(window.xa235EnsureAck?.()!==true)return;
   if (XA212_EMAIL_SOLD_OUT && selectedProduct === '이메일 계정') {
     closeAgreementModal();alert('이메일 계정은 현재 품절로 주문할 수 없습니다.');return;
   }
@@ -3287,6 +3410,7 @@ function getKstString() {
 
 // 주문 접수 후 대기화면으로 이동 (팝업은 바로 띄우지 않고 대기화면을 먼저 안내)
 async function createOrderAndShowWaiting() {
+  if(window.xa235EnsureAck?.()!==true)return;
   if(XA212_EMAIL_SOLD_OUT && selectedProduct === '이메일 계정') {
     alert('이메일 계정은 현재 품절로 주문할 수 없습니다.');return;
   }
@@ -3412,7 +3536,7 @@ function buildOrderMessage(order) {
 ${xa87IsBulk(order)?`세부 주문번호: ${order.bulk_order_nos.join(', ')}\n`:''}주문 금액: ${order.price}
 결제수단: ${order.payment_method}
 접수시각: ${order.created_at_kst || getKstString()}
-본인은 '주문 확인 및 약관 안내'의 제01~04조(불법 행위 금지 및 거래 제한·초기 검수·교환 및 환불·계정 보안)와 주문 내용을 확인하고 동의했습니다. ${xa77IsCulture(order.payment_method) ? '상품권 구매 및 결제 확인 후 계정 발급을 요청합니다.' : '주문번호와 금액을 확인한 뒤 송금하겠으며, 입금 확인 후 계정 발급을 요청합니다.'}`;
+본인은 '주문 확인 및 약관 안내'의 제01~04조(불법 행위 금지 및 거래 제한·초기 검수·현재 교환·환불 안내·계정 보안)와 주문 내용을 확인하고 동의했습니다. ${xa77IsCulture(order.payment_method) ? '상품권 구매 및 결제 확인 후 계정 발급을 요청합니다.' : '주문번호와 금액을 확인한 뒤 송금하겠으며, 입금 확인 후 계정 발급을 요청합니다.'}`;
 }
 
 async function copyPendingOrderMsg(btnEl) {
@@ -10620,5 +10744,296 @@ async function xa219PasteMfaOtp(){
 })();
 </script>
 
+
+<style id="xa230-product-copy-layout-only">
+/* v230 product-copy refinement. No changes to palette, stock/order logic, buttons, or animations. */
+#main-card #step-price .xa-product-grid{align-items:stretch!important;}
+#main-card #step-price .product-card{
+  min-height:190px!important;
+  padding:11px 10px 12px!important;
+  gap:0!important;
+  justify-content:flex-start!important;
+}
+#main-card #step-price .product-card .product-badge{
+  margin-bottom:10px!important;
+  font-size:9px!important;
+  max-width:calc(100% - 49px)!important;
+  white-space:nowrap!important;
+}
+#main-card #step-price .product-name{
+  font-size:13.5px!important;
+  line-height:1.32!important;
+  white-space:nowrap!important;
+  letter-spacing:-.045em!important;
+}
+#main-card #step-price .product-name-note.xa230-product-details{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:4px!important;
+  margin-top:8px!important;
+  font-size:10.4px!important;
+  line-height:1.39!important;
+  font-weight:560!important;
+  white-space:normal!important;
+  word-break:keep-all!important;
+}
+#main-card #step-price .xa230-product-line{
+  display:block!important;
+  overflow-wrap:break-word!important;
+  white-space:normal!important;
+  word-break:keep-all!important;
+}
+#main-card #step-price .xa230-product-line b{
+  font-weight:850!important;
+  font-size:inherit!important;
+}
+#main-card #step-price .product-price{
+  margin-top:auto!important;
+  padding-top:11px!important;
+  font-size:20px!important;
+  line-height:1.18!important;
+}
+#main-card #step-price .product-card.xa212-soldout .xa212-soldout-price{
+  margin-top:auto!important;
+  padding-top:11px!important;
+  font-size:16px!important;
+}
+@media(max-width:370px){
+  #main-card #step-price .product-card{min-height:201px!important;padding:10px 8px 10px!important;}
+  #main-card #step-price .product-name{font-size:12.4px!important;}
+  #main-card #step-price .product-name-note.xa230-product-details{font-size:9.9px!important;line-height:1.35!important;gap:3px!important;}
+  #main-card #step-price .product-card .product-badge{font-size:8.5px!important;}
+  #main-card #step-price .product-price{font-size:19px!important;}
+  #main-card #step-price .product-card.xa212-soldout .xa212-soldout-price{font-size:15px!important;}
+}
+</style>
+
+
+
+
+
+
+<script id="xa234-product-list-selection">
+/* v236: No progressive slide, reveal or collapse on the purchase page. */
+function xa234ChooseProduct(card) {
+  if (!card || card.classList.contains('xa212-soldout')) return;
+  // Only the selection mark and order total update. All fields are visible from first paint.
+  selectProduct(card, '일반 계정', '15,000 KRW');
+  const checkout = document.getElementById('btn-to-payment');
+  if (checkout) {
+    checkout.disabled = false;
+    const label = checkout.querySelector('span');
+    if (label) label.textContent = '약관 확인 후 주문하기';
+  }
+}
+</script>
+<style id="xa234-horizontal-slim-product-list">
+/* Only product card layout/typography. Existing theme colors, interactions and other screens are preserved. */
+#main-card #step-price .xa232-dependent[hidden]{display:none!important}
+#main-card #step-price .xa-product-grid.xa234-list{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  gap:7px!important;min-width:0!important;align-items:stretch!important
+}
+#main-card #step-price .product-card.xa234-item{
+  display:grid!important;
+  grid-template-columns:29px minmax(0,1fr) auto!important;
+  align-items:center!important;column-gap:9px!important;row-gap:0!important;
+  min-width:0!important;min-height:78px!important;
+  padding:10px 12px!important;justify-content:initial!important;
+  text-align:left!important;position:relative!important;
+}
+#main-card #step-price .xa234-leading{
+  width:29px;height:29px;border-radius:9px;display:grid;place-items:center;
+  border:1px solid currentColor;opacity:.7;align-self:center;
+  box-sizing:border-box;flex:none
+}
+#main-card #step-price .xa234-leading svg{width:16px;height:16px;display:block}
+#main-card #step-price .xa234-copy{display:flex;flex-direction:column;gap:3px;min-width:0!important;width:100%}
+#main-card #step-price .xa234-head{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;min-width:0}
+#main-card #step-price .xa234-item .product-name{
+  display:block!important;min-width:0!important;max-width:100%;
+  font-size:14px!important;line-height:1.22!important;font-weight:850!important;
+  letter-spacing:-.035em!important;white-space:normal!important;
+  overflow-wrap:normal!important;word-break:keep-all!important;margin:0!important
+}
+#main-card #step-price .xa234-item .product-badge{
+  display:inline-flex!important;align-items:center!important;position:static!important;
+  max-width:100%;padding:2px 5px!important;margin:0!important;
+  font-size:9px!important;line-height:1.25!important;white-space:nowrap!important;
+  width:max-content!important;min-height:0!important
+}
+#main-card #step-price .xa234-benefit,
+#main-card #step-price .xa234-note{
+  margin:0!important;padding:0!important;min-width:0!important;
+  font-size:10.8px!important;line-height:1.4!important;
+  letter-spacing:-.015em!important;word-break:keep-all!important;
+  overflow-wrap:break-word!important
+}
+#main-card #step-price .xa234-benefit b{font-weight:800!important}
+#main-card #step-price .xa234-trailing{
+  display:flex!important;flex-direction:column!important;align-items:flex-end!important;
+  justify-content:center!important;gap:4px!important;min-width:74px!important;
+  max-width:90px!important;white-space:nowrap!important;
+  align-self:stretch!important
+}
+#main-card #step-price .xa234-item .product-price{
+  display:flex!important;align-items:baseline!important;justify-content:flex-end!important;
+  white-space:nowrap!important;font-size:18px!important;line-height:1.17!important;
+  margin:0!important;padding:0!important;border:0!important;min-width:0!important;
+  letter-spacing:-.045em!important;flex-shrink:0!important
+}
+#main-card #step-price .xa234-item .product-price::before{font-size:10px!important;margin-right:0!important}
+#main-card #step-price .xa234-item .product-price small{font-size:9px!important;margin-left:2px!important}
+#main-card #step-price .xa234-selected-hint{display:none;font-size:9px;font-weight:800;line-height:1.1}
+#main-card #step-price .xa234-item.selected .xa234-selected-hint{display:block}
+#main-card #step-price .xa234-item .xa-select-ind{display:none!important}
+#main-card #step-price .xa234-item.xa212-soldout{pointer-events:none!important;cursor:default!important}
+#main-card #step-price .xa234-item.xa212-soldout:hover{transform:none!important}
+#main-card #step-price .xa234-item.xa212-soldout .xa212-soldout-stamp{
+  position:static!important;right:auto!important;top:auto!important;
+  display:inline-flex!important;align-items:center!important;align-self:flex-end!important;
+  max-width:100%!important;font-size:8px!important;line-height:1.2!important;
+  padding:3px 5px!important;margin:0!important
+}
+#main-card #step-price .xa234-item.xa212-soldout .xa212-soldout-price{
+  display:block!important;font-size:11.5px!important;line-height:1.25!important;
+  text-align:right!important;margin:0!important;padding:0!important
+}
+#main-card #step-price .xa234-item.xa212-soldout .xa212-soldout-price::before{content:none!important}
+#main-card #step-price .xa234-item:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:359px){
+  #main-card #step-price .product-card.xa234-item{grid-template-columns:25px minmax(0,1fr) 73px!important;column-gap:6px!important;min-height:80px!important;padding:9px 8px!important}
+  #main-card #step-price .xa234-leading{width:25px;height:25px;border-radius:8px}
+  #main-card #step-price .xa234-leading svg{width:14px;height:14px}
+  #main-card #step-price .xa234-item .product-name{font-size:12.5px!important}
+  #main-card #step-price .xa234-benefit,#main-card #step-price .xa234-note{font-size:10px!important;line-height:1.4!important}
+  #main-card #step-price .xa234-item .product-price{font-size:16.4px!important}
+  #main-card #step-price .xa234-trailing{min-width:73px!important;max-width:73px!important}
+  #main-card #step-price .xa234-item .product-badge{font-size:8.5px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #main-card #step-price .xa234-item{transition:none!important;animation:none!important}
+}
+</style>
+
+<style id="xa238-notice-readability-only">
+/* Notice typography and spacing only; preserve the original color theme and other UI. */
+#xa235-required-notice .xa235-header{padding-bottom:12px}
+#xa235-required-notice .xa235-intro{font-size:12px;line-height:1.67;letter-spacing:-.012em}
+#xa235-required-notice .xa235-scroll{padding-top:12px;padding-bottom:12px}
+#xa235-required-notice .xa235-block{padding:11px 12px 10px;margin-bottom:8px}
+#xa235-required-notice .xa235-block h3{display:flex;align-items:baseline;gap:7px;font-size:12.3px;line-height:1.5;letter-spacing:-.02em;margin-bottom:6px;word-break:keep-all}
+#xa235-required-notice .xa235-number{display:inline-block;flex-shrink:0;min-width:21px;font-weight:850;font-variant-numeric:tabular-nums}
+#xa235-required-notice .xa235-block ul{padding-left:16px;font-size:11.2px;line-height:1.65;word-break:keep-all;overflow-wrap:break-word}
+#xa235-required-notice .xa235-block li+li{margin-top:5px}
+#xa235-required-notice .xa235-block li strong{font-weight:800}
+#xa235-required-notice .xa235-note{line-height:1.6;margin-top:6px}
+#xa235-required-notice .xa235-check span{word-break:keep-all;overflow-wrap:break-word}
+@media(max-width:359px){
+ #xa235-required-notice .xa235-header{padding:12px 12px 10px}
+ #xa235-required-notice .xa235-scroll{padding:10px 11px 12px}
+ #xa235-required-notice .xa235-block{padding:9px 10px 8px}
+ #xa235-required-notice .xa235-block h3{font-size:11.7px}
+ #xa235-required-notice .xa235-block ul{font-size:10.9px;line-height:1.62}
+ #xa235-required-notice .xa235-footer{padding:10px 12px 11px}
+}
+</style>
+
+<section id="xa235-required-notice" role="dialog" aria-modal="true" aria-labelledby="xa235-notice-title" aria-describedby="xa235-notice-desc">
+  <div class="xa235-dialog">
+    <header class="xa235-header">
+      <p class="xa235-eyebrow">구매 전 필수 확인 · X ACCOUNT</p>
+      <h2 id="xa235-notice-title">최근 트위터 계정 정지 공지</h2>
+      <p class="xa235-intro" id="xa235-notice-desc">최근 트위터에서 <strong>무분별한 계정 정지 사례가 늘고 있습니다.</strong> <a href="https://x.com/bottari_asset/status/2127277707163828412" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">관련 게시물 확인하기</a><span style="display:block;margin-top:6px;">본 양도자는 <strong>양도 이후 발생하는 계정 정지·잠금·이용 제한</strong>에 대해 책임질 수 없으니, 구매 전 내용을 충분히 확인하시고 신중하게 결정해 주세요.</span></p>
+    </header>
+    <div class="xa235-scroll" tabindex="0" aria-label="트위터 계정 정지 위험과 구매 전 주의사항">
+      <section class="xa235-block"><h3><span class="xa235-number">01</span> 스팸으로 의심될 수 있는 활동</h3>
+        <ul>
+          <li><strong>반복·대량 활동:</strong> 짧은 시간에 답글·멘션·DM을 다량 보내거나 같은 글을 반복해서 게시하는 행위</li>
+          <li><strong>홍보·링크 도배:</strong> 무관한 글에 홍보 답글을 달거나 링크·해시태그를 무분별하게 반복하는 행위</li>
+          <li><strong>인위적 참여:</strong> 좋아요·리포스트·팔로우를 교환·구매하거나 무차별적으로 대량 팔로우하는 행위</li>
+          <li><strong>자동화·다계정 활동:</strong> 여러 계정으로 유사한 게시물을 확산하거나 기계적으로 반응을 반복하는 행위</li>
+          <li><strong>반복 수정·삭제:</strong> 게시 직후 삭제를 되풀이하거나 게시 내용을 반복적으로 크게 변경하는 행위</li>
+        </ul>
+      </section>
+      <section class="xa235-block"><h3><span class="xa235-number">02</span> 규칙 위반으로 이어질 수 있는 행동</h3>
+        <ul>
+          <li>타인 사칭, 허위 정보로 속이기, 사기·피싱</li>
+          <li>괴롭힘·협박·혐오 표현 및 타인의 사생활 정보 공개</li>
+          <li>정지된 계정의 제재를 회피하기 위한 계정 사용</li>
+        </ul>
+      </section>
+      <section class="xa235-block"><h3><span class="xa235-number">03</span> 연관 계정·자동 감지 관련 주의</h3>
+        <ul>
+          <li>이전에 제한된 계정과 <strong>기기·네트워크·전화번호 등이 연관</strong>되어 있는 경우 추가 확인이나 제한이 발생할 가능성을 배제할 수 없습니다.</li>
+          <li>신규 계정이나 오래 사용하지 않은 계정에서 활동량이 갑자기 증가하면 이상 활동으로 의심받을 수 있습니다.</li>
+          <li>신고가 많이 접수되거나 특별한 위반을 인지하지 못해도 제한 사례가 발생할 수 있습니다. 다만 <strong>신고 수·같은 Wi-Fi 사용만으로 정지가 확정되는 것은 아닙니다.</strong></li>
+        </ul>
+      </section>
+      <section class="xa235-block"><h3><span class="xa235-number">04</span> 구매 후 꼭 알아둘 사항</h3>
+        <ul>
+          <li>이메일·휴대전화 추가 인증, 일시 잠금, 검색 제한, 영구 정지 등이 이용 중 발생할 수 있습니다.</li>
+          <li>계정마다 제한 사유와 처리 결과가 다르며 <strong>정지 해제·계정 복구가 보장되지 않습니다.</strong></li>
+          <li>과도한 반복 게시·급격한 활동 증가를 주의하고, 계정 상태와 인증 요청을 수시로 확인해 주세요.</li>
+        </ul>
+      </section>
+      <p class="xa235-note">※ 위 내용은 계정 이용 중 발생할 수 있는 위험과 주의 사례를 정리한 안내입니다. 정확한 내부 탐지 기준이나 개별 정지 원인을 단정하는 것은 아닙니다.</p>
+    </div>
+    <footer class="xa235-footer">
+      <label class="xa235-check" for="xa235-notice-check"><input type="checkbox" id="xa235-notice-check"><span>계정 정지·잠금 및 이용 제한 가능성과 주의사항을 확인했습니다.</span></label>
+      <button class="xa235-continue" type="button" id="xa235-notice-continue" disabled>내용 확인 후 구매 화면 보기</button>
+      <p class="xa235-footer-hint">확인 후에도 주문 단계에서 기존 이용약관에 별도로 동의해야 합니다.</p>
+    </footer>
+  </div>
+</section>
+
+<script id="xa235-required-notice-gate">
+/* On each new browser tab/session, show the notice before purchase. Preserve pending orders on re-entry. */
+(()=>{
+  'use strict';
+  const KEY='xa235_suspension_ack_v1';
+  const overlay=document.getElementById('xa235-required-notice');
+  const check=document.getElementById('xa235-notice-check');
+  const go=document.getElementById('xa235-notice-continue');
+  if(!overlay||!check||!go)return;
+  let accepted=false;
+  try{accepted=sessionStorage.getItem(KEY)==='confirmed'}catch(_){accepted=false}
+  function show(){
+    if(accepted)return;
+    overlay.hidden=false;
+    document.body.classList.add('xa235-notice-open');
+    check.checked=false;
+    go.disabled=true;
+    check.focus({preventScroll:true});
+  }
+  function hide(){
+    overlay.hidden=true;
+    document.body.classList.remove('xa235-notice-open');
+  }
+  window.xa235EnsureAck=function(){
+    if(accepted)return true;
+    show();
+    return false;
+  };
+  check.addEventListener('change',()=>{go.disabled=!check.checked});
+  go.addEventListener('click',()=>{
+    if(!check.checked)return;
+    accepted=true;
+    try{sessionStorage.setItem(KEY,'confirmed')}catch(_){}
+    hide();
+    document.querySelector('#step-price .xa234-item[role="button"]')?.focus({preventScroll:true});
+  });
+  overlay.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();return}
+    if(e.key!=='Tab')return;
+    const focusables=[...overlay.querySelectorAll('a[href],input:not(:disabled),button:not(:disabled),[tabindex="0"]')];
+    if(!focusables.length)return;
+    const first=focusables[0],last=focusables[focusables.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  },true);
+  if(accepted)hide();else show();
+})();
+</script>
 </body>
 </html>
