@@ -1621,7 +1621,7 @@ body.xa235-notice-open{overflow:hidden!important}
   <div class="xa87-counter"><button type="button" onclick="xa87ChangeQuantity(-1)" id="xa87-qty-minus" aria-label="수량 줄이기" disabled>−</button><output id="xa87-quantity" aria-live="polite">1</output><button type="button" onclick="xa87ChangeQuantity(1)" id="xa87-qty-plus" aria-label="수량 늘리기">+</button></div>
 </div></div>
     <div class="xa-merged-pane xa232-dependent"><div class="xa-merged-pane-head"><span class="xa-mini-number">02</span><strong>결제 선택</strong></div><div class="xa-payment-options">
-<div aria-pressed="true" class="payment-chip selected" id="chip-kakao" onclick="selectPayment('카카오페이 익명 송금', 'https://open.kakao.com/o/sBfi4rXi', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPayment('카카오페이 익명 송금', 'https://open.kakao.com/o/sBfi4rXi', this)}" role="button" tabindex="0">
+<div aria-pressed="true" class="payment-chip selected" id="chip-kakao" onclick="selectPayment('카카오페이 익명 송금', 'https://open.kakao.com/o/sjPGWOFi', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPayment('카카오페이 익명 송금', 'https://open.kakao.com/o/sjPGWOFi', this)}" role="button" tabindex="0">
 <span class="pay-badge-icon kakao" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8l-5 3V6a2 2 0 0 1 1-2Z"/><path d="M7 10h10M7 14h6"/></svg></span>
 <span class="xa-pay-copy"><strong>카카오페이</strong><small>판매자 안내에 따라 송금</small></span>
 <span class="xa-pay-action"></span>
@@ -2607,7 +2607,7 @@ const XA212_EMAIL_SOLD_OUT = false; // storefront email product re-enabled; serv
 let selectedProduct = '일반 계정';
 let selectedPrice = '15,000 KRW';
 let selectedPayment = '카카오페이 익명 송금';
-let selectedChatUrl = 'https://open.kakao.com/o/sBfi4rXi';
+let selectedChatUrl = 'https://open.kakao.com/o/sjPGWOFi';
 let currentActiveOrder = null;
 let waitPollingTimer = null;
 let otpInterval = null;
@@ -2967,7 +2967,7 @@ function getTotalPrice() {
 }
 // v77: 상품권 구매 링크와 주문 확인 채팅 링크는 별도입니다.
 const XA77_CULTURE_PURCHASE_URL = 'https://kko.to/CPZG4qil-x';
-const XA77_ORDER_CHAT_URL = 'https://open.kakao.com/o/sBfi4rXi';
+const XA77_ORDER_CHAT_URL = 'https://open.kakao.com/o/sjPGWOFi';
 function getPaymentUrl(method) { return XA77_ORDER_CHAT_URL; }
 function xa77IsCulture(method) { return String(method || '').includes('컬쳐랜드'); }
 function xa77LimitMs(method) { return 20 * 60 * 1000; }
