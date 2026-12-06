@@ -1599,11 +1599,10 @@ body.xa235-notice-open{overflow:hidden!important}
       <span class="xa234-selected-hint" aria-hidden="true">✓ 선택됨</span>
     </div>
   </div>
-  <!-- 이메일 계정: 기존 판매가 20,000원으로 구매 선택을 복원합니다. -->
-  <div class="product-card x-inner xa234-item" role="button" tabindex="0" aria-pressed="false"
-       aria-label="X ID + MAIL 이메일 계정, 20,000원, 상품 선택"
-       onclick="xa234ChooseProduct(this)"
-       onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();xa234ChooseProduct(this)}">
+  <!-- 이메일 계정: 구매자 화면에서 SOLD OUT, 선택 및 주문 불가. -->
+  <div class="product-card x-inner xa234-item xa212-soldout" role="button" tabindex="-1" aria-pressed="false" aria-disabled="true"
+       aria-label="X ID + MAIL 이메일 계정, SOLD OUT, 현재 구매 불가"
+       title="현재 판매 중단된 상품입니다.">
     <span class="xa234-leading" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
     <div class="xa234-copy">
       <div class="xa234-head"><strong class="product-name">X ID + MAIL</strong><span class="product-badge alt">이메일 계정</span></div>
@@ -1611,8 +1610,8 @@ body.xa235-notice-open{overflow:hidden!important}
       <p class="xa234-note">본인 이메일로 변경 가능한 계정입니다.</p>
     </div>
     <div class="xa234-trailing">
-      <strong class="product-price">20,000<small>원</small></strong>
-      <span class="xa234-selected-hint" aria-hidden="true">✓ 선택됨</span>
+      <span class="xa212-soldout-stamp" aria-label="품절">SOLD OUT</span>
+      <strong class="product-price xa212-soldout-price">판매 중단</strong>
     </div>
   </div>
 </div>
@@ -1972,7 +1971,7 @@ body.xa235-notice-open{overflow:hidden!important}
     <div class="xa55-agreement-scroll" id="xa64-terms-scroll" onscroll="updateAgreementReadProgress()" tabindex="0" aria-label="주문 조건 스크롤 영역">
       <div class="xa55-summary" aria-label="주문 정보">
         <div class="xa55-summary-top">
-          <div><small>선택한 상품</small><strong id="modal-order-summary">비 이메일 계정 · 15,000원</strong></div>
+          <div><small>선택한 상품</small><strong id="modal-order-summary">일반 계정 · 15,000원</strong></div>
           <div><small>결제수단</small><strong id="modal-pay-summary">카카오페이 익명 송금</strong></div>
         </div>
         <div class="xa55-summary-bottom"><span>최종 결제 금액</span><strong id="modal-total-summary">15,000원</strong></div>
@@ -2214,7 +2213,7 @@ body.xa235-notice-open{overflow:hidden!important}
 
       <button id="xa157-open-stock-import" class="xa157-add-stock hidden" type="button" onclick="xa157OpenImport()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> 재고 추가</button>
       <select id="xa62-stock-filter" class="hidden" onchange="setV62StockFilter(this.value)" aria-label="재고 종류">
-        <option value="ALL">전체 재고</option><option value="GENERAL">비 이메일 계정</option><option value="EMAIL">이메일 계정</option>
+        <option value="ALL">전체 재고</option><option value="GENERAL">일반 계정</option><option value="EMAIL">이메일 계정</option>
       </select>
       <select id="xa108-period" class="hidden" aria-label="판매 조회 기간" onchange="xa108ChangePeriod(this.value)">
         <option value="today">오늘</option><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="all">전체 기간</option>
@@ -2242,10 +2241,10 @@ body.xa235-notice-open{overflow:hidden!important}
     <div class="xa157-import-head"><div><small>관리자 · 현재 재고</small><h3 id="xa157-import-title">재고 일괄 추가</h3></div><button type="button" onclick="xa157CloseImport()" aria-label="닫기"><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     <div class="xa157-import-body">
       <label for="xa157-import-type">상품 종류</label>
-      <select id="xa157-import-type" onchange="xa157PreviewImport()"><option value="일반 계정">비 이메일 계정</option><option value="이메일 계정">이메일 계정</option></select>
+      <select id="xa157-import-type" onchange="xa157PreviewImport()"><option value="일반 계정">일반 계정</option><option value="이메일 계정">이메일 계정</option></select>
       <label for="xa157-import-lines">계정 데이터 (한 줄에 한 계정, 최대 100개)</label>
       <textarea id="xa157-import-lines" rows="7" spellcheck="false" autocomplete="off" oninput="xa157PreviewImport()" placeholder="아이디----비밀번호----2FA----토큰"></textarea>
-      <p class="xa157-import-guide" id="xa157-import-guide">비 이메일 계정: 아이디----비밀번호----2FA----토큰</p>
+      <p class="xa157-import-guide" id="xa157-import-guide">일반 계정: 아이디----비밀번호----2FA----토큰</p>
       <div id="xa157-import-status" class="xa157-import-status" role="status">입력 대기 중</div>
       <div class="xa157-import-actions"><button type="button" onclick="xa157CloseImport()">취소</button><button id="xa157-import-submit" type="button" disabled onclick="xa157SubmitImport()">재고 등록</button></div>
     </div>
@@ -2603,7 +2602,7 @@ async function xa87ApproveGroup(orderNo,button){
 }
 
 
-const XA212_EMAIL_SOLD_OUT = false; // storefront email product re-enabled; server stock rules unchanged
+const XA212_EMAIL_SOLD_OUT = true; // buyer storefront only; backend inventory and already issued orders unchanged
 let selectedProduct = '일반 계정';
 let selectedPrice = '15,000 KRW';
 let selectedPayment = '카카오페이 익명 송금';
@@ -3272,7 +3271,7 @@ document.addEventListener('keydown', event => {
 });
 
 // v213: UI label only. Backend product_type '일반 계정' is retained for order/pricing compatibility.
-function xa213DisplayType(value){ return String(value ?? '').replaceAll('일반 계정','비 이메일 계정'); }
+function xa213DisplayType(value){ const type=String(value??'').trim(); return /^(?:비\s*이메일\s*계정|일반\s*계정|general)$/i.test(type)?'일반 계정':type; }
 // v229: buyer-facing brand label only; preserve DB product_type and order logic.
 function xa229ProductLabel(value){
   const kind=String(value??'').trim().toLowerCase();
@@ -3282,7 +3281,8 @@ function xa229ProductLabel(value){
 }
 // 상품 선택
 function selectProduct(el, prod, price) {
-  if (!el || el.getAttribute('aria-disabled') === 'true') return;
+  if (!el || el.getAttribute('aria-disabled') === 'true' || el.classList.contains('xa212-soldout')) return;
+  if (XA212_EMAIL_SOLD_OUT && String(prod).trim() === '이메일 계정') return;
   document.querySelectorAll('.product-card').forEach(c => {
     c.classList.remove('selected'); c.setAttribute('aria-pressed', 'false');
   });
@@ -3345,6 +3345,7 @@ function updateAgreementReadProgress() {
 }
 function openAgreementModal() {
   if(window.xa235EnsureAck?.()!==true)return;
+  if (XA212_EMAIL_SOLD_OUT && selectedProduct === '이메일 계정') return;
   if (!document.querySelector('#step-price .xa234-item.selected:not(.xa212-soldout)')) {
     return;
   }
@@ -3381,6 +3382,7 @@ function toggleModalOrderBtn() {
 }
 async function submitOrderFromModal() {
   if(window.xa235EnsureAck?.()!==true)return;
+  if (XA212_EMAIL_SOLD_OUT && selectedProduct === '이메일 계정') return;
   if (isCreatingOrder || !xa64TermsReachedEnd) return;
   const agree = document.getElementById('single-agree-check');
   if (!agree?.checked || agree.disabled) return;
@@ -3433,6 +3435,7 @@ async function createOrderAndShowWaiting() {
   if(window.xa235EnsureAck?.()!==true)return;
   if(isCreatingOrder)return;
   if(currentActiveOrder?.order_no){xa82RenderOrder(currentActiveOrder);return;}
+  if (XA212_EMAIL_SOLD_OUT && selectedProduct === '이메일 계정') return;
   isCreatingOrder=true;
   const submitBtn=document.querySelector('#step-price .xa-merged-actions .xa-primary-cta');
   if(submitBtn){submitBtn.disabled=true;submitBtn.dataset.originalText=submitBtn.innerHTML;submitBtn.innerText='안전하게 주문 접수 중…';}
@@ -4810,7 +4813,7 @@ async function xa108Legacy_loadAdminStock() {
     stockView.innerHTML = `
       <div class="grid grid-cols-2 gap-2 text-xs">
         <div class="x-inner p-3 text-center border-cyan-500/30">
-          <span class="text-gray-400 block text-[11px]">비 이메일 계정 남은 재고</span>
+          <span class="text-gray-400 block text-[11px]">일반 계정 남은 재고</span>
           <strong class="text-xl text-cyan-300 font-bold mt-1 block">${unusedGeneral.length}개</strong>
         </div>
         <div class="x-inner p-3 text-center border-blue-500/30">
@@ -5359,7 +5362,7 @@ async function xa128OpenAdminInbox(stockId, button){
   if(!row){showAdminFlash('해당 재고를 찾지 못했습니다. 새로고침해 주세요.',true);return;}
   const parts = String(row.code||'').split(/-{4,}/);
   if (!xa129HasMailbox(row.product_type, parts)) {
-    showAdminFlash('비 이메일 계정에는 메일함 확인 기능이 없습니다.', true);
+    showAdminFlash('일반 계정에는 메일함 확인 기능이 없습니다.', true);
     return;
   }
   const email = String(parts[2]||'').trim();
@@ -5417,7 +5420,7 @@ function v62StockCard(s,flag='available') {
       ${flag==='excluded'?`<button type="button" class="xa62-btn xa127-restore-btn" onclick='xa127ManageStock(${stockId},"RESTORE",this)'><i data-lucide="rotate-ccw" aria-hidden="true"></i> 판매 가능 복구</button>`:''}
     </div>
     ${xa129HasMailbox(s.product_type,parts)?`<button type="button" class="xa62-btn xa128-mail-check xa172-mail-action" onclick='xa128OpenAdminInbox(${stockId},this)'><i data-lucide="mail-search" aria-hidden="true"></i> 메일함 연결 검사</button>`:''}
-    ${/^(?:이메일계정|emailaccount)$/i.test(String(s.product_type||'').replace(/\s+/g,'')) && s.is_used===false?`<button type="button" class="xa211-convert-button" onclick='xa211ConvertEmailStock(${stockId},this)' title="X에 이메일이 연결되지 않은 경우, 계정 유형을 비 이메일로 바꿉니다"><i data-lucide="arrow-left-right" aria-hidden="true"></i> X 이메일 미등록 시 · 비 이메일 계정으로 변경</button>`:''}
+    ${/^(?:이메일계정|emailaccount)$/i.test(String(s.product_type||'').replace(/\s+/g,'')) && s.is_used===false?`<button type="button" class="xa211-convert-button" onclick='xa211ConvertEmailStock(${stockId},this)' title="X에 이메일이 연결되지 않은 경우, 계정 유형을 일반 계정으로 변경합니다"><i data-lucide="arrow-left-right" aria-hidden="true"></i> X 이메일 미등록 시 · 일반 계정으로 변경</button>`:''}
   </article>`;
 }
 // v109: 재고 세부 항목은 주문과 동일한 관리자 전용 중앙 팝업에서만 표시합니다.
@@ -5550,13 +5553,13 @@ async function xa211ConvertEmailStock(stockId,button){
   if(xa225PendingStockActions.has(key)){showAdminFlash('이 재고는 서버 처리 중입니다.',true);return;}
   const row=v62StockById.get(key);
   if(!row||row.is_used!==false||!xa225IsEmailType(row.product_type)){
-    showAdminFlash('미판매 이메일 계정만 비 이메일 계정으로 변경할 수 있습니다.',true);return;
+    showAdminFlash('미판매 이메일 계정만 일반 계정으로 변경할 수 있습니다.',true);return;
   }
   const accountId=String(row.code||'').split(/-{4,}/)[0]||'아이디 확인 필요';
   const ok=await askAdminConfirm(
-    '이메일 계정 → 비 이메일 계정',
+    '이메일 계정 → 일반 계정',
     `재고 #${stockId} · @${accountId}\nX 계정 설정에서 이메일이 등록되지 않은 것을 직접 확인한 경우에만 진행하세요.\n메일함 로그인 실패만으로 이메일 미등록이 확정되지는 않습니다.\n변경 시 메일 주소·메일 비밀번호는 판매용 재고 코드에서 제외되고, X 아이디·비밀번호·2FA만 유지합니다.\n기존 주문·판매 이력이 연결된 계정은 서버가 거부합니다.`,
-    '비 이메일 계정으로 변경'
+    '일반 계정으로 변경'
   );
   if(!ok)return;
   xa225PendingStockActions.add(key);
@@ -5578,13 +5581,13 @@ async function xa211ConvertEmailStock(stockId,button){
     await loadAdminStock();
     if(!v62LastStockSuccess||!v62AvailableStock.some(s=>String(s.id)===key))
       throw new Error('변경 후 판매 가능 목록 갱신에 실패했습니다. 새로고침으로 재확인해 주세요.');
-    xa108NoteAction('이메일 미등록 · 비 이메일 계정 전환','#'+stockId);
-    showAdminFlash(`재고 #${stockId} (@${accountId}): DB 확인 완료 · 비 이메일 계정으로 변경됐습니다.`);
+    xa108NoteAction('이메일 미등록 · 일반 계정 전환','#'+stockId);
+    showAdminFlash(`재고 #${stockId} (@${accountId}): DB 확인 완료 · 일반 계정으로 변경됐습니다.`);
   }catch(e){
     let msg=String(e?.message||e||'전환 오류');
-    if(/PGRST202|42883|schema cache|could not find the function/i.test(msg))msg='비 이메일 계정 전환 SQL(v211)을 Supabase SQL Editor에서 한 번 설치해야 합니다.';
+    if(/PGRST202|42883|schema cache|could not find the function/i.test(msg))msg='일반 계정 전환 SQL(v211)을 Supabase SQL Editor에서 한 번 설치해야 합니다.';
     else if(/42501|permission denied|NOT_ADMIN|JWT|not authenticated/i.test(msg))msg='관리자 인증 권한을 확인해 주세요.';
-    showAdminFlash((changedOnServer?'서버 변경 후 검증 필요: ':'비 이메일 계정 변경 실패: ')+msg,true);
+    showAdminFlash((changedOnServer?'서버 변경 후 검증 필요: ':'일반 계정 변경 실패: ')+msg,true);
   }finally{
     xa225PendingStockActions.delete(key);
     if(button?.isConnected){button.disabled=false;button.innerHTML=originalHtml;if(window.lucide)lucide.createIcons();}
@@ -5596,7 +5599,7 @@ function renderV62Stock() {
   const excluded=v62AllStock.filter(s=>s.is_excluded===true);
   const g=available.filter(s=>xa225IsGeneralType(s.product_type)).length;
   const e=available.length-g;
-  const low=[['비 이메일',g],['이메일',e]].filter(([name,c])=>c<=3).map(([name,c])=>`${name} ${c}개`);
+  const low=[['일반 계정',g],['이메일 계정',e]].filter(([name,c])=>c<=3).map(([name,c])=>`${name} ${c}개`);
   const all=[...available.map(s=>({...s,xa108Flag:'available'})),...bad.map(s=>({...s,xa108Flag:'invalid'}))];
   const rows=all.filter(s=>v62TypeMatch(s)&&v62MatchesSearch(s.product_type,s.id,String(s.code||'').split(/-{4,}/)[0])&&(s.xa108Flag!=='available'||xa121RowMatchesFilter(s,xa121State.filter)));
   const excludedVisible=excluded.filter(s=>v62TypeMatch(s)&&v62MatchesSearch(s.product_type,s.id,String(s.code||'').split(/-{4,}/)[0]));
@@ -5604,7 +5607,7 @@ function renderV62Stock() {
      <summary><span><i data-lucide="archive" aria-hidden="true"></i> 판매 제외 재고 <b>${excludedVisible.length}개</b></span><span>목록 보기 <i data-lucide="chevron-down" aria-hidden="true"></i></span></summary>
      <div class="xa127-excluded-content"><p>판매 제외된 재고만 표시합니다. 이미 발급된 계정이나 교환 지급 재고는 서버에서 복구를 거부합니다.</p>${excludedVisible.length?excludedVisible.map(s=>v62StockCard(s,'excluded')).join(''):v62Empty('검색 조건에 맞는 판매 제외 재고가 없습니다.')}</div>
   </details>`:'';
-  el.innerHTML=xa121StockPanel()+xa123AuditPanel()+`<div class="xa108-stock-summary"><span>비 이메일 <b>${g}</b>개</span><span>이메일 <b>${e}</b>개</span><span>점검 필요 <b>${bad.length}</b>개</span></div>`+
+  el.innerHTML=xa121StockPanel()+xa123AuditPanel()+`<div class="xa108-stock-summary"><span>일반 계정 <b>${g}</b>개</span><span>이메일 계정 <b>${e}</b>개</span><span>점검 필요 <b>${bad.length}</b>개</span></div>`+
     (low.length?`<div class="xa108-alert">재고 부족 알림 · ${escapeHTML(low.join(' / '))} 남음</div>`:'')+
     (bad.length?`<div class="xa108-alert">품질 점검 대상 ${bad.length}개는 판매 가능 수량 집계에서 제외했습니다. 서버 발급 검증도 별도 확인이 필요합니다.</div>`:'')+
     `<div class="xa62-section-note"><strong>${rows.length}개 재고 표시</strong><span>판매 가능 ${available.length}개</span></div>`+
@@ -5743,7 +5746,7 @@ function renderV63Sales(){
   const email=rows.length-general;
   const total=rows.reduce((sum,o)=>sum+parseWon(o.price),0);
   const title=xa108Period==='today'?'오늘':xa108Period==='all'?'전체':`최근 ${xa108Period}일`;
-  el.innerHTML=`<div class="xa63-sales-kpis"><div><span>${title} 판매</span><strong>${rows.length}건</strong></div><div><span>비 이메일 계정</span><strong>${general}개</strong></div><div><span>이메일 계정</span><strong>${email}개</strong></div></div>`+
+  el.innerHTML=`<div class="xa63-sales-kpis"><div><span>${title} 판매</span><strong>${rows.length}건</strong></div><div><span>일반 계정</span><strong>${general}개</strong></div><div><span>이메일 계정</span><strong>${email}개</strong></div></div>`+
     `<div class="xa62-section-note"><strong>승인 완료 총액</strong><span>${formatWon(total)}</span></div>`+
     xa179SoldOpenButton()+
     (!xa108HasApprovedAt?`<div class="xa108-alert">승인 시각 미설치 · 주문 접수일로 임시 집계 중입니다. 정확한 승인일 통계는 동봉된 선택 SQL 적용 후부터 기록됩니다.</div>`:'')+
@@ -5798,7 +5801,7 @@ function xa108RenderOverview(){
   const urgent=pending.filter(o=>v63PendingRemainingMs(o)<300000).length;
   const general=v62AvailableStock.filter(s=>xa225IsGeneralType(s.product_type)).length;
   const email=v62AvailableStock.length-general;
-  el.innerHTML=`<span class="xa108-online"><i></i> 주문·재고 조회 성공</span><span>${urgent?'마감 임박 '+urgent+'개 · ':''}비 이메일 ${general}개 / 이메일 ${email}개</span><span>${v62InvalidStock.length?'재고 점검 '+v62InvalidStock.length+'개':'재고 형식 검사 완료'}</span>`;
+  el.innerHTML=`<span class="xa108-online"><i></i> 주문·재고 조회 성공</span><span>${urgent?'마감 임박 '+urgent+'개 · ':''}일반 계정 ${general}개 / 이메일 계정 ${email}개</span><span>${v62InvalidStock.length?'재고 점검 '+v62InvalidStock.length+'개':'재고 형식 검사 완료'}</span>`;
 }
 function xa108NoteAction(label,detail){
   xa108SessionEvents.unshift({label:String(label||'작업'),detail:xa120SafeLogDetail(detail),when:new Date()});
@@ -9264,7 +9267,7 @@ body{background:radial-gradient(ellipse at 50% 5%,#f9fefa 0%,#eaf3ed 80%)!import
     const type=el('xa157-import-type')?.value;
     const guide=el('xa157-import-guide');
     if(guide)guide.textContent=isGeneral(type)
-      ? '비 이메일 계정: 아이디----비밀번호----2FA----토큰 (4칸)'
+      ? '일반 계정: 아이디----비밀번호----2FA----토큰 (4칸)'
       : '이메일 계정: 아이디----비밀번호----이메일----메일비밀번호----2FA----토큰 (6칸)';
     const {list,errors}=inspect(),status=el('xa157-import-status'),submit=el('xa157-import-submit');
     if(status){status.classList.toggle('error',!!errors.length);status.textContent=errors.length
@@ -9280,7 +9283,7 @@ body{background:radial-gradient(ellipse at 50% 5%,#f9fefa 0%,#eaf3ed 80%)!import
   window.xa157SubmitImport=async function(){
     if(saving)return;
     const {type,list,errors}=inspect();if(!list.length||errors.length)return;
-    const label=isGeneral(type)?'비 이메일 계정':'이메일 계정';
+    const label=isGeneral(type)?'일반 계정':'이메일 계정';
     if(!window.confirm(`${label} ${list.length}개를 판매 가능 재고로 등록할까요?\n토큰은 관리자 전용 테이블에 별도 저장되며 고객 발급/조회에 포함하지 않습니다.`))return;
     saving=true;window.xa157PreviewImport();
     const status=el('xa157-import-status');if(status){status.classList.remove('error');status.textContent='서버 관리자 권한 및 중복 확인 중…';}
@@ -10861,7 +10864,7 @@ async function xa219PasteMfaOtp(){
 <script id="xa234-product-list-selection">
 /* v236: No progressive slide, reveal or collapse on the purchase page. */
 function xa234ChooseProduct(card) {
-  if (!card || card.getAttribute('aria-disabled') === 'true') return;
+  if (!card || card.getAttribute('aria-disabled') === 'true' || card.classList.contains('xa212-soldout')) return;
   // Both products remain fully visible; selection only updates order type, total and checkout state.
   const isMail=Boolean(card.querySelector('.product-name')?.textContent?.includes('X ID + MAIL'));
   selectProduct(card, isMail ? '이메일 계정' : '일반 계정', isMail ? '20,000 KRW' : '15,000 KRW');
