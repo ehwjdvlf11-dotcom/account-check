@@ -2176,7 +2176,7 @@ body.xa235-notice-open{overflow:hidden!important}
   <div class="xa62-shell" role="document">
     <header class="xa62-header">
       <div class="xa62-head-title">
-        <span class="xa62-kicker">X ACCOUNT · 관리자 <span id="xa118-build-tag" style="color:#435a72;font-size:9px;font-weight:900;letter-spacing:0">v242</span></span>
+        <span class="xa62-kicker">X ACCOUNT · 관리자 <span id="xa118-build-tag" style="color:#435a72;font-size:9px;font-weight:900;letter-spacing:0">v249</span></span>
         <div class="xa112-title-row"><h3>주문 · 재고 관리</h3><span id="xa112-admin-day-counter" class="xa112-day-counter" title="기준일: 2024년 8월 8일">D+829</span></div>
         <span class="xa62-subtitle">오늘 주문 · 결제수단별 승인기한</span>
       </div>
@@ -7676,11 +7676,28 @@ body{background:radial-gradient(ellipse 440px 390px at 50% -145px,#d0e9d4 0%,tra
 #admin-console-modal .xa121-badge[data-status=not_found]::before,#admin-console-modal .xa121-badge[data-status=review]::before{background:#e5a14b}
 #admin-console-modal .xa121-help{font-size:9px;line-height:1.55;color:#758b7d}
 @media(max-width:380px){#admin-console-modal .xa121-panel{padding:9px}#admin-console-modal .xa121-stats{gap:3px}#admin-console-modal .xa121-stat span{font-size:8.3px}#admin-console-modal .xa121-actions button{padding:5px 7px;font-size:9.3px}}
+#admin-console-modal .xa249-service-panel{border:1px solid #d7dfe6;border-radius:10px;background:#fff;margin:7px 0;font-size:10px}
+#admin-console-modal .xa249-service-panel summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;cursor:pointer}
+#admin-console-modal .xa249-service-panel summary span{color:#707b87;font-size:9px}
+#admin-console-modal .xa249-service-inner{padding:0 10px 10px;display:grid;gap:8px;color:#58636e}
+#admin-console-modal .xa249-service-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #edf0f2;padding:7px 0}
+#admin-console-modal .xa249-service-text{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+#admin-console-modal .xa249-service-text small{color:#6f7981;font-size:9px}
+#admin-console-modal .xa249-service-inner button{flex-shrink:0;border:1px solid #c6d0dc;border-radius:8px;background:#fff;color:#415c72;padding:7px 9px;font-weight:700}
+#admin-console-modal .xa121-badge[data-status=provider_error]{color:#606f7c}
+#admin-console-modal .xa121-badge[data-status=provider_error]::before{background:#8798a6}
 </style>
 <script id="xa121-x-status-script">
 // v171: authenticated ping + 2-at-a-time checks + connection diagnostics. Never send passwords, email or OTP to X or Edge.
 const xa121State={statuses:new Map(),lastFetch:0,lastError:'',installed:null,filter:'all',busy:false,cancelRequested:false,abortController:null,progress:'',progressError:false,autoQueued:false,problemsOpen:false,hasScanned:false,panelOpen:false,moreOpen:false};
-const XA121_STATUS_LABELS={found:'공개 조회',suspended:'정지 응답',not_found:'미발견',review:'확인 필요',unchecked:'미검사'};
+const XA121_STATUS_LABELS={found:'공개 조회',suspended:'정지 응답',not_found:'미발견',review:'계정 확인 필요',provider_error:'검사 서버 오류',unchecked:'미검사'};
+// The external FxTwitter service can fail without implying anything about the X account.
+// Keep service errors separate from account status and do not preserve transient errors between visits.
+function xa249ProviderError(detail){
+  return /(?:외부\s*API|FxTwitter|검사\s*서버|제공자|provider).*(?:오류|제한|시간\s*초과|HTTP|비JSON|응답\s*없|접속|연결|인증)|(?:검사\s*응답\s*누락|함수\s*응답.*초과|서버\s*연결\s*실패)/i.test(String(detail||''));
+}
+function xa249IsServiceError(rec){return rec?.status==='review'&&xa249ProviderError(rec.detail);}
+
 function xa121Username(row){
   const part=String(row?.code||'').split(/-{4,}/)[0].trim().replace(/^@/,'');
   return /^[A-Za-z0-9_]{1,15}$/.test(part)?part:'';
@@ -7691,7 +7708,7 @@ function xa121RecordFor(row){
 }
 function xa121StatusFor(row){
   if(!xa121Username(row))return 'review';
-  const rec=xa121RecordFor(row);return rec?.status||'unchecked';
+  const rec=xa121RecordFor(row);return xa249IsServiceError(rec)?'provider_error':rec?.status||'unchecked';
 }
 function xa121RowMatchesFilter(row, filter){
   if(filter==='all')return true;
@@ -7705,7 +7722,7 @@ function xa121Time(value){
 }
 function xa121Stats(){
   const rows=v62AvailableStock;
-  const counts={found:0,suspended:0,not_found:0,review:0,unchecked:0};
+  const counts={found:0,suspended:0,not_found:0,review:0,provider_error:0,unchecked:0};
   for(const row of rows)counts[xa121StatusFor(row)]++;
   return counts;
 }
@@ -7714,6 +7731,21 @@ function xa121Stats(){
 function xa121ProblemItems(){
   return v62AvailableStock.filter(row=>['review','suspended','not_found'].includes(xa121StatusFor(row)));
 }
+function xa249ServiceItems(){
+  return v62AvailableStock.filter(row=>xa121StatusFor(row)==='provider_error');
+}
+function xa249ServiceListHtml(){
+  const items=xa249ServiceItems();
+  if(!items.length)return '';
+  const cards=items.map(row=>{
+    const id=JSON.stringify(String(row.id));
+    const username=xa121Username(row)||'아이디 확인 필요';
+    const rec=xa121RecordFor(row);
+    return `<div class="xa249-service-row"><div class="xa249-service-text"><strong>@${escapeHTML(username)} <small>재고 #${escapeHTML(row.id)}</small></strong><small>${escapeHTML(rec?.detail||'외부 서비스 응답을 확인할 수 없습니다.')}</small></div><button type="button" onclick='xa121ScanOne(${id})' ${xa121State.busy?'disabled':''}>재검사</button></div>`;
+  }).join('');
+  return `<details class="xa249-service-panel"><summary><strong>검사 서버 오류 ${items.length}건</strong><span>계정 정지 판정 아님 · 원인 보기</span></summary><div class="xa249-service-inner"><p>FxTwitter 연결·요청 제한·시간 초과 등의 오류입니다. X 프로필이나 계정 로그인으로 별도 확인할 수 있으며, 오류만으로 판매 제외하지 않습니다.</p><button type="button" onclick="xa171Diagnose()" ${xa121State.busy?'disabled':''}>서버 연결 진단</button>${cards}</div></details>`;
+}
+
 function xa121ProblemAdvice(status){
   if(status==='suspended')return '조치: X 프로필과 실제 로그인으로 정지 여부 확인 → 문제가 확인되면 판매 제외';
   if(status==='not_found')return '조치: 아이디 변경 여부·X 프로필 확인 → 재검사 → 미해결 시 판매 보류 검토';
@@ -7764,11 +7796,11 @@ function xa121StockPanel(){
   return `<details id="xa211-status-panel" class="xa121-panel xa211-status-panel" ${xa121State.panelOpen?'open':''} ontoggle="xa211ToggleStatusPanel(this)">
     <summary class="xa211-status-summary">
       <span class="xa211-status-name"><i data-lucide="shield-check" aria-hidden="true"></i><strong>X 계정 상태 검사</strong><small>재고 ${v62AvailableStock.length}개</small></span>
-      <span class="xa211-status-counts"><b>${c.found}</b> 정상 <b class="${pending?'xa211-has-problems':''}">${pending}</b> 주의${c.unchecked?` · 미검사 ${c.unchecked}`:''}</span>
+      <span class="xa211-status-counts"><b>${c.found}</b> 정상 <b class="${pending?'xa211-has-problems':''}">${pending}</b> 주의${c.provider_error?` · 서버 오류 ${c.provider_error}`:''}${c.unchecked?` · 미검사 ${c.unchecked}`:''}</span>
       <i data-lucide="chevron-down" aria-hidden="true" class="xa211-status-chevron"></i>
     </summary>
     <div class="xa211-status-body">
-      <div class="xa211-mini-stats"><span>정상 <b>${c.found}</b></span><span>정지 응답 <b>${c.suspended}</b></span><span>미발견 <b>${c.not_found}</b></span><span>확인 필요 <b>${c.review}</b></span></div>
+      <div class="xa211-mini-stats"><span>정상 <b>${c.found}</b></span><span>정지 응답 <b>${c.suspended}</b></span><span>미발견 <b>${c.not_found}</b></span><span>계정 확인 <b>${c.review}</b></span>${c.provider_error?`<span>서버 오류 <b>${c.provider_error}</b></span>`:''}</div>
       <div class="xa211-quick-actions">
         <button type="button" class="xa121-primary" onclick="xa121ScanAll()" ${xa121State.busy?'disabled':''}><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>전체 검사</button>
         <button type="button" onclick="xa121ScanAttention()" ${xa121State.busy?'disabled':''}><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 3.1 6.8"/><path d="M3 4v7h7"/></svg>문제 재검사</button>
@@ -7777,13 +7809,14 @@ function xa121StockPanel(){
       </div>
       <div class="xa121-progress xa211-compact-progress" data-error="${xa121State.progressError}" title="${escapeHTML(progress)}">${escapeHTML(progress)}</div>
       ${xa121ProblemListHtml()}
+      ${xa249ServiceListHtml()}
       <details class="xa211-options" ${xa121State.moreOpen?'open':''} ontoggle="xa211ToggleStatusMore(this)">
         <summary>검사 필터 · 서버 진단 · 안내</summary>
         <div class="xa211-options-body">
           <select class="xa121-filter" aria-label="계정 상태 필터" onchange="xa121SetFilter(this.value)">
             <option value="all" ${xa121State.filter==='all'?'selected':''}>전체 상태 · 미검사 ${c.unchecked}개</option>
             <option value="attention" ${xa121State.filter==='attention'?'selected':''}>문제 계정만 표시</option>
-            ${[['found','정상 조회'],['suspended','정지 응답'],['not_found','미발견'],['review','확인 필요'],['unchecked','미검사']].map(([value,label])=>`<option value="${value}" ${xa121State.filter===value?'selected':''}>${label}</option>`).join('')}
+            ${[['found','정상 조회'],['suspended','정지 응답'],['not_found','미발견'],['review','계정 확인 필요'],['provider_error','검사 서버 오류'],['unchecked','미검사']].map(([value,label])=>`<option value="${value}" ${xa121State.filter===value?'selected':''}>${label}</option>`).join('')}
           </select>
           <button type="button" class="xa211-server-action" onclick="xa171Diagnose()" ${xa121State.busy?'disabled':''}><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M8 12h8M12 8v8"/></svg>서버 연결 진단</button>
           <div class="xa121-help">정상 조회는 공개 프로필 확인이며 로그인 가능 보장은 아닙니다. FxTwitter 결과만으로 정지 판정·판매 제외를 자동 적용하지 않습니다.</div>
@@ -7802,7 +7835,7 @@ function xa121StockCardStatus(row){
   return `<div class="xa121-row"><div class="xa121-row-main"><span class="xa121-badge" data-status="${s}">${XA121_STATUS_LABELS[s]}</span><small>${escapeHTML(xa121Time(rec?.checked_at))} · ${safeDetail}</small></div><button type="button" onclick='xa121ScanOne(${id})' ${xa121State.busy?'disabled':''}><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 3.1 6.8"/><path d="M3 4v7h7"/></svg>재검사</button></div>`;
 }
 function xa121SetFilter(value){
-  const allowed=['all','attention','found','suspended','not_found','review','unchecked'];
+  const allowed=['all','attention','found','suspended','not_found','review','provider_error','unchecked'];
   if(!allowed.includes(value))return;
   xa121State.filter=value;
   renderV62Stock();
@@ -7818,7 +7851,7 @@ async function xa121LoadStatuses(force=false){
     const raw=JSON.parse(localStorage.getItem('xa166_fxtwitter_status_v1')||'[]');
     const allowed=['found','suspended','not_found','review'];
     const entries=(Array.isArray(raw)?raw:[]).filter(x=>x&&allowed.includes(x.status)&&
-      typeof x.username==='string'&&typeof x.stock_id==='string'&&typeof x.checked_at==='string');
+      typeof x.username==='string'&&typeof x.stock_id==='string'&&typeof x.checked_at==='string'&&!xa249IsServiceError(x));
     xa121State.statuses=new Map(entries.map(x=>[x.stock_id,x]));
     xa121State.installed=true;xa121State.lastFetch=Date.now();xa121State.lastError='';
     xa121State.progress=entries.length?`이 브라우저의 이전 검사 결과 ${entries.length}건 불러옴`:
@@ -7830,7 +7863,7 @@ async function xa121LoadStatuses(force=false){
 function xa166SaveStatuses(){
   try{
     // Limit stored fields; do not store account passwords, mail, or OTP.
-    const list=[...xa121State.statuses.values()].map(({stock_id,username,status,checked_at,detail})=>
+    const list=[...xa121State.statuses.values()].filter(x=>!xa249IsServiceError(x)).map(({stock_id,username,status,checked_at,detail})=>
       ({stock_id:String(stock_id),username,status,checked_at,detail:String(detail||'').slice(0,150)}));
     localStorage.setItem('xa166_fxtwitter_status_v1',JSON.stringify(list.slice(-3000)));
   }catch{}
@@ -7930,7 +7963,7 @@ async function xa171Diagnose(){
     try{
       const r=await fetch(`${SUPABASE_URL}/functions/v1/xa166-fxtwitter-status`,{method:'GET',mode:'cors',cache:'no-store',signal:controller.signal});
       const data=(r.headers.get('content-type')||'').includes('json')?await r.json().catch(()=>null):null;
-      notes.push(r.ok&&data?.version===171?'GET 정상 (v171)':`GET HTTP ${r.status}${data?.version?' v'+data.version:''}`);
+      notes.push(r.ok&&[171,172].includes(Number(data?.version))?`GET 정상 (v${data.version})`:`GET HTTP ${r.status}${data?.version?' v'+data.version:''}`);
     }catch(e){notes.push(controller.signal.aborted?'GET 7초 초과':'GET 연결 실패 · CORS/인증/게이트웨이 점검');}
     finally{clearTimeout(timer);if(xa121State.abortController===controller)xa121State.abortController=null;}
     if(xa121State.cancelRequested)return false;
@@ -7958,13 +7991,13 @@ async function xa121RunScan(rawIds,automatic=false){
   try{
     xa121State.progress='서버 연결 및 관리자 인증 확인 중 · 계정 정보 전송 전';xa121RefreshView();
     const ping=await xa171Invoke({mode:'ping'},12000);
-    if(ping.version!==171)throw new Error(`함수 버전 불일치 · v171 코드 배포 확인 (${ping.version||'미확인'})`);
+    if(![171,172].includes(Number(ping.version)))throw new Error(`함수 버전 불일치 · v171/172 코드 배포 확인 (${ping.version||'미확인'})`);
     for(let i=0;i<ids.length;i+=2){
       if(xa121State.cancelRequested)break;
       const chunk=ids.slice(i,i+2);
       xa121State.progress=`검사 중 ${completed}/${ids.length}개 · ${i+1}~${i+chunk.length}번 요청 (최대 14초)`;
       xa121RefreshView();
-      const data=await xa171Invoke({stock_ids:chunk},14000);
+      const data=await xa171Invoke({stock_ids:chunk},18000);
       if(xa121State.cancelRequested)break;
       const returned=new Map((Array.isArray(data.results)?data.results:[])
         .filter(row=>row&&chunk.includes(String(row.stock_id))&&['found','suspended','not_found','review'].includes(row.status))
@@ -7977,8 +8010,10 @@ async function xa121RunScan(rawIds,automatic=false){
       }
       completed+=chunk.length;xa166SaveStatuses();
       xa121State.progress=`검사 진행 ${completed}/${ids.length}개 · 결과 저장됨`;xa121RefreshView();
-      if(rows.every(row=>row.status==='review'&&/외부 API (연결 오류|4초 시간 초과|요청 제한|HTTP)/.test(String(row.detail||'')))){
-        stopForProvider=true;xa121State.progress=`${completed}/${ids.length}개 확인 · FxTwitter 응답 문제로 나머지 보류`;
+      const serviceFailures=rows.filter(xa249IsServiceError);
+      if(serviceFailures.length){
+        stopForProvider=true;
+        xa121State.progress=`${completed}/${ids.length}개 검사 · 외부 서버 오류 ${serviceFailures.length}건 감지, 나머지 검사 중단 (계정 정지 아님)`;
         xa121State.progressError=true;break;
       }
       if(i+2<ids.length)await new Promise(resolve=>setTimeout(resolve,1400));
@@ -7990,6 +8025,7 @@ async function xa121RunScan(rawIds,automatic=false){
     xa121State.lastFetch=Date.now();
     xa121State.hasScanned=true;
     if(xa121ProblemItems().length){xa121State.panelOpen=true;xa121State.problemsOpen=true;}
+    if(xa249ServiceItems().length)xa121State.panelOpen=true;
   }catch(e){
     xa121State.progress=xa121State.cancelRequested?`사용자 중단 · ${completed}/${ids.length}개 유지`:
       `검사 실패 (${completed}/${ids.length}) · ${String(e?.message||e).slice(0,210)}`;
@@ -8042,7 +8078,7 @@ function xa123BuildAudit(){
     const isEmail=xa123IsEmail(stock,p);
     // Email stock allows 5 standard parts or a 6th 40-character original metadata field.
     const needed=isEmail?5:3;
-    const fieldCountOk=isEmail ? (p.length===5 || (p.length===6 && /^[0-9a-f]{40}$/i.test(p[5]||''))) : p.length===3;
+    const fieldCountOk=isEmail ? (p.length===5 || (p.length===6 && /^[0-9a-f]{40}$/i.test(p[5]||''))) : (p.length===3 || (p.length===4 && /^[0-9a-f]{40}$/i.test(p[3]||'')));
     const validKey=xa118SecretFromStock(stock.code);
     // Old orders can store only a 16-char Base32 lookup token. This is NOT a
     // verified 3/5-field stock record; list it separately, never mark valid.
@@ -8056,7 +8092,7 @@ function xa123BuildAudit(){
       add('lookup','critical','2FA 조회 코드 확인 필요',`재고 #${id} · 2FA가 없거나 Base32 형식이 아닙니다.`,id);
     }
     if(!legacyToken&&!fieldCountOk)
-      add('quality','warning','재고 필드 수 불일치',`재고 #${id} · ${isEmail?'이메일 5항목 또는 원본부가정보 포함 6항목':'일반 3항목'}이어야 하지만 ${p.length}항목입니다.`,id);
+      add('quality','warning','재고 필드 수 불일치',`재고 #${id} · ${isEmail?'이메일 5항목 또는 원본부가정보 포함 6항목':'일반 3항목 또는 원본부가정보 포함 4항목'}이어야 하지만 ${p.length}항목입니다.`,id);
     if(!legacyToken){
       if(!p[0]||!p[1])add('quality','critical','계정 ID 또는 비밀번호 누락',`재고 #${id} · 원본 입력 형식을 확인하세요.`,id);
       else if(!/^[a-zA-Z0-9_]{1,15}$/.test(p[0]))add('quality','warning','X 아이디 형식 확인',`재고 #${id} · X 아이디 길이 또는 문자 구성을 확인하세요.`,id);
@@ -8086,11 +8122,15 @@ function xa123BuildAudit(){
       const old=seen[kind].get(value);
       if(old&&old!==id){
         const oldStock=stocks.find(s=>String(s.id||'')===old);
-        const historical=oldStock?.is_excluded===true||stock.is_excluded===true;
+        const historical=!(oldStock?.is_used===false&&oldStock?.is_excluded!==true&&stock.is_used===false&&stock.is_excluded!==true);
         if(historical)historicalDupCount++;else dupCount++;
         const k={id:'X 아이디',email:'이메일 주소',secret:'2FA 비밀키'}[kind];
         add('duplicate',historical?'info':'critical',historical?'판매 제외 기록 포함 중복 '+k:'활성 재고 중복 '+k,
-          `재고 #${old}와 #${id} · ${historical?'과거/제외 이력(삭제 대상 아님)':'두 기록 모두 판매 제외되지 않음'}`,id);
+          `재고 #${old}와 #${id} · ${historical?'판매 완료/제외 기록 포함(삭제 대상 아님)':'두 기록 모두 현재 판매 가능'}`,id);
+        // Remember an active copy for subsequent comparisons; historical stock
+        // must not hide a collision between two OTHER available accounts.
+        if(historical&&oldStock?.is_used!==false&&stock.is_used===false&&stock.is_excluded!==true)
+          seen[kind].set(value,id);
       }else seen[kind].set(value,id);
     }
   }
@@ -8119,7 +8159,13 @@ function xa123BuildAudit(){
     if(key&&normalizedBuyer&&key!==normalizedBuyer)
       add('lookup','warning','주문 조회 필드와 2FA 불일치',`주문 ${no} · 구매자 조회 필드와 실제 2FA가 다릅니다. 표시·재조회 연동 확인 필요.`,'',no);
     const stock=v62StockByCode.get(assigned);
-    if(!stock)add('orders','warning','주문에 연결된 재고 미발견',`주문 ${no} · 등록된 재고 테이블에서 원본을 찾지 못했습니다.`,'',no);
+    if(!stock){
+      const account=String(assigned).split(/-{4,}/)[0].trim().toLowerCase();
+      const candidates=account?v62AllStock.filter(s=>String(s.code||'').split(/-{4,}/)[0].trim().toLowerCase()===account):[];
+      if(candidates.length===1&&candidates[0].is_used===true)
+        add('orders','info','주문 원본 변경 이력 확인',`주문 ${no} · 계정 ID가 일치하는 사용 완료 재고 #${candidates[0].id}가 있습니다. 계정 정보 변경 여부를 확인하세요.`,String(candidates[0].id),no);
+      else add('orders','warning','주문에 연결된 재고 미발견',`주문 ${no} · 원본 일치 없음. 동일 ID 재고 ${candidates.length}건 · 이력 확인 필요.`,'',no);
+    }
     else if(o.status==='APPROVED'&&stock.is_used===false)
       add('orders','warning','판매완료 / 재고 판매가능 불일치',`주문 ${no} · 재사용/반환 이력 여부를 확인하세요.`,String(stock.id),no);
     else if(o.status==='REFUNDED'&&stock.is_used===true)
