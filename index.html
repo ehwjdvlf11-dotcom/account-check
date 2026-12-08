@@ -2497,7 +2497,7 @@ function xa90RenderIssuedAccounts(items){
     const pwText=failed?'조회 실패':String(item.accountPw||'조회 실패');
     const codeText=xa118Only2FA(item.lookupCode);
     const mailAvailable=Boolean(item.isEmail && !failed && item.email && item.email.includes('@'));
-    const hotmail=mailAvailable && xa97IsHotmailAddress(item.email);
+    const hotmail=false; // v270: all registered mailbox accounts use UnlimitMail
     const number=String(item.index || idx+1).padStart(2,'0');
     const smallCopy=(key,description)=>`<button type="button" class="xa100-copy" data-copy="${key}" aria-label="${description} 복사" title="${description} 복사"><i data-lucide="copy"></i><span>복사</span></button>`;
     const otpCell=failed
@@ -3126,11 +3126,7 @@ function openEmailInboxModal() {
   notice.classList.remove('hidden');
   const foot=notice.querySelector('.email-notice-v46-foot span');
   if(foot){
-    foot.textContent=xa97IsHotmailAddress(email)
-      ? '안내를 확인하면 관리자 문의 화면으로 이동합니다. 메일 관련 문의는 관리자에게 연락해 주세요.'
-      : xa251IsUnlimitMailDomain(email)
-        ? '확인을 누르면 이 사이트에서 X 인증번호 조회를 시도합니다. 이메일 비밀번호는 화면에 노출하지 않고 서버에서 처리합니다. 서버 연결이 필요합니다.'
-        : '버튼을 누르면 이 사이트 안에서 이메일 확인함이 열립니다. 메일이 오지 않는 경우 관리자에게 문의해 주세요.';
+    foot.textContent='확인을 누르면 UnlimitMail에서 X 인증번호를 조회합니다. 이메일 비밀번호는 화면에 노출하지 않습니다.';
   }
   modal.classList.remove('hidden');
   document.body.style.overflow='hidden';
@@ -3147,10 +3143,6 @@ function closeInboxModal() {
 function showRealInbox() {
   if (!currentMailAccessAllowed) { closeInboxModal(); return; }
   // 이 버튼은 기존 이메일 확인 안내의 '확인' 버튼에서만 호출합니다.
-  if (xa97IsHotmailAddress(currentEmailForInbox)) {
-    xa97ShowHotmailNotice();
-    return;
-  }
   if(!currentSearchKey){
     alert('메일 조회에 필요한 계정 조회코드를 찾을 수 없습니다. 관리자에게 문의해 주세요.');
     return;
@@ -3168,25 +3160,23 @@ const XA_MAIL_API = SUPABASE_URL + '/functions/v1/fetch-mai';
 // v251: only explicitly configured UnlimitMail mail domain uses new buyer endpoint.
 // Never send client-side mailbox passwords or inventory tokens.
 const XA251_MAIL_API = SUPABASE_URL + '/functions/v1/xa251-unlimitmail-code';
-// v253: For buyer mail, custom domains use UnlimitMail FIRST. Known legacy IMAP
-// providers stay on fetch-mai. The Edge Function MUST verify each mail domain
-// against its server-side XA251_UNLIMITMAIL_DOMAINS allowlist before sending
-// any credentials to UnlimitMail. Never allow arbitrary domains upstream.
-const XA253_LEGACY_IMAP_DOMAINS = new Set([
-  'rambler.ru','gmx.com','gmx.net','gmx.de','gmx.co.uk','firstmail.ltd'
-]);
+// v270: Per the site operator, all registered EMAIL accounts use UnlimitMail.
+// The backend looks up mailbox credentials in its own authenticated stock/order
+// records. The browser sends neither mail passwords nor private inventory tokens.
 function xa251IsUnlimitMailDomain(value){
   const email=String(value||'').trim().toLowerCase();
-  const domain=email.split('@')[1]||'';
-  if (!/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(domain)) return false;
-  if (XA253_LEGACY_IMAP_DOMAINS.has(domain)) return false;
-  // Outlook/Hotmail are handled by the existing separate notice and do not use IMAP.
-  if (/^(hotmail|outlook|live|msn)\./i.test(domain)) return false;
-  // Google or major free mailbox providers are NOT UnlimitMail hosted mailboxes.
-  if (/^(gmail\.com|googlemail\.com|yahoo\.[a-z.]+|naver\.com|daum\.net|hanmail\.net)$/i.test(domain)) return false;
-  // New custom domains use UnlimitMail for buyer OTP only; unknown domains
-  // are rejected server-side until explicitly approved in the allowlist.
-  return true;
+  return /^[^@\s]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email);
+}
+const XA270_ADMIN_UID = '9ea35807-0506-4c29-a537-ffe76ff4bd4';
+async function xa270GetAdminToken(){
+  if(!supabaseClient)throw new Error('Supabase 관리자 서버에 연결되지 않았습니다.');
+  const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+  if(userError||!user)throw new Error('관리자 세션 인증에 실패했습니다. 다시 로그인해 주세요.');
+  const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError||!session?.access_token)throw new Error('관리자 로그인이 필요합니다.');
+  if(user.id!==XA270_ADMIN_UID || String(user.email||'').toLowerCase()!=='admin@xaccount.com')
+    throw new Error('로그인 계정이 등록된 관리자 UID와 다릅니다. 관리자 로그아웃 후 다시 로그인해 주세요.');
+  return session.access_token;
 }
 
 let connectedInboxItems = [];
@@ -3197,9 +3187,13 @@ let xa128AdminMailStockId = null;
 const XA_INBOX_ERRORS = {
   AUTH_FAILED: '메일 서버 인증에 실패했습니다. 제공업체의 메일 접근 권한이나 연결 상태를 확인해 주세요.',
   ADMIN_NOT_CONFIGURED: '관리자 메일 조회 서버 인증 설정이 아직 완료되지 않았습니다. XA259_ADMIN_USER_ID를 확인해 주세요.',
-  FORBIDDEN: '이메일 검사 권한이 없습니다. 승인된 관리자 계정으로 로그인해 주세요.',
+  FORBIDDEN: '관리자 조회 인증이 거부되었습니다. Edge Function이 최신 v270인지 확인해 주세요.',
+  ADMIN_SESSION_MISMATCH: '현재 로그인 세션의 UID가 관리자 계정과 다릅니다. 관리자 재로그인이 필요합니다.',
+  ADMIN_EMAIL_MISMATCH: '관리자 인증 이메일이 일치하지 않습니다.',
+  ADMIN_EMAIL_UNVERIFIED: '관리자 이메일 인증이 완료되지 않았습니다.',
+  INVALID_MAIL_DOMAIN: '저장된 이메일 주소 형식이 올바르지 않습니다.',
   NO_MAIL_ACCOUNT: '이 발급 코드에는 확인 가능한 메일 계정이 등록되지 않았습니다.',
-  UNSUPPORTED_MAIL: 'UnlimitMail 연동 도메인 목록에 없는 메일입니다. 관리자에게 도메인 등록을 요청해 주세요. 메일 비밀번호는 UnlimitMail로 전송되지 않았습니다.',
+  UNSUPPORTED_MAIL: '이전 버전 메일 서버의 도메인 제한이 남아 있습니다. xa251-unlimitmail-code v270 배포를 확인해 주세요.',
   NOT_FOUND: '발급 코드에 연결된 메일 정보를 찾지 못했습니다.',
   CONNECT_FAILED: '메일 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
   TIMEOUT: '메일 서버의 응답 시간이 초과됐습니다.',
@@ -3233,10 +3227,6 @@ function inboxSetStatus(message, isError=false) {
 }
 function openInboxViewer() {
   if (xa128AdminMailStockId === null && !currentMailAccessAllowed) return;
-  if (xa97IsHotmailAddress(currentEmailForInbox)) {
-    xa97ShowHotmailNotice();
-    return;
-  }
   if ((!currentSearchKey && xa128AdminMailStockId === null) || !currentEmailForInbox) {
     alert('발급 코드 또는 관리자 재고 연결 정보가 없습니다. 먼저 계정을 다시 조회해 주세요.');
     return;
@@ -3269,7 +3259,6 @@ function closeInboxViewer() {
 }
 async function loadConnectedInbox() {
   if (xa128AdminMailStockId === null && !currentMailAccessAllowed) return;
-  if (xa97IsHotmailAddress(currentEmailForInbox)) return; // Never request Hotmail mail here.
   if (inboxLoading) return;
   const status = document.getElementById('xa-inbox-status');
   const list = document.getElementById('xa-inbox-content');
@@ -3315,9 +3304,7 @@ async function loadConnectedInbox() {
       }
     }
     if (xa128AdminMailStockId !== null) {
-      const {data:{session},error:sessionError} = await supabaseClient.auth.getSession();
-      if(sessionError || !session?.access_token) throw new Error('관리자 세션이 만료됐습니다. 다시 로그인해 주세요.');
-      requestHeaders.Authorization = 'Bearer ' + session.access_token;
+      requestHeaders.Authorization = 'Bearer ' + await xa270GetAdminToken();
       // Admin uses the same selected endpoint (UnlimitMail for custom domains,
       // existing fetch-mai for legacy IMAP). No mailbox password is exposed.
       requestBody = { admin_stock_id: Number(xa128AdminMailStockId) };
@@ -5545,10 +5532,6 @@ async function xa128OpenAdminInbox(stockId, button){
   }
   const email = String(parts[2]||'').trim();
   if(!email.includes('@')){showAdminFlash('이메일 형식이 올바르지 않은 재고입니다.',true);return;}
-  if(xa97IsHotmailAddress(email)){
-    showAdminFlash('Hotmail 계정은 관리자 문의 방식이며 IMAP 내부 조회 대상이 아닙니다.',true);
-    return;
-  }
   try {
     const {data:{user},error} = await supabaseClient.auth.getUser();
     if(error || String(user?.email||'').toLowerCase()!=='admin@xaccount.com')
@@ -6286,13 +6269,9 @@ function xa260AdminMailControl({stockId=null, orderNo=null, email='', isActive=(
   lookup.addEventListener('click',async()=>{
     if(running||!wrap.isConnected||!isActive())return;
     if(!supabaseClient){status.hidden=false;status.textContent='서버 연결을 확인해 주세요.';return;}
-    if(xa97IsHotmailAddress(email)){
-      status.hidden=false;status.textContent='Hotmail/Outlook은 이 조회 방식을 지원하지 않습니다.';return;
-    }
     running=true;lookup.disabled=true;lookup.textContent='조회 중…';status.hidden=true;result.hidden=true;
     try {
-      const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
-      if(sessionError||!session?.access_token)throw new Error('관리자 로그인이 필요합니다.');
+      const adminToken=await xa270GetAdminToken();
       const useUnlimit=xa251IsUnlimitMailDomain(email);
       let endpoint=useUnlimit?XA251_MAIL_API:XA_MAIL_API;
       let body;
@@ -6311,7 +6290,7 @@ function xa260AdminMailControl({stockId=null, orderNo=null, email='', isActive=(
       }else{throw new Error('조회할 계정 정보가 없습니다.');}
       const response=await fetch(endpoint,{
         method:'POST',mode:'cors',
-        headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token},
+        headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+adminToken},
         body:JSON.stringify(body),
       });
       let payload=null;
@@ -12255,3 +12234,4 @@ xa262SyncNav(document.getElementById('main-card')?.dataset.currentScreen || 'ste
 </style>
 </body>
 </html>
+<!-- v270: verified admin-session diagnostics and unified UnlimitMail routing -->
