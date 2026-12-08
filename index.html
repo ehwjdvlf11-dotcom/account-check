@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 
 <html lang="ko">
+<!-- X ACCOUNT v256: buyer mail search-key handling patch. -->
 <!-- X ACCOUNT v71: unified pearl & forest compact mobile UI, established server functions retained. -->
 <head>
 <meta name="x-account-version" content="v188-price-old-order-recovery" />
@@ -1923,18 +1924,12 @@ body.xa235-notice-open{overflow:hidden!important}
       <li><div class="xa71-notice-row"><span class="xa71-notice-index">04</span><div><strong>재전송 후 확인</strong><span>이메일이 오지 않는다면 코드 다시 보내기를 시도한 후 메일함을 다시 확인해 주세요.</span></div></div></li>
       <li><div class="xa71-notice-row"><span class="xa71-notice-index">05</span><div><strong>교환 및 문의</strong><span>메일함에 이메일이 도착하지 않는다면 관리자에게 문의해 주세요. 확인 후 가능한 조치를 안내합니다.</span></div></div></li>
     </ol>
-    <p class="email-notice-v46-foot"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v5"/><circle cx="12" cy="7" r="1" fill="currentColor" stroke="none"/></svg><span>확인을 누르면 이메일 확인함이 열립니다. 메일이 오지 않는 경우 관리자에게 문의해 주세요.</span></p>
+    <p class="email-notice-v46-foot"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v5"/><circle cx="12" cy="7" r="1" fill="currentColor" stroke="none"/></svg><span>버튼을 누르면 이 사이트 안에서 이메일 확인함이 열립니다. 메일이 오지 않는 경우 관리자에게 문의해 주세요.</span></p>
     <div class="email-notice-v46-actions">
       <button class="x-btn-dark" onclick="closeInboxModal()" type="button">취소</button>
-      <button class="email-notice-v46-confirm" onclick="showRealInbox()" type="button"><i data-lucide="mail-open" aria-hidden="true"></i> 확인</button>
+      <button class="email-notice-v46-confirm" onclick="showRealInbox()" type="button"><i data-lucide="mail-open" aria-hidden="true"></i> 사이트에서 인증번호 조회</button>
     </div>
-    <div id="xa250-buyer-external" class="xa250-buyer-external" hidden>
-      <div class="xa250-buyer-external-title"><i data-lucide="external-link" aria-hidden="true"></i> UnlimitMail 외부 메일함</div>
-      <p>UnlimitMail 웹 조회창에는 <strong>이메일|메일비밀번호</strong> 형식으로 입력합니다. 예: <code>mail@example.com|메일비밀번호</code>. 재고 등록에 사용하는 <code>----</code> 구분자를 웹 조회창에 그대로 붙여넣으면 조회되지 않습니다.</p>
-      <div class="xa250-buyer-email-line"><span id="xa250-buyer-mail-address"></span><button type="button" onclick="xa250CopyBuyerEmail(this)">이메일 복사</button></div>
-      <a class="xa250-buyer-open" href="https://unlimitmail.com/vi/email" target="_blank" rel="noopener noreferrer">UnlimitMail 메일 조회 페이지 열기 <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
-      <small>사이트 내부 자동 조회는 이메일과 메일 비밀번호를 서버에서 따로 전달하므로 세로줄을 입력할 필요가 없습니다. 외부 웹 조회를 이용하려면 메일 비밀번호가 별도로 필요합니다. 사이트는 메일 비밀번호·관리자 토큰을 구매자 화면이나 외부 링크에 포함하지 않습니다.</small>
-    </div>
+
   </section>
   <section class="xa97-hotmail-panel hidden" aria-label="Hotmail 메일함 안내">
     <div class="xa97-hotmail-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/><circle cx="18" cy="17" r="4" fill="#e9f6ed"/><path d="M18 15v2.5"/><path d="M18 19h.01"/></svg></div>
@@ -2004,7 +1999,7 @@ body.xa235-notice-open{overflow:hidden!important}
       </div>
       <div class="xa55-section-title"><span>이용약관</span></div>
       <div class="xa-terms-box xa55-terms-list" aria-label="필수 거래조건 네 항목">
-        <article class="xa-terms-item xa55-term-card">
+<article class="xa-terms-item xa55-term-card">
           <span class="xa-terms-num">01</span>
           <div><strong>불법 행위 금지 및 거래 제한</strong>
             <p>사기, 피싱, 불법 도박, 마약 거래, 음란물 유포, 타인 사칭, 무분별한 광고 등 불법적이거나 타인에게 피해를 주는 목적으로 계정을 이용하는 행위를 엄격히 금지합니다.</p>
@@ -3004,7 +2999,7 @@ async function copyText(text) {
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(value);
-      return true;
+return true;
     }
   } catch (e) {}
   try {
@@ -3094,8 +3089,8 @@ function openEmailInboxModal() {
     foot.textContent=xa97IsHotmailAddress(email)
       ? '안내를 확인하면 관리자 문의 화면으로 이동합니다. 메일 관련 문의는 관리자에게 연락해 주세요.'
       : xa251IsUnlimitMailDomain(email)
-        ? 'UnlimitMail에서 X 인증번호를 자동 조회합니다. 외부 사이트에 직접 입력할 때만 이메일|비밀번호 형식을 사용합니다. 이 사이트는 메일 비밀번호를 서버에서 별도 전달합니다.'
-        : '확인을 누르면 이메일 확인함이 열립니다. 메일이 오지 않는 경우 관리자에게 문의해 주세요.';
+        ? '확인을 누르면 이 사이트에서 X 인증번호 조회를 시도합니다. 이메일 비밀번호는 화면에 노출하지 않고 서버에서 처리합니다. 서버 연결이 필요합니다.'
+        : '버튼을 누르면 이 사이트 안에서 이메일 확인함이 열립니다. 메일이 오지 않는 경우 관리자에게 문의해 주세요.';
   }
   modal.classList.remove('hidden');
   document.body.style.overflow='hidden';
@@ -3246,7 +3241,17 @@ async function loadConnectedInbox() {
   try {
     // Firstmail/GMX/Rambler: The Edge Function reads stored credentials server-side.
     // Admin-only inventory check uses a verified Supabase user JWT, never an email password.
-    let requestBody = { search_key: currentSearchKey }; // v133: unique approved buyer_code first; no 2FA fallback on ambiguity
+    // v256: Never send a whole stock tuple to the buyer mail endpoint.
+    const rawMailLookupKey = String(currentSearchKey || '')
+      .replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+    const validOpaqueKey = rawMailLookupKey.length >= 8 &&
+      rawMailLookupKey.length <= 200 && !/[\s@]|-{4,}/.test(rawMailLookupKey);
+    const valid2faKey = normalizeTotpSecret(currentMailboxLookupKey);
+    const mailLookupKey = validOpaqueKey ? rawMailLookupKey : valid2faKey;
+    if (!mailLookupKey && xa128AdminMailStockId === null) {
+      throw new Error('유효한 구매자 발급 코드 또는 현재 계정 2FA를 확인할 수 없습니다.');
+    }
+    let requestBody = { search_key: mailLookupKey }; // Server verifies approved orders and receipts
     const requestHeaders = { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY };
     let mailEndpoint=XA_MAIL_API;
     // v251: buyer OTP from UnlimitMail for approved orders ONLY; no browser mailbox password.
@@ -4004,7 +4009,7 @@ function xa252IsNoTwoFA(value){
 }
 function xa252SetBuyerTwofaMode(noTwoFa){
   const otpRow=document.querySelector('#step-result .result-field.is-otp');
-  if(otpRow){otpRow.classList.toggle('hidden',!!noTwoFa);otpRow.hidden=!!noTwoFa;}
+if(otpRow){otpRow.classList.toggle('hidden',!!noTwoFa);otpRow.hidden=!!noTwoFa;}
   const title=document.querySelector('#step-result .xa74-code-title');
   if(title){
     const textNodes=Array.from(title.childNodes).filter(n=>n.nodeType===3);
@@ -4110,7 +4115,7 @@ async function displayAccountResult(code, preloadedResult=undefined) {
   const cleanCode = xa124NormalizeLookupInput(code);
   if (!cleanCode) { setAccountResultState('error', '발급 코드가 비어 있습니다.'); return; }
   const requestId = ++accountResultRequestSequence;
-  currentSearchKey = cleanCode;
+  currentSearchKey = String(code ?? '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
   xa252SetBuyerTwofaMode(false);
   xa221PrepareResultGuide();
   xa131SetIndividualMailVisibility(false); // hide mail UI immediately for every lookup
@@ -4173,7 +4178,7 @@ async function displayAccountResult(code, preloadedResult=undefined) {
         ? 'X 인증번호 자동 조회 · 별도의 메일 비밀번호 입력 불필요'
         : xa97IsHotmailAddress(currentEmailForInbox)
         ? '메일 확인 안내 후 외부 조회 페이지도 열 수 있습니다. Outlook은 별도 인증이 필요할 수 있습니다.'
-        : '사이트 메일 확인 · 외부 UnlimitMail 조회 페이지 이용 가능';
+        : '사이트 내부 메일 확인';
     }
 
     if (otpSecret && normalizeTotpSecret(otpSecret) && !xa252IsNoTwoFA(otpSecret)) {
@@ -4192,7 +4197,7 @@ async function displayAccountResult(code, preloadedResult=undefined) {
     // Keep the *actual* RPC lookup key for the current legacy session/mail path,
     // while showing only the 2FA code to the buyer.
     approvedCodeReady = cleanCode;
-    currentSearchKey = cleanCode;
+    currentSearchKey = String(code ?? '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
     setText('res-code', displayCode);
     const preview = document.getElementById('v51-code-preview');
     xa252SetBuyerTwofaMode(xa252IsNoTwoFA(displayCode));
@@ -6004,7 +6009,7 @@ function xa120StockDuplicateCount(){
     let duplicate=false;
     for(const [kind,key] of triples){if(!key)continue;if(seen[kind].has(key))duplicate=true;else seen[kind].add(key);}
     if(duplicate)duplicates++;
-  }
+}
   return duplicates;
 }
 function xa120MakeChecks(){
@@ -8004,7 +8009,7 @@ function xa121ChangeAuto(value){
     }
     localStorage.setItem('xa121_auto_scan',value?'yes':'no');
     if(value)xa121AutoMaybe();else xa121RefreshView();
-  }catch{xa121State.progress='브라우저 설정 저장을 허용해야 자동 검사를 켤 수 있습니다.';xa121RefreshView()}
+}catch{xa121State.progress='브라우저 설정 저장을 허용해야 자동 검사를 켤 수 있습니다.';xa121RefreshView()}
 }
 function xa121AutoMaybe(){
   if(xa121State.autoQueued||xa121State.busy||!xa121AutoEnabled()||!xa121State.installed||!v62AvailableStock.length)return;
@@ -11004,7 +11009,7 @@ async function xa219PasteMfaOtp(){
   margin-top:8px!important;
   font-size:10.4px!important;
   line-height:1.39!important;
-  font-weight:560!important;
+font-weight:560!important;
   white-space:normal!important;
   word-break:keep-all!important;
 }
