@@ -1930,10 +1930,10 @@ body.xa235-notice-open{overflow:hidden!important}
     </div>
     <div id="xa250-buyer-external" class="xa250-buyer-external" hidden>
       <div class="xa250-buyer-external-title"><i data-lucide="external-link" aria-hidden="true"></i> UnlimitMail 외부 메일함</div>
-      <p>사이트 내 메일 조회가 안 되는 경우 이용할 수 있는 외부 조회 페이지입니다. 지원되는 메일 도메인에서만 작동합니다.</p>
+      <p>UnlimitMail 웹 조회창에는 <strong>이메일|메일비밀번호</strong> 형식으로 입력합니다. 예: <code>mail@example.com|메일비밀번호</code>. 재고 등록에 사용하는 <code>----</code> 구분자를 웹 조회창에 그대로 붙여넣으면 조회되지 않습니다.</p>
       <div class="xa250-buyer-email-line"><span id="xa250-buyer-mail-address"></span><button type="button" onclick="xa250CopyBuyerEmail(this)">이메일 복사</button></div>
       <a class="xa250-buyer-open" href="https://unlimitmail.com/vi/email" target="_blank" rel="noopener noreferrer">UnlimitMail 메일 조회 페이지 열기 <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
-      <small>UnlimitMail 지원 도메인은 사이트의 메일함 확인 버튼에서 X 인증번호를 자동 조회할 수 있습니다. 외부 페이지를 직접 열면 메일 비밀번호는 본인이 입력해야 하며 링크에 비밀번호나 토큰을 첨부하지 않습니다.</small>
+      <small>사이트 내부 자동 조회는 이메일과 메일 비밀번호를 서버에서 따로 전달하므로 세로줄을 입력할 필요가 없습니다. 외부 웹 조회를 이용하려면 메일 비밀번호가 별도로 필요합니다. 사이트는 메일 비밀번호·관리자 토큰을 구매자 화면이나 외부 링크에 포함하지 않습니다.</small>
     </div>
   </section>
   <section class="xa97-hotmail-panel hidden" aria-label="Hotmail 메일함 안내">
@@ -3094,7 +3094,7 @@ function openEmailInboxModal() {
     foot.textContent=xa97IsHotmailAddress(email)
       ? '안내를 확인하면 관리자 문의 화면으로 이동합니다. 메일 관련 문의는 관리자에게 연락해 주세요.'
       : xa251IsUnlimitMailDomain(email)
-        ? '확인을 누르면 X 인증번호를 자동으로 조회합니다. 메일이 없으면 X에서 인증 메일을 다시 요청해 주세요.'
+        ? 'UnlimitMail에서 X 인증번호를 자동 조회합니다. 외부 사이트에 직접 입력할 때만 이메일|비밀번호 형식을 사용합니다. 이 사이트는 메일 비밀번호를 서버에서 별도 전달합니다.'
         : '확인을 누르면 이메일 확인함이 열립니다. 메일이 오지 않는 경우 관리자에게 문의해 주세요.';
   }
   modal.classList.remove('hidden');
@@ -3133,9 +3133,25 @@ const XA_MAIL_API = SUPABASE_URL + '/functions/v1/fetch-mai';
 // v251: only explicitly configured UnlimitMail mail domain uses new buyer endpoint.
 // Never send client-side mailbox passwords or inventory tokens.
 const XA251_MAIL_API = SUPABASE_URL + '/functions/v1/xa251-unlimitmail-code';
+// v253: For buyer mail, custom domains use UnlimitMail FIRST. Known legacy IMAP
+// providers stay on fetch-mai. The Edge Function MUST verify each mail domain
+// against its server-side XA251_UNLIMITMAIL_DOMAINS allowlist before sending
+// any credentials to UnlimitMail. Never allow arbitrary domains upstream.
+const XA253_LEGACY_IMAP_DOMAINS = new Set([
+  'rambler.ru','gmx.com','gmx.net','gmx.de','gmx.co.uk','firstmail.ltd'
+]);
 function xa251IsUnlimitMailDomain(value){
   const email=String(value||'').trim().toLowerCase();
-  return email.endsWith('@wittergmail.com'); // Add *verified* hosted domains to Edge Function allowlist too.
+  const domain=email.split('@')[1]||'';
+  if (!/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(domain)) return false;
+  if (XA253_LEGACY_IMAP_DOMAINS.has(domain)) return false;
+  // Outlook/Hotmail are handled by the existing separate notice and do not use IMAP.
+  if (/^(hotmail|outlook|live|msn)\./i.test(domain)) return false;
+  // Google or major free mailbox providers are NOT UnlimitMail hosted mailboxes.
+  if (/^(gmail\.com|googlemail\.com|yahoo\.[a-z.]+|naver\.com|daum\.net|hanmail\.net)$/i.test(domain)) return false;
+  // New custom domains use UnlimitMail for buyer OTP only; unknown domains
+  // are rejected server-side until explicitly approved in the allowlist.
+  return true;
 }
 
 let connectedInboxItems = [];
@@ -3146,7 +3162,7 @@ let xa128AdminMailStockId = null;
 const XA_INBOX_ERRORS = {
   AUTH_FAILED: '메일 서버 인증에 실패했습니다. 제공업체의 메일 접근 권한이나 연결 상태를 확인해 주세요.',
   NO_MAIL_ACCOUNT: '이 발급 코드에는 확인 가능한 메일 계정이 등록되지 않았습니다.',
-  UNSUPPORTED_MAIL: '이메일 제공업체가 현재 사이트 내부 조회를 지원하지 않습니다.',
+  UNSUPPORTED_MAIL: 'UnlimitMail 연동 도메인 목록에 없는 메일입니다. 관리자에게 도메인 등록을 요청해 주세요. 메일 비밀번호는 UnlimitMail로 전송되지 않았습니다.',
   NOT_FOUND: '발급 코드에 연결된 메일 정보를 찾지 못했습니다.',
   CONNECT_FAILED: '메일 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
   TIMEOUT: '메일 서버의 응답 시간이 초과됐습니다.',
@@ -3221,7 +3237,10 @@ async function loadConnectedInbox() {
   refresh.disabled = true;
   connectedInboxItems = [];
   list.replaceChildren(inboxNode('div','xa-inbox-loading','X에서 온 메일을 확인하는 중입니다…'));
-  inboxSetStatus('X 메일 전용 조회 서버에 연결하고 있습니다.');
+  const xa253UseUnlimit=xa128AdminMailStockId === null && xa251IsUnlimitMailDomain(currentEmailForInbox);
+  inboxSetStatus(xa253UseUnlimit
+    ? 'UnlimitMail에서 X 인증번호를 조회하는 중입니다.'
+    : '기존 메일 조회 서버에서 X 메일을 확인하는 중입니다.');
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 22000);
   try {
@@ -3231,7 +3250,7 @@ async function loadConnectedInbox() {
     const requestHeaders = { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY };
     let mailEndpoint=XA_MAIL_API;
     // v251: buyer OTP from UnlimitMail for approved orders ONLY; no browser mailbox password.
-    if (xa128AdminMailStockId === null && xa251IsUnlimitMailDomain(currentEmailForInbox)) {
+    if (xa253UseUnlimit) {
       mailEndpoint=XA251_MAIL_API;
       // Existing v115 purchase receipt is separate proof when buyer uses the 2FA key.
       if (currentActiveOrder?.order_no && currentActiveOrder?.receipt_token) {
