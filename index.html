@@ -1993,9 +1993,9 @@ body.xa235-notice-open{overflow:hidden!important}
     </div>
 
   </section>
-  <section class="xa97-hotmail-panel hidden" aria-label="Hotmail 메일함 안내">
+  <section class="xa97-hotmail-panel hidden" aria-label="메일함 안내">
     <div class="xa97-hotmail-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/><circle cx="18" cy="17" r="4" fill="#e9f6ed"/><path d="M18 15v2.5"/><path d="M18 19h.01"/></svg></div>
-    <p class="xa97-hotmail-heading">Hotmail 메일함 안내</p>
+    <p class="xa97-hotmail-heading">메일함 안내</p>
     <p class="xa97-hotmail-email"></p>
     <p class="xa97-hotmail-message">관리자 문의 부탁드립니다.</p>
     <p class="xa250-hotmail-note">Outlook/Hotmail은 이메일·비밀번호만으로 UnlimitMail API 자동 조회가 보장되지 않습니다. Microsoft OAuth 인증 정보가 별도로 필요할 수 있습니다.</p>
@@ -3244,19 +3244,36 @@ const XA_INBOX_ERRORS = {
   INVALID_KEY: '계정에 등록된 2FA 조회코드를 확인해 주세요.',
   MAIL_AUTH_FAILED: '메일 아이디 또는 메일 비밀번호가 맞지 않습니다. 관리자에게 문의해 주세요.',
   UPSTREAM_UNAVAILABLE: 'UnlimitMail 조회 서버 연결이 불안정합니다. 잠시 후 다시 눌러 주세요.',
-  UNVERIFIED_OTP: 'UnlimitMail이 X 인증번호임을 확인하지 못했습니다. 조회 결과를 표시하지 않습니다.',
+  UNVERIFIED_OTP: 'X 인증번호임을 확인하지 못했습니다. 조회 결과를 표시하지 않습니다.',
   SERVER_UNAVAILABLE: 'UnlimitMail 연결 서버 설정을 확인할 수 없습니다. 관리자에게 문의해 주세요.'
 };
+// v280: Buyer-only UI redaction. Mailbox routing and saved credentials stay unchanged.
+// Admin inbox retains the original message text and domain information.
+function xa280IsBuyerInbox(){
+  return xa128AdminMailStockId === null && xa272AdminMailOrderNo === null;
+}
+function xa280BuyerMailDisplayText(value){
+  const raw = String(value ?? '');
+  // Remove complete addresses first; then any remaining domain labels in visible copy.
+  return raw
+    .replace(/[a-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9-]+)+/gi, '이메일 정보 비공개')
+    .replace(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b/gi, '비공개');
+}
 function inboxText(value) { return String(value ?? ''); }
 function inboxNode(tag, className, textValue) {
   const el = document.createElement(tag);
   if (className) el.className = className;
-  if (textValue !== undefined) el.textContent = inboxText(textValue);
+  if (textValue !== undefined) {
+    el.textContent = xa280IsBuyerInbox() ? xa280BuyerMailDisplayText(textValue) : inboxText(textValue);
+  }
   return el;
 }
 function inboxSetStatus(message, isError=false) {
   const status = document.getElementById('xa-inbox-status');
-  if (status) { status.textContent = message; status.classList.toggle('error', isError); }
+  if (status) {
+    status.textContent = xa280IsBuyerInbox() ? xa280BuyerMailDisplayText(message) : message;
+    status.classList.toggle('error', isError);
+  }
 }
 function openInboxViewer() {
   const adminMail = xa128AdminMailStockId !== null || xa272AdminMailOrderNo !== null;
@@ -3388,16 +3405,23 @@ async function loadConnectedInbox() {
     if (requestId !== inboxRequestSequence || !inboxViewerOpen) return;
     list.replaceChildren();
     const card = inboxNode('div','xa-inbox-empty');
-    const heading = inboxNode('strong','', '이메일 확인함 연결에 실패했습니다');
-    const para = inboxNode('p','', err?.name === 'AbortError'
-        ? '서버 응답 시간이 초과됐습니다. 잠시 뒤 이 화면에서 다시 조회해 주세요.'
-        : (err instanceof TypeError ? '서버 연결 또는 CORS 설정을 확인해 주세요. 실제 메일은 아직 불러오지 못했습니다.' : (err?.message || '메일 조회 서버에 연결할 수 없습니다.')));
-    card.append(heading,para);
+    // v279: Never show a mailbox address, provider name, error code or extra text
+    // when the provider cannot confirm that a returned value is an X OTP.
+    const unverifiedOtp = /\bUNVERIFIED_OTP\b/.test(String(err?.message || ''));
+    if (unverifiedOtp) {
+      card.appendChild(inboxNode('p','', 'X 인증번호임을 확인하지 못했습니다. 조회 결과를 표시하지 않습니다.'));
+    } else {
+      const heading = inboxNode('strong','', '인증번호 조회 실패');
+      const para = inboxNode('p','', err?.name === 'AbortError'
+          ? '서버 응답 시간이 초과됐습니다. 잠시 뒤 다시 조회해 주세요.'
+          : (err instanceof TypeError ? '서버 연결 상태를 확인해 주세요.' : (err?.message || '인증번호를 조회할 수 없습니다.')));
+      card.append(heading,para);
+    }
     list.appendChild(card);
     document.getElementById('xa-inbox-viewer')?.classList.remove('xa266-code-pending','xa266-code-ready','xa257-code-only');
     document.getElementById('xa-inbox-viewer')?.classList.add('xa266-code-failed');
-    inboxSetStatus('이메일함 조회 실패',true);
-    xa123RememberMailCheck(currentEmailForInbox,false,err?.message||'');
+    inboxSetStatus('인증번호 조회 실패',true);
+    xa123RememberMailCheck(currentEmailForInbox,false,unverifiedOtp ? 'UNVERIFIED_OTP' : (err?.message||''));
   } finally {
     clearTimeout(timeout);
     if (requestId === inboxRequestSequence) { inboxLoading=false; refresh.disabled=false; }
@@ -4332,7 +4356,7 @@ async function displayAccountResult(code, preloadedResult=undefined) {
     currentEmailForInbox = '';
     xa131SetIndividualMailVisibility(false);
     currentMailboxLookupKey = '';
-    setAccountResultState('error', err?.message || '계정 정보 조회 중 알 수 없는 오류가 발생했습니다.');
+    setAccountResultState('error', xa280BuyerMailDisplayText(err?.message || '계정 정보 조회 중 알 수 없는 오류가 발생했습니다.'));
     xa221ResultFailed();
   }
 }
@@ -12275,6 +12299,11 @@ xa262SyncNav(document.getElementById('main-card')?.dataset.currentScreen || 'ste
 #main-card #step-result #result-mail-copy,
 #main-card #step-result .result-mail-card .result-subcopy { display:none!important; }
 #main-card #step-result .result-mail-card { align-items:center!important; }
+</style>
+
+<style id="xa280-buyer-domain-privacy">
+/* Buyer display only. Never remove data used by server-side mailbox lookup. */
+#email-inbox-modal .xa250-hotmail-note {display:none!important}
 </style>
 </body>
 </html>
