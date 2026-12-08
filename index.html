@@ -3227,7 +3227,7 @@ const XA_INBOX_ERRORS = {
   INVALID_MAIL_DOMAIN: '저장된 이메일 주소 형식이 올바르지 않습니다.',
   NO_MAIL_ACCOUNT: '이 발급 코드에는 확인 가능한 메일 계정이 등록되지 않았습니다.',
   UNSUPPORTED_MAIL: '이전 버전 메일 서버의 도메인 제한이 남아 있습니다. xa251-unlimitmail-code v271 배포를 확인해 주세요.',
-  NOT_FOUND: '현재 계정과 승인된 주문의 메일 연결을 확인하지 못했습니다. 관리자에게 해당 주문 연결 상태를 확인해 주세요.',
+  NOT_FOUND: '등록된 재고에서 해당 계정의 2FA를 찾지 못했습니다. 관리자에게 확인해 주세요.',
   CONNECT_FAILED: '메일 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
   TIMEOUT: '메일 서버의 응답 시간이 초과됐습니다.',
   TOO_FAST: '요청 간격이 너무 짧습니다. 잠시 뒤 다시 시도해 주세요.',
@@ -3241,7 +3241,7 @@ const XA_INBOX_ERRORS = {
   INBOX_SELECT_FAILED: '메일 서버가 받은편지함을 열지 못했습니다. 서버 폴더 설정을 확인해 주세요.',
   MAIL_FETCH_FAILED: '메일 서버가 메시지 조회를 거부했습니다. 서버 로그를 확인해 주세요.',
   DB_UNAVAILABLE: '인증된 주문·발급 이력 확인이 불가능합니다. 관리자에게 문의해 주세요.',
-  INVALID_KEY: '올바른 계정 조회코드 또는 구매자 발급 코드를 입력해 주세요.',
+  INVALID_KEY: '계정에 등록된 2FA 조회코드를 확인해 주세요.',
   MAIL_AUTH_FAILED: '메일 아이디 또는 메일 비밀번호가 맞지 않습니다. 관리자에게 문의해 주세요.',
   UPSTREAM_UNAVAILABLE: 'UnlimitMail 조회 서버 연결이 불안정합니다. 잠시 후 다시 눌러 주세요.',
   UNVERIFIED_OTP: 'UnlimitMail이 X 인증번호임을 확인하지 못했습니다. 조회 결과를 표시하지 않습니다.',
@@ -3323,23 +3323,18 @@ async function loadConnectedInbox() {
     const validOpaqueKey = rawMailLookupKey.length >= 8 &&
       rawMailLookupKey.length <= 200 && !/[\s@]|-{4,}/.test(rawMailLookupKey);
     const valid2faKey = normalizeTotpSecret(currentMailboxLookupKey);
-    const mailLookupKey = validOpaqueKey ? rawMailLookupKey : valid2faKey;
+    // v278: Lookup UnlimitMail only by the account's real 2FA in registered stock.
+    // Never search for an approved order, buyer receipt, or payment status.
+    const mailLookupKey = xa253UseUnlimit
+      ? valid2faKey : (validOpaqueKey ? rawMailLookupKey : valid2faKey);
     if (!mailLookupKey && !adminMail) {
-      throw new Error('유효한 구매자 발급 코드 또는 현재 계정 2FA를 확인할 수 없습니다.');
+      throw new Error(xa253UseUnlimit
+        ? '이 계정에 등록된 2FA 조회코드가 없습니다. 관리자 재고에서 메일을 확인해 주세요.'
+        : '등록된 계정 조회코드를 찾을 수 없습니다.');
     }
-    let requestBody = { search_key: mailLookupKey }; // Server verifies approved orders and receipts
+    let requestBody = { search_key: mailLookupKey };
     const requestHeaders = { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY };
-    let mailEndpoint=XA_MAIL_API;
-    // v251: buyer OTP from UnlimitMail for approved orders ONLY; no browser mailbox password.
-    if (xa253UseUnlimit) {
-      mailEndpoint=XA251_MAIL_API;
-      // Existing v115 purchase receipt is separate proof when buyer uses the 2FA key.
-      // For admin, admin_stock_id + verified admin JWT are the separate proof.
-      if (xa128AdminMailStockId === null && currentActiveOrder?.order_no && currentActiveOrder?.receipt_token) {
-        requestBody.receipt_order_no=String(currentActiveOrder.order_no);
-        requestBody.receipt_token=String(currentActiveOrder.receipt_token);
-      }
-    }
+    let mailEndpoint = xa253UseUnlimit ? XA251_MAIL_API : XA_MAIL_API;
     if (adminMail) {
       // Admin uses the same popup as a buyer, but the ORIGINAL backend for
       // legacy IMAP accounts. The request is still JWT-authenticated.
@@ -3371,19 +3366,6 @@ async function loadConnectedInbox() {
     if (requestId !== inboxRequestSequence || !inboxViewerOpen) return;
     let payload = null;
     try { payload = await response.json(); } catch (error) {}
-    // v277: The existing account page can resolve a legacy buyer code while
-    // the mail server expects its current 2FA. Retry only on NOT_FOUND, never
-    // on an authorization/receipt error; the backend still verifies ownership.
-    if (xa253UseUnlimit && !adminMail && !response.ok && payload?.error==='NOT_FOUND'
-        && valid2faKey && valid2faKey!==mailLookupKey) {
-      const secondBody = { ...requestBody, search_key:valid2faKey };
-      response = await fetch(mailEndpoint, {
-        method:'POST',mode:'cors',headers:requestHeaders,
-        body:JSON.stringify(secondBody),signal:controller.signal
-      });
-      if (requestId !== inboxRequestSequence || !inboxViewerOpen) return;
-      try { payload=await response.json(); } catch { payload=null; }
-    }
     // v132: Non-sensitive error code and stage help identify the exact failing layer.
     const safeError = String(payload?.error || '').replace(/[^A-Z0-9_]/g, '').slice(0,50);
     const safeStage = String(payload?.stage || '').replace(/[^A-Z0-9_]/g, '').slice(0,50);
@@ -3392,7 +3374,7 @@ async function loadConnectedInbox() {
       if (response.status === 404) throw new Error(mailEndpoint===XA251_MAIL_API
         ? 'UnlimitMail 자동 조회 서버(xa251-unlimitmail-code)가 아직 배포되지 않았습니다.'
         : '메일 조회 서버(fetch-mai)를 찾지 못했습니다. Supabase Edge Function 배포를 확인해 주세요.');
-      if (response.status === 401 || response.status === 403) throw new Error((XA_INBOX_ERRORS[payload?.error] || '주문 승인 및 발급 코드 인증을 확인할 수 없습니다. 발급 코드와 주문 영수증을 확인해 주세요.') + diagnostic);
+      if (response.status === 401 || response.status === 403) throw new Error((XA_INBOX_ERRORS[payload?.error] || '이메일 조회 요청을 확인할 수 없습니다.') + diagnostic);
       throw new Error((XA_INBOX_ERRORS[payload?.error] || `메일 서버에서 오류가 발생했습니다 (HTTP ${response.status}).`) + diagnostic);
     }
     if (!payload || payload.ok !== true || !Array.isArray(payload.mails)) {
