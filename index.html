@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 
 <html lang="ko">
+<!-- X ACCOUNT v260: direct admin stock/order detail inline email code lookup. -->
+<!-- X ACCOUNT v259: admin custom-domain mail checks use authenticated UnlimitMail function. -->
 <!-- X ACCOUNT v256: buyer mail search-key handling patch. -->
 <!-- X ACCOUNT v71: unified pearl & forest compact mobile UI, established server functions retained. -->
 <head>
 <meta name="x-account-version" content="v188-price-old-order-recovery" />
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>X ACCOUNT |</title>
 <meta content="#eff6f0" name="theme-color"/>
 <meta content="" name="description"/>
@@ -1544,6 +1546,20 @@ body.xa235-notice-open{overflow:hidden!important}
   #xa179-sold-modal .xa243-sold-actions{gap:4px}
 }
 </style>
+<style id="xa260-admin-inline-mail-style">
+/* Admin detail: only the code and its copy button after successful lookup. */
+:is(#admin-console-modal,#xa81-detail-backdrop) .xa260-mail-tool { display:flex; flex-direction:column; gap:8px; padding:10px; border:1px solid rgba(127,173,190,.23); border-radius:12px; background:rgba(19,40,52,.54); min-width:0; width:100%; box-sizing:border-box; }
+:is(#admin-console-modal,#xa81-detail-backdrop) .xa260-mail-tool[hidden],:is(#admin-console-modal,#xa81-detail-backdrop) .xa260-mail-lookup[hidden],:is(#admin-console-modal,#xa81-detail-backdrop) .xa260-mail-code[hidden],:is(#admin-console-modal,#xa81-detail-backdrop) .xa260-mail-status[hidden] { display:none!important; }
+:is(#admin-console-modal,#xa81-detail-backdrop) .xa260-mail-lookup { width:100%; padding:11px 12px; min-height:43px; border:1px solid rgba(147,222,196,.46); border-radius:10px; background:#195944; color:#effff7; font-size:13px; font-weight:800; line-height:1.35; cursor:pointer; touch-action:manipulation; }
+:is(#admin-console-modal,#xa81-detail-backdrop) .xa260-mail-lookup:disabled { opacity:.65; cursor:wait; }
+:is(#admin-console-modal,#xa81-detail-backdrop) .xa260-mail-code { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
+:is(#admin-console-modal,#xa81-detail-backdrop) .xa260-mail-code strong { color:#9af5d2; font:800 clamp(18px,5vw,24px)/1.25 ui-monospace,Consolas,monospace; letter-spacing:.15em; overflow-wrap:anywhere; min-width:0; }
+:is(#admin-console-modal,#xa81-detail-backdrop) .xa260-mail-copy { flex:0 0 auto; padding:9px 12px; min-height:43px; border:1px solid rgba(164,207,197,.28); border-radius:9px; background:#304a5e; color:#f7ffff; font-size:13px; font-weight:800; cursor:pointer; touch-action:manipulation; }
+:is(#admin-console-modal,#xa81-detail-backdrop) .xa260-mail-status { color:#f1c6bd; line-height:1.5; font-size:12px; overflow-wrap:anywhere; }
+#admin-console-modal .xa-admin-detail-view .xa260-mail-tool { display:flex; }
+#admin-console-modal .xa-admin-detail-view .xa260-mail-code { display:flex; align-items:center; }
+@media (max-width:600px) { :is(#admin-console-modal,#xa81-detail-backdrop) .xa260-mail-lookup, :is(#admin-console-modal,#xa81-detail-backdrop) .xa260-mail-copy { font-size:16px!important; } }
+</style>
 </head>
 <body>
 <div aria-hidden="true" class="ambient-bg">
@@ -1552,14 +1568,24 @@ body.xa235-notice-open{overflow:hidden!important}
 </div>
 <div class="main-shell">
 <div class="glass-card" id="main-card" data-current-screen="step-price">
-<!-- 상단 브랜드 라인 -->
-<header class="xa-top">
-<div class="xa-brandline">
-<span class="xa-brand-dot"></span><span>X ACCOUNT</span>
-</div>
-<button class="log-viewer-open-btn" onclick="openAdminModal()" type="button">
-<i data-lucide="lock"></i><span>관리자</span>
-</button>
+<!-- v264: compact brand and admin header, purchase/lookup inside product step. -->
+<header class="xa-top xa262-top" aria-label="X ACCOUNT 메뉴">
+  <button type="button" class="xa-brandline xa262-brand-home"
+    onclick="xa262Navigate('step-price')"
+    aria-label="X ACCOUNT 계정 구매 화면으로" title="계정 구매 화면">
+    <span class="xa-brand-dot" aria-hidden="true"></span>
+    <span>X ACCOUNT</span>
+  </button>
+  <nav class="xa262-quicknav" aria-label="바로가기">
+<button type="button" class="log-viewer-open-btn xa262-icon-btn xa262-admin-btn"
+      onclick="openAdminModal()" aria-label="관리자 모드 열기" title="관리자">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m12 3 8 3v6c0 5-3.2 8.2-8 9-4.8-.8-8-4-8-9V6l8-3Z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+    </button>
+  </nav>
 </header>
 <!-- 첫 화면에서만 보이는 타이틀 -->
 <div class="xa-hero">
@@ -1583,7 +1609,21 @@ body.xa235-notice-open{overflow:hidden!important}
 
   
   <div class="xa-merged-grid xa151-purchase-layout">
-    <div class="xa-merged-pane"><div class="xa-merged-pane-head"><span class="xa-mini-number">01</span><strong>상품 선택</strong><div class="xa-utility xa151-inline-query"><button type="button" class="xa-link-button" onclick="showScreen('step-query')">계정 조회코드 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></button></div></div><div class="xa-product-grid xa234-list" aria-label="상품 선택">
+    <div class="xa-merged-pane"><div class="xa-merged-pane-head xa264-choice-head">
+  <span class="xa264-heading-left"><span class="xa-mini-number">01</span><strong>상품 선택</strong></span>
+  <button type="button" class="xa264-receipt-link" onclick="xa262Navigate('step-query')"
+    aria-label="구매한 계정 조회 화면으로 이동" title="구매한 계정 조회">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.6"/><path d="m15.5 15.5 5 5"/>
+    </svg>
+    <span>구매한 계정 조회</span>
+    <svg class="xa264-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m9 5 7 7-7 7"/>
+    </svg>
+  </button>
+</div><div class="xa-product-grid xa234-list" aria-label="상품 선택">
   <!-- 일반 계정: 상품·수량·결제 정보는 처음부터 모두 표시되며 선택 시 주문 버튼이 활성화됩니다. -->
   <div class="product-card x-inner xa234-item" role="button" tabindex="0" aria-pressed="false"
        aria-label="X ID ONLY 일반 계정, 15,000원, 상품 선택"
@@ -1729,13 +1769,13 @@ body.xa235-notice-open{overflow:hidden!important}
 <!-- 3. 기존 코드 직접 조회 화면 (step-query) -->
 <section class="xa-screen hidden" id="step-query">
 <div class="xa-query-progress">
-<div class="xa-query-progress__meta"><span>STEP 03</span><b>계정 조회코드 입력</b></div>
-<p>이미 발급받은 코드를 입력해 계정 정보를 확인해 주세요.</p>
+<div class="xa-query-progress__meta"><span>MY ACCOUNT</span><b>내 계정 확인</b></div>
+<p>기존에 발급받은 조회코드로 계정 정보를 확인하세요.</p>
 <div class="xa-query-progress__track"><i></i></div>
 </div>
 <div class="xa-subrow">
 <button class="xa-back-link" onclick="showScreen('step-price')" type="button">← 가격표로 돌아가기</button>
-<span>계정 조회코드 조회</span>
+<span>내 계정</span>
 </div>
 
 <details class="xa-notice v51-query-note">
@@ -1746,16 +1786,16 @@ body.xa235-notice-open{overflow:hidden!important}
 <div class="x-inner access-panel xa105-access">
   <div class="xa105-access-top">
     <div class="xa105-access-symbol"><i data-lucide="scan-line"></i></div>
-    <div class="xa105-access-heading"><strong>계정 조회코드 확인</strong><span>2FA를 입력하면 계정 정보를 조회할 수 있어요.</span></div>
+    <div class="xa105-access-heading"><strong>내 계정 확인</strong><span>발급받은 조회코드(2FA)를 입력해 주세요.</span></div>
     <span class="xa105-access-secure"><i data-lucide="lock-keyhole"></i> 보안 조회</span>
   </div>
   <label class="xa105-code-label" for="manual-code-input">계정 조회코드 (2FA)</label>
   <div class="xa-code-row xa105-code-controls">
-    <input autocomplete="off" class="x-input mono" id="manual-code-input" placeholder="계정 조회코드(2FA)를 입력하세요" spellcheck="false" type="text"/>
+    <input autocomplete="off" class="x-input mono" id="manual-code-input" placeholder="발급받은 조회코드 입력" spellcheck="false" type="text"/>
     <button class="xa-paste-btn" onclick="pasteManualCode()" type="button"><i data-lucide="clipboard-paste"></i><span>붙여넣기</span></button>
   </div>
   <div class="hidden xa-err" id="manual-code-err">유효하지 않은 코드입니다. 코드를 다시 확인해 주세요.</div>
-  <button class="x-btn-white xa-verify xa105-submit" id="btn-manual-verify" onclick="verifyManualCode()" type="button"><span>계정 정보 조회</span><i data-lucide="arrow-right"></i></button>
+  <button class="x-btn-white xa-verify xa105-submit" id="btn-manual-verify" onclick="verifyManualCode()" type="button"><span>내 계정 확인</span><i data-lucide="arrow-right"></i></button>
   <div class="xa105-access-help"><i data-lucide="shield-check"></i> 조회한 계정 정보는 다른 사람과 공유하지 마세요.</div>
 </div>
 </section>
@@ -1962,7 +2002,7 @@ body.xa235-notice-open{overflow:hidden!important}
         <span class="xa-inbox-heading-icon" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6M16 16l2 2 4-4"/></svg></span>
         <div>
           <div class="xa-inbox-kicker">X ACCOUNT · 이메일 확인</div>
-          <h3 id="xa-inbox-title">메일함 확인</h3>
+          <h3 id="xa-inbox-title">인증번호 조회</h3>
           <p id="xa-inbox-account-caption">연결된 메일 확인</p>
         </div>
       </div>
@@ -1972,9 +2012,9 @@ body.xa235-notice-open{overflow:hidden!important}
       <span class="xa-inbox-lock"><i data-lucide="shield-check" aria-hidden="true"></i> X 발신 메일만 표시 <span class="xa-inbox-lock-dot" aria-hidden="true"></span></span>
       <button class="xa-inbox-refresh" type="button" id="xa-inbox-refresh" onclick="loadConnectedInbox()"><i data-lucide="refresh-cw"></i> 다시 조회</button>
     </div>
-    <div class="xa-inbox-status" id="xa-inbox-status" role="status" aria-live="polite">메일함 연결 상태를 확인하는 중입니다.</div>
-    <div class="xa68-inbox-help"><i data-lucide="info" aria-hidden="true"></i><span>메일 제목을 누르면 내용이 펼쳐집니다. 인증번호는 복사할 수 있어요.</span></div>
-    <div class="xa-inbox-content" id="xa-inbox-content" aria-label="이메일 목록"></div>
+    <div class="xa-inbox-status" id="xa-inbox-status" role="status" aria-live="polite">인증번호를 확인하는 중입니다.</div>
+    <div class="xa68-inbox-help"><i data-lucide="info" aria-hidden="true"></i><span>X 인증번호가 조회되면 복사할 수 있어요.</span></div>
+    <div class="xa-inbox-content" id="xa-inbox-content" aria-label="X 인증번호 조회 결과"></div>
   </section>
 </div>
 
@@ -3156,6 +3196,8 @@ let inboxViewerOpen = false;
 let xa128AdminMailStockId = null;
 const XA_INBOX_ERRORS = {
   AUTH_FAILED: '메일 서버 인증에 실패했습니다. 제공업체의 메일 접근 권한이나 연결 상태를 확인해 주세요.',
+  ADMIN_NOT_CONFIGURED: '관리자 메일 조회 서버 인증 설정이 아직 완료되지 않았습니다. XA259_ADMIN_USER_ID를 확인해 주세요.',
+  FORBIDDEN: '이메일 검사 권한이 없습니다. 승인된 관리자 계정으로 로그인해 주세요.',
   NO_MAIL_ACCOUNT: '이 발급 코드에는 확인 가능한 메일 계정이 등록되지 않았습니다.',
   UNSUPPORTED_MAIL: 'UnlimitMail 연동 도메인 목록에 없는 메일입니다. 관리자에게 도메인 등록을 요청해 주세요. 메일 비밀번호는 UnlimitMail로 전송되지 않았습니다.',
   NOT_FOUND: '발급 코드에 연결된 메일 정보를 찾지 못했습니다.',
@@ -3165,6 +3207,7 @@ const XA_INBOX_ERRORS = {
   CONNECTION_CLOSED: '메일 서버 연결이 끊어졌습니다.',
   MAIL_RESOLVER_UNAVAILABLE: '메일 조회 서버가 주문 또는 재고 정보를 읽지 못했습니다. 서버 배포와 DB 권한을 확인해 주세요.',
   INVALID_STOCK_ID: '관리자 재고번호가 올바르지 않습니다.',
+  INVALID_ORDER_NO: '관리자 주문번호가 올바르지 않습니다.',
   UNAUTHORIZED: '메일 조회 권한을 확인할 수 없습니다. 관리자에게 문의해 주세요.',
   AMBIGUOUS_ACCOUNT: '동일한 조회 코드가 여러 계정에 연결되어 있어 조회를 중단했습니다. 관리자에게 문의해 주세요.',
   RECEIPT_REQUIRED: '메일함 보호를 위해 2FA만으로는 조회할 수 없습니다. 승인된 주문의 고유 발급 코드 또는 구매 당시의 주문 영수증이 필요합니다. 관리자에게 구매내역 확인을 요청해 주세요.',
@@ -3202,7 +3245,8 @@ function openInboxViewer() {
   if (!overlay) return;
   inboxViewerOpen = true;
   overlay.classList.remove('hidden');
-  overlay.classList.remove('xa257-code-only');
+  overlay.classList.remove('xa257-code-only','xa266-code-ready','xa266-code-failed');
+  overlay.classList.add('xa266-compact-mail','xa266-code-pending');
   overlay.setAttribute('aria-labelledby','xa-inbox-title');
   overlay.removeAttribute('aria-label');
   document.body.style.overflow = 'hidden';
@@ -3216,7 +3260,7 @@ function closeInboxViewer() {
   inboxRequestSequence++;
   inboxLoading = false;
   document.getElementById('xa-inbox-viewer')?.classList.add('hidden');
-  document.getElementById('xa-inbox-viewer')?.classList.remove('xa257-code-only');
+  document.getElementById('xa-inbox-viewer')?.classList.remove('xa257-code-only','xa266-code-ready','xa266-code-pending','xa266-code-failed','xa266-compact-mail');
   document.body.style.overflow = '';
   connectedInboxItems = [];
   xa128AdminMailStockId = null;
@@ -3235,9 +3279,10 @@ async function loadConnectedInbox() {
   inboxLoading = true;
   refresh.disabled = true;
   connectedInboxItems = [];
-  document.getElementById('xa-inbox-viewer')?.classList.remove('xa257-code-only');
-  list.replaceChildren(inboxNode('div','xa-inbox-loading','X에서 온 메일을 확인하는 중입니다…'));
-  const xa253UseUnlimit=xa128AdminMailStockId === null && xa251IsUnlimitMailDomain(currentEmailForInbox);
+  document.getElementById('xa-inbox-viewer')?.classList.remove('xa257-code-only','xa266-code-ready','xa266-code-failed');
+  document.getElementById('xa-inbox-viewer')?.classList.add('xa266-code-pending');
+  list.replaceChildren(inboxNode('div','xa-inbox-loading','인증번호 조회 중…'));
+  const xa253UseUnlimit=xa251IsUnlimitMailDomain(currentEmailForInbox); // v259: admin also uses UnlimitMail for supported custom domains
   inboxSetStatus(xa253UseUnlimit
     ? 'UnlimitMail에서 X 인증번호를 조회하는 중입니다.'
     : '기존 메일 조회 서버에서 X 메일을 확인하는 중입니다.');
@@ -3263,7 +3308,8 @@ async function loadConnectedInbox() {
     if (xa253UseUnlimit) {
       mailEndpoint=XA251_MAIL_API;
       // Existing v115 purchase receipt is separate proof when buyer uses the 2FA key.
-      if (currentActiveOrder?.order_no && currentActiveOrder?.receipt_token) {
+      // For admin, admin_stock_id + verified admin JWT are the separate proof.
+      if (xa128AdminMailStockId === null && currentActiveOrder?.order_no && currentActiveOrder?.receipt_token) {
         requestBody.receipt_order_no=String(currentActiveOrder.order_no);
         requestBody.receipt_token=String(currentActiveOrder.receipt_token);
       }
@@ -3272,6 +3318,8 @@ async function loadConnectedInbox() {
       const {data:{session},error:sessionError} = await supabaseClient.auth.getSession();
       if(sessionError || !session?.access_token) throw new Error('관리자 세션이 만료됐습니다. 다시 로그인해 주세요.');
       requestHeaders.Authorization = 'Bearer ' + session.access_token;
+      // Admin uses the same selected endpoint (UnlimitMail for custom domains,
+      // existing fetch-mai for legacy IMAP). No mailbox password is exposed.
       requestBody = { admin_stock_id: Number(xa128AdminMailStockId) };
     }
     const response = await fetch(mailEndpoint, {
@@ -3301,9 +3349,6 @@ async function loadConnectedInbox() {
     // 서버가 이전 버전이어도 브라우저에서는 타사 메일을 절대 표시하지 않습니다.
     connectedInboxItems = payload.mails.filter(mail => mail && mail.isX === true);
     renderConnectedInbox();
-    if (!connectedInboxItems.length && Number.isFinite(Number(payload.diagnostics?.scanned))) {
-      inboxSetStatus(`연결됨 · X 메일 0개 (최근 ${Math.max(0, Number(payload.diagnostics.scanned))}통 확인)`);
-    }
     xa123RememberMailCheck(currentEmailForInbox,true);
   } catch (err) {
     if (requestId !== inboxRequestSequence || !inboxViewerOpen) return;
@@ -3315,7 +3360,9 @@ async function loadConnectedInbox() {
         : (err instanceof TypeError ? '서버 연결 또는 CORS 설정을 확인해 주세요. 실제 메일은 아직 불러오지 못했습니다.' : (err?.message || '메일 조회 서버에 연결할 수 없습니다.')));
     card.append(heading,para);
     list.appendChild(card);
-    inboxSetStatus('메일을 불러오지 못했습니다. 서버 설정을 확인해 주세요.',true);
+    document.getElementById('xa-inbox-viewer')?.classList.remove('xa266-code-pending','xa266-code-ready','xa257-code-only');
+    document.getElementById('xa-inbox-viewer')?.classList.add('xa266-code-failed');
+    inboxSetStatus('인증번호 조회 실패',true);
     xa123RememberMailCheck(currentEmailForInbox,false,err?.message||'');
   } finally {
     clearTimeout(timeout);
@@ -3323,67 +3370,35 @@ async function loadConnectedInbox() {
   }
 }
 function renderConnectedInbox() {
-  const list = document.getElementById('xa-inbox-content');
-  if (!list || !inboxViewerOpen) return;
-  // 모든 응답과 렌더링 경로에 X 메일만 적용합니다. 전환/해제할 수 있는 옵션은 없습니다.
-  const items = connectedInboxItems.filter(m => m && m.isX === true);
+  const list=document.getElementById('xa-inbox-content');
+  const overlay=document.getElementById('xa-inbox-viewer');
+  if(!list || !overlay || !inboxViewerOpen)return;
+  // Same minimal buyer-style confirmation window for both buyer and admin.
+  const codeMail=connectedInboxItems.filter(m=>m&&m.isX===true)
+    .find(m=>/^[A-Za-z0-9]{4,10}$/.test(String(m.code||'')));
   list.replaceChildren();
-  const codeMail = items.find(m => /^[A-Za-z0-9]{4,10}$/.test(String(m.code || '')));
-  if (codeMail) {
-    // v257: 성공 화면에는 인증번호 + 복사 버튼만 표시합니다.
-    const overlay = document.getElementById('xa-inbox-viewer');
-    overlay?.classList.add('xa257-code-only');
-    overlay?.removeAttribute('aria-labelledby');
-    overlay?.setAttribute('aria-label', 'X 인증번호');
-    const row = inboxNode('div','xa257-code-row');
-    const value = inboxNode('strong','xa257-code-value',String(codeMail.code));
-    const copy = inboxNode('button','xa257-copy-btn','코드 복사');
-    copy.type = 'button';
-    copy.setAttribute('aria-label','인증번호 복사');
-    copy.onclick = async () => {
-      const ok = await copyText(String(codeMail.code));
-      copy.textContent = ok ? '복사 완료' : '복사 실패';
+  if(codeMail){
+    overlay.classList.add('xa257-code-only','xa266-code-ready');
+    overlay.classList.remove('xa266-code-pending','xa266-code-failed');
+    overlay.removeAttribute('aria-labelledby');
+    overlay.setAttribute('aria-label','X 인증번호');
+    const row=inboxNode('div','xa257-code-row');
+    const value=inboxNode('strong','xa257-code-value',String(codeMail.code));
+    const copy=inboxNode('button','xa257-copy-btn','코드 복사');
+    copy.type='button';copy.setAttribute('aria-label','인증번호 복사');
+    copy.onclick=async()=>{
+      const ok=await copyText(String(codeMail.code));
+      if(copy.isConnected)copy.textContent=ok?'복사 완료':'복사 실패';
     };
-    row.append(value, copy);
+    row.append(value,copy);
     list.appendChild(row);
     inboxSetStatus('인증번호 조회 완료');
     return;
   }
-  document.getElementById('xa-inbox-viewer')?.classList.remove('xa257-code-only');
-  if (!items.length) {
-    list.appendChild(inboxNode('div','xa-inbox-empty','조회 가능한 X 메일이 없습니다. X에서 인증 메일을 다시 요청한 뒤 [다시 조회]를 눌러 주세요.'));
-    inboxSetStatus('연결됨 · X 메일 0개');
-    return;
-  }
-  inboxSetStatus(`연결됨 · X 메일 ${items.length}개`);
-  items.forEach((mail, index) => {
-    const entry = inboxNode('article','xa-mail-item');
-    const header = inboxNode('button','xa-mail-head');
-    header.type = 'button';
-    header.setAttribute('aria-expanded',String(index === 0));
-    const texts = inboxNode('span','xa-mail-headtexts');
-    texts.append(inboxNode('strong','xa-mail-subject',mail.subject || '(제목 없음)'),
-                 inboxNode('small','xa-mail-date', formatMailDate(mail.date)));
-    const tag = inboxNode('span','xa-mail-tag',mail.folder === 'Spam' ? 'X 메일 · 스팸함' : 'X 메일');
-    header.append(texts,tag);
-    const details = inboxNode('div','xa-mail-details');
-    details.hidden = index !== 0;
-    const fromLine = inboxNode('div','xa-mail-meta',`보낸 사람: ${mail.from || '-'}\n받는 사람: ${mail.to || '-'}`);
-    details.appendChild(fromLine);
-    if (mail.code && /^[A-Za-z0-9]{4,10}$/.test(inboxText(mail.code))) {
-      const codeLine = inboxNode('div','xa-mail-code');
-      codeLine.appendChild(inboxNode('strong','',mail.code));
-      const copy = inboxNode('button','xa-mail-copy','코드 복사');
-      copy.type = 'button';
-      copy.onclick = async () => { const ok = await copyText(mail.code); copy.textContent = ok ? '복사 완료' : '복사 실패'; };
-      codeLine.appendChild(copy);
-      details.appendChild(codeLine);
-    }
-    details.appendChild(inboxNode('div','xa-mail-body',mail.text || '(메일 본문이 없습니다.)'));
-    header.onclick = () => { details.hidden = !details.hidden; header.setAttribute('aria-expanded',String(!details.hidden)); };
-    entry.append(header, details);
-    list.appendChild(entry);
-  });
+  overlay.classList.remove('xa257-code-only','xa266-code-ready','xa266-code-pending');
+  overlay.classList.add('xa266-code-failed');
+  list.appendChild(inboxNode('div','xa266-code-message','조회된 X 인증번호가 없습니다. 인증메일을 새로 요청한 뒤 다시 조회해 주세요.'));
+  inboxSetStatus('인증번호 없음');
 }
 function formatMailDate(value) {
   const d = value ? new Date(value) : null;
@@ -3537,6 +3552,7 @@ function showScreen(screenId) {
     }
   }
   document.getElementById('main-card')?.setAttribute('data-current-screen',screenId);
+  if (typeof xa262SyncNav === 'function') xa262SyncNav(screenId);
   if (screenId === 'step-price' && waitPollingTimer) clearInterval(waitPollingTimer);
 }
 
@@ -4691,7 +4707,13 @@ async function toggleAdminAccountDetails(orderNo, button) {
       v51AdminOtpTimers.set(orderNo,setInterval(update,1000));
     }else if(xa252IsNoTwoFA(detailSecret)){otpDD.textContent='2FA 미설정 · 메일 인증 이용';}
     else if(record.otpSecret){otpDD.textContent=!window.OTPAuth?.TOTP?'OTP 도구 연결 오류':'OTP 인증키 확인 필요';}
-    if(record.isEmail)row('X 메일',record.email?'연동 정보 있음':'연동 확인 필요');
+    if(record.isEmail && record.email){
+      row('X 메일','연동 정보 있음');
+      details.append(xa260AdminMailControl({
+        orderNo, email:record.email,
+        isActive:()=>details.isConnected && !details.classList.contains('hidden')
+      }));
+    }
     button.textContent='정보 숨기기';
   }catch(e){
     clearV51AdminOtp(orderNo);
@@ -5518,7 +5540,7 @@ async function xa128OpenAdminInbox(stockId, button){
   if(!row){showAdminFlash('해당 재고를 찾지 못했습니다. 새로고침해 주세요.',true);return;}
   const parts = String(row.code||'').split(/-{4,}/);
   if (!xa129HasMailbox(row.product_type, parts)) {
-    showAdminFlash('일반 계정에는 메일함 확인 기능이 없습니다.', true);
+    showAdminFlash('일반 계정에는 이메일 인증번호 조회가 없습니다.', true);
     return;
   }
   const email = String(parts[2]||'').trim();
@@ -5535,7 +5557,7 @@ async function xa128OpenAdminInbox(stockId, button){
     xa128AdminMailStockId=String(stockId);
     openInboxViewer();
   } catch (e) {
-    showAdminFlash('이메일 연결 검사 실패: '+String(e?.message||e),true);
+    showAdminFlash('인증번호 조회 실패: '+String(e?.message||e),true);
   }
 }
 // v243 — 관리자 전용 X 바로가기. 공개 @아이디만 URL로 전달합니다.
@@ -5555,28 +5577,40 @@ function xa243PublicXActions(raw,{compact=false}={}){
   </div>`;
 }
 
+// v267: all important actions remain immediately visible in a compact two-row grid.
+// Legacy admin action handlers and stock status rules are unchanged.
+// v268: one-line minimal toolbar, with every action always visible.
+// All original stock action handlers are preserved, only labels/layout change.
 function v62StockCard(s,flag='available') {
   const parts=String(s.code||'').split(/-{4,}/);
   const accountId=parts[0]||'식별값 없음';
   const label=flag==='available'?'판매 가능':flag==='excluded'?'판매 제외':'점검 필요';
   const stockId=JSON.stringify(String(s.id));
+  const hasMail=xa129HasMailbox(s.product_type,parts);
+  const isEmailType=/^(?:이메일계정|emailaccount)$/i.test(String(s.product_type||'').replace(/\s+/g,''));
   const problem=flag==='excluded'?'판매에서 제외된 계정입니다. 주문·중복 이력을 검사한 뒤 복구할 수 있습니다.':(xa108StockProblem(s) || (flag==='invalid'?'이미 발급된 코드 또는 재고 연결 불일치':''));
-  return `<article class="xa62-stockcard xa76-stockcard xa127-stockcard">
+  const actions=[];
+  // Button text is deliberately short. Full actions remain available via aria-label/title.
+  const add=(shortName,accessibleName,handler,kind='')=>{
+    actions.push(`<button type="button" class="xa268-mini-action ${kind}" onclick='${handler}' title="${accessibleName}" aria-label="${accessibleName}"><span>${shortName}</span></button>`);
+  };
+  add('상세','관리자 계정 상세정보 열기',`openV109StockDetails(${stockId})`);
+  if(hasMail)add('메일','X 이메일 인증번호 조회',`xa128OpenAdminInbox(${stockId},this)`,'xa128-mail-check xa268-mail');
+  add('복사','원본 계정정보 복사',`copyV62Stock(${stockId})`);
+  if(flag==='available'){
+    add('제외','판매 제외',`excludeV71Stock(${stockId},this)`,'xa71-exclude-stock xa268-danger');
+    add('교환','교환 계정으로 지급',`xa127ManageStock(${stockId},"EXCHANGE",this)`,'xa127-exchange-btn');
+  }
+  if(flag==='excluded')add('복구','판매 제외 재고 복구',`xa127ManageStock(${stockId},"RESTORE",this)`,'xa127-restore-btn');
+  if(isEmailType && s.is_used===false)add('전환','이메일 계정에서 일반 계정으로 전환',`xa211ConvertEmailStock(${stockId},this)`,'xa211-convert-button');
+  return `<article class="xa62-stockcard xa76-stockcard xa127-stockcard xa267-stockcard xa268-stockcard">
     <div class="xa62-card-head"><div><div class="xa62-order-num">${escapeHTML(xa213DisplayType(s.product_type)||'재고')} <span class="xa76-stock-id">#${escapeHTML(s.id)}</span></div></div><span class="xa62-status ${flag==='available'?'available':'pending'}">${label}</span></div>
-    <div class="xa76-preview"><span>계정 ID</span><strong>${escapeHTML(accountId)}</strong></div>
+    <div class="xa267-preview-line"><div class="xa76-preview"><span>계정 ID</span><strong>${escapeHTML(accountId)}</strong></div>${xa243PublicXActions(accountId,{compact:true})}</div>
     ${problem?`<div class="xa108-stock-problem">${escapeHTML(problem)}</div>`:''}
     ${flag==='available'?xa121StockCardStatus(s):''}
-    <div class="xa244-detail-shortcuts" aria-label="계정 상세 조회">
-      <button type="button" class="xa109-stock-detail-button" onclick='openV109StockDetails(${stockId})'><i data-lucide="shield-check" aria-hidden="true"></i><span>관리자 상세정보</span></button>
-      ${xa243PublicXActions(accountId)}
+    <div class="xa267-actions xa268-toolbar" role="group" aria-label="재고 관리 바로가기" style="--xa268-count:${actions.length}">
+      ${actions.join('')}
     </div>
-    <div class="xa62-actions xa127-stock-actions ${flag==='available'?'xa172-triple-actions':'xa172-dual-actions'}" aria-label="재고 관리 동작">
-      <button type="button" class="xa62-btn" onclick='copyV62Stock(${stockId})'><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>원본 복사</button>
-      ${flag==='available'?`<button type="button" class="xa62-btn xa71-exclude-stock" onclick='excludeV71Stock(${stockId},this)'><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M9 9l6 6M15 9l-6 6"/></svg>판매 제외</button><button type="button" class="xa62-btn xa127-exchange-btn" onclick='xa127ManageStock(${stockId},"EXCHANGE",this)'><i data-lucide="gift" aria-hidden="true"></i> 교환 지급</button>`:''}
-      ${flag==='excluded'?`<button type="button" class="xa62-btn xa127-restore-btn" onclick='xa127ManageStock(${stockId},"RESTORE",this)'><i data-lucide="rotate-ccw" aria-hidden="true"></i> 판매 가능 복구</button>`:''}
-    </div>
-    ${xa129HasMailbox(s.product_type,parts)?`<button type="button" class="xa62-btn xa128-mail-check xa172-mail-action" onclick='xa128OpenAdminInbox(${stockId},this)'><i data-lucide="mail-search" aria-hidden="true"></i> 메일함 연결 검사</button>`:''}
-    ${/^(?:이메일계정|emailaccount)$/i.test(String(s.product_type||'').replace(/\s+/g,'')) && s.is_used===false?`<button type="button" class="xa211-convert-button" onclick='xa211ConvertEmailStock(${stockId},this)' title="X에 이메일이 연결되지 않은 경우, 계정 유형을 일반 계정으로 변경합니다"><i data-lucide="arrow-left-right" aria-hidden="true"></i> X 이메일 미등록 시 · 일반 계정으로 변경</button>`:''}
   </article>`;
 }
 // v109: 재고 세부 항목은 주문과 동일한 관리자 전용 중앙 팝업에서만 표시합니다.
@@ -6228,6 +6262,86 @@ function xa81Field(label, value, copyable = true, extraClass = '') {
   wrap.append(small, row);
   return { wrap, result };
 }
+// v260: Administrator-only inline mail OTP. No mailbox password/stock string is sent.
+// Both admin stock detail and sold-order detail use server-side authenticated resolution.
+function xa260AdminMailControl({stockId=null, orderNo=null, email='', isActive=()=>true}={}) {
+  const wrap=document.createElement('section');wrap.className='xa260-mail-tool';
+  const lookup=document.createElement('button');lookup.type='button';
+  lookup.className='xa260-mail-lookup';lookup.textContent='이메일 인증번호 조회';
+  const result=document.createElement('div');result.className='xa260-mail-code';result.hidden=true;
+  const codeText=document.createElement('strong');
+  const copy=document.createElement('button');copy.type='button';copy.className='xa260-mail-copy';copy.textContent='코드 복사';
+  result.append(codeText,copy);
+  const status=document.createElement('div');status.className='xa260-mail-status';status.setAttribute('role','status');status.hidden=true;
+  wrap.append(lookup,result,status);
+  let running=false;
+  copy.addEventListener('click',async()=>{
+    const code=codeText.textContent||'';
+    if(!/^[A-Za-z0-9]{4,10}$/.test(code))return;
+    const ok=await copyText(code);
+    if(!wrap.isConnected||!isActive())return;
+    copy.textContent=ok?'복사 완료':'복사 실패';
+    setTimeout(()=>{if(copy.isConnected)copy.textContent='코드 복사';},1250);
+  });
+  lookup.addEventListener('click',async()=>{
+    if(running||!wrap.isConnected||!isActive())return;
+    if(!supabaseClient){status.hidden=false;status.textContent='서버 연결을 확인해 주세요.';return;}
+    if(xa97IsHotmailAddress(email)){
+      status.hidden=false;status.textContent='Hotmail/Outlook은 이 조회 방식을 지원하지 않습니다.';return;
+    }
+    running=true;lookup.disabled=true;lookup.textContent='조회 중…';status.hidden=true;result.hidden=true;
+    try {
+      const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
+      if(sessionError||!session?.access_token)throw new Error('관리자 로그인이 필요합니다.');
+      const useUnlimit=xa251IsUnlimitMailDomain(email);
+      let endpoint=useUnlimit?XA251_MAIL_API:XA_MAIL_API;
+      let body;
+      if(stockId!==null){
+        body={admin_stock_id:Number(stockId)};
+      }else if(orderNo!==null){
+        // Legacy IMAP endpoint only supports stock IDs. Use the already-cached matching stock row.
+        if(!useUnlimit){
+          const order=adminOrderCache.get(orderNo);
+          const stock=order?.assigned_code?v62StockByCode.get(String(order.assigned_code)):null;
+          if(!stock?.id)throw new Error('이 계정의 기존 IMAP 조회는 재고 연결이 필요합니다.');
+          body={admin_stock_id:Number(stock.id)};
+        }else{
+          body={admin_order_no:String(orderNo)};
+        }
+      }else{throw new Error('조회할 계정 정보가 없습니다.');}
+      const response=await fetch(endpoint,{
+        method:'POST',mode:'cors',
+        headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token},
+        body:JSON.stringify(body),
+      });
+      let payload=null;
+      try{payload=await response.json();}catch(_){/* invalid server response */}
+      if(!response.ok||payload?.ok!==true){
+        const err=String(payload?.error||'').replace(/[^A-Z0-9_]/g,'').slice(0,40);
+        const msg=XA_INBOX_ERRORS[err]||'인증번호 조회 서버 연결을 확인해 주세요.';
+        throw new Error(err?`${msg} [${err}]`:msg);
+      }
+      // Never display unrelated messages or unverified values in the admin details.
+      const code=(Array.isArray(payload.mails)?payload.mails:[])
+        .find(m=>m?.isX===true&&/^[A-Za-z0-9]{4,10}$/.test(String(m.code||'')))?.code;
+      if(!code)throw new Error('현재 조회된 X 인증번호가 없습니다. X에서 인증메일을 요청한 후 다시 눌러 주세요.');
+      if(!wrap.isConnected||!isActive())return;
+      codeText.textContent=String(code);
+      result.hidden=false;
+      status.hidden=true;
+      lookup.hidden=true; // Success: only the code and the copy button.
+    }catch(err){
+      if(!wrap.isConnected||!isActive())return;
+      status.hidden=false;
+      status.textContent=String(err?.message||'인증번호 조회 실패');
+    }finally{
+      running=false;
+      if(wrap.isConnected){lookup.disabled=false;lookup.textContent='이메일 인증번호 조회';}
+    }
+  });
+  return wrap;
+}
+
 async function openV81OrderDetails(orderNo) {
   const modal = document.getElementById('admin-console-modal');
   if (!modal || modal.classList.contains('hidden')) return;
@@ -6307,10 +6421,11 @@ async function openV81OrderDetails(orderNo) {
       const state = record.otpSecret ? '인증번호 생성 도구 연결을 확인해 주세요.' : '인증키가 연결되지 않았습니다.';
       content.append(xa81Field('실시간 6자리 인증번호', state, false).wrap);
     }
-    if (record.isEmail) {
-      const note=document.createElement('p');note.className='xa81-email-note';
-      note.textContent='이메일 계정은 고객 발급 화면의 메일함 확인 기능을 이용할 수 있습니다.';
-      content.append(note);
+    if (record.isEmail && record.email) {
+      content.append(xa260AdminMailControl({
+        orderNo, email:record.email,
+        isActive:()=>request===xa81DetailRequest && !backdrop.classList.contains('hidden')
+      }));
     }
   } catch (error) {
     if (request !== xa81DetailRequest) return;
@@ -6350,6 +6465,8 @@ function openV109StockDetails(stockId){
   if(isEmail){
     add('이메일 주소',record?.email||parts[2]);
     add('이메일 비밀번호',parts[3]);
+    // v267: the stock card already provides a buyer-style email OTP popup.
+    // Do not show a redundant full-width mail action inside stock details.
   }
   const secret=xa118SecretFromStock(row.code);
   add(xa252IsNoTwoFA(secret)?'임시 계정 조회코드 · 2FA 미설정':'2단계 인증 비밀키 · 조회 코드',secret);
@@ -11486,5 +11603,655 @@ function xa234ChooseProduct(card) {
 }
 </style>
 
+
+<!-- v258 MOBILE USABILITY PATCH: responsive inputs, viewport-safe dialogs and scrolling. -->
+<style id="xa258-mobile-touch-viewport-fix">
+/* Keep user pinch-zoom available: avoid maximum-scale or user-scalable=no. */
+@media (max-width: 768px) {
+  html { scroll-behavior:auto!important; overflow-x:clip; -webkit-text-size-adjust:100%; }
+  body { width:100%;max-width:100%; overflow-x:clip; }
+  /* iOS Safari focuses and magnifies form controls with computed font-size < 16px. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+  select,textarea {
+    font-size:16px!important;
+    min-width:0;
+    max-width:100%;
+    -webkit-text-size-adjust:100%;
+  }
+  input[type="checkbox"],input[type="radio"] { flex-shrink:0; }
+  button, [role="button"], summary, a, label[for] {
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+  }
+  /* Heavy glass blur and entrance animations cause scroll jank on phones. */
+  .ambient-bg { display:none!important; }
+  .glass-card, #main-card, .xa-modal-panel {
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+    animation:none!important;
+  }
+  #admin-console-modal,#admin-login-modal,#agreement-modal,
+  #email-inbox-modal,#xa-inbox-viewer,#xa235-required-notice,
+  #xa157-import-overlay,#xa81-detail-backdrop,#xa159-chat-guide,
+  #xa214-mfa-modal,#xa179-sold-modal,#xa-admin-confirm-overlay {
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+  /* All fixed dialogs follow the visible viewport when the software keyboard appears. */
+  #admin-console-modal,#admin-login-modal,#agreement-modal,
+  #email-inbox-modal,#xa-inbox-viewer,#xa235-required-notice,
+  #xa157-import-overlay,#xa81-detail-backdrop,#xa159-chat-guide,
+  #xa214-mfa-modal,#xa179-sold-modal {
+    top:var(--xa258-vv-top,0px)!important;
+    bottom:auto!important;
+    height:var(--xa258-vv-height,100dvh)!important;
+    max-height:var(--xa258-vv-height,100dvh)!important;
+    box-sizing:border-box!important;
+  }
+  #admin-console-modal .xa62-shell {
+    height:calc(var(--xa258-vv-height,100dvh) - 12px)!important;
+    max-height:calc(var(--xa258-vv-height,100dvh) - 12px)!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  #admin-console-modal .xa62-scroll {
+    flex:1 1 0!important;
+    min-height:0!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    overscroll-behavior-y:contain;
+    scroll-behavior:auto!important;
+    -webkit-overflow-scrolling:touch;
+    scroll-padding-block-end:25vh;
+  }
+  #admin-console-modal .xa62-header,
+  #admin-console-modal .xa62-footer,
+  #admin-console-modal .xa62-tabbar,
+  #admin-console-modal .xa62-toolbar { flex-shrink:0!important; }
+  #admin-console-modal .xa62-toolbar .xa62-searchbox input {
+    font-size:16px!important;
+    width:100%;min-width:0;
+  }
+  #email-inbox-modal .email-notice-v46,
+  #xa-inbox-viewer .xa-inbox-window,
+  #admin-login-modal .xa-modal-panel,
+  #agreement-modal .xa-modal-panel,
+  #xa235-required-notice .xa235-dialog,
+  #xa157-import-overlay .xa157-import-dialog,
+  #xa81-detail-backdrop .xa81-detail-dialog,
+  #xa159-chat-guide .xa159-chat-panel,
+  #xa214-mfa-modal .xa214-mfa-card,
+  #xa179-sold-modal .xa179-dialog {
+    max-height:calc(var(--xa258-vv-height,100dvh) - 20px)!important;
+    min-height:0!important;
+  }
+  #email-inbox-modal .email-notice-v46,
+  #admin-login-modal .xa-modal-panel,
+  #agreement-modal .xa-modal-panel,
+  #xa235-required-notice .xa235-scroll,
+  #xa157-import-overlay .xa157-import-body,
+  #xa81-detail-backdrop .xa81-detail-content,
+  #xa159-chat-guide .xa159-chat-panel,
+  #xa-inbox-viewer .xa-inbox-content,
+  #xa179-sold-modal .xa179-modal-main {
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-y:contain;
+    scroll-behavior:auto!important;
+  }
+  /* The v257 successful result stays compact with only the code and copy button. */
+  #xa-inbox-viewer.xa257-code-only .xa-inbox-window {
+    max-height:calc(var(--xa258-vv-height,100dvh) - 20px)!important;
+  }
+  #xa-inbox-viewer.xa257-code-only .xa257-copy-btn {
+    min-height:44px!important;
+    touch-action:manipulation;
+  }
+  /* Avoid buttons being clipped by narrow layouts or long localized labels. */
+  #email-inbox-modal .email-notice-v46-actions button,
+  #main-card #result-action-row button {
+    min-width:0;
+    white-space:normal;
+    overflow-wrap:break-word;
+  }
+}
+@media (max-width: 380px) {
+  #email-inbox-modal .email-notice-v46-actions {grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)!important;}
+  #email-inbox-modal .email-notice-v46-actions button{padding-inline:7px!important;}
+}
+</style>
+<script id="xa258-visual-viewport-sync">
+(function(){
+  'use strict';
+  const root=document.documentElement;
+  const mq=window.matchMedia('(max-width:768px)');
+  let scheduled=false;
+  let lastH=-1,lastTop=-1;
+  function sync(){
+    scheduled=false;
+    if(!mq.matches){
+      root.style.removeProperty('--xa258-vv-height');
+      root.style.removeProperty('--xa258-vv-top');
+      lastH=-1;lastTop=-1;
+      return;
+    }
+    const vv=window.visualViewport;
+    const h=Math.max(240,Math.round(vv ? vv.height : window.innerHeight));
+    // While typing, the visual viewport can shift inside the layout viewport.
+    const focused=document.activeElement;
+    const editing=!!focused && /^(INPUT|TEXTAREA|SELECT)$/.test(focused.tagName);
+    const top=editing && vv ? Math.max(0,Math.round(vv.offsetTop)) : 0;
+    if(h!==lastH){root.style.setProperty('--xa258-vv-height',h+'px');lastH=h;}
+    if(top!==lastTop){root.style.setProperty('--xa258-vv-top',top+'px');lastTop=top;}
+  }
+  function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(sync);}
+  window.addEventListener('resize',schedule,{passive:true});
+  window.addEventListener('orientationchange',schedule,{passive:true});
+  document.addEventListener('focusin',schedule,{passive:true});
+  document.addEventListener('focusout',schedule,{passive:true});
+  if(window.visualViewport){
+    visualViewport.addEventListener('resize',schedule,{passive:true});
+    // Re-align only while an editing control is focused; don't reflow on normal page scroll.
+    visualViewport.addEventListener('scroll',()=>{
+      if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))schedule();
+    },{passive:true});
+  }
+  schedule();
+})();
+</script>
+
+
+
+
+<!-- v262: compact mint header. UI only; purchase, lookup and admin routes untouched. -->
+<style id="xa262-compact-header">
+#main-card .xa262-top {
+  display:flex!important;justify-content:space-between!important;align-items:center!important;
+  box-sizing:border-box!important;gap:10px!important;padding:7px 13px!important;
+  min-height:51px!important;height:51px!important;
+  background:#fff!important;border-bottom:1px solid #e8efe9!important;
+}
+#main-card .xa262-brand-home {
+  display:inline-flex!important;align-items:center!important;
+  min-width:0!important;min-height:40px!important;max-width:calc(100% - 98px)!important;
+  gap:5px!important;padding:0!important;margin:0!important;
+  border:none!important;box-shadow:none!important;background:none!important;
+  cursor:pointer!important;color:#255743!important;text-align:left!important;
+  font-family:inherit!important;font-size:12px!important;font-weight:900!important;
+  letter-spacing:.07em!important;line-height:1.2!important;white-space:nowrap!important;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+#main-card .xa262-brand-home:before {
+  width:28px!important;height:28px!important;min-width:28px!important;flex:none!important;
+  font-size:14px!important;border-radius:9px!important;margin-right:5px!important;
+}
+#main-card .xa262-brand-home > span:last-child {
+  color:#255743!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+}
+#main-card .xa262-brand-home .xa-brand-dot { display:none!important; }
+#main-card .xa262-quicknav {
+  display:flex!important;align-items:center!important;gap:3px!important;
+  flex:none!important;min-width:0!important;padding:0!important;margin:0!important;
+  border:none!important;box-shadow:none!important;background:transparent!important;
+}
+#main-card .xa262-quicknav button.xa262-icon-btn,
+#main-card .xa262-quicknav .log-viewer-open-btn.xa262-icon-btn {
+  display:grid!important;place-items:center!important;
+  width:40px!important;min-width:40px!important;max-width:40px!important;
+  height:40px!important;min-height:40px!important;max-height:40px!important;
+  flex:0 0 40px!important;padding:0!important;margin:0!important;
+  border-radius:11px!important;border:1px solid transparent!important;
+  box-shadow:none!important;background:transparent!important;background-image:none!important;
+  color:#577365!important;cursor:pointer!important;
+  line-height:1!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:background-color .12s ease,color .12s ease,border-color .12s ease!important;
+}
+#main-card .xa262-quicknav button.xa262-icon-btn svg {
+  display:block!important;position:static!important;
+  width:19px!important;height:19px!important;min-width:19px!important;
+  color:inherit!important;stroke:currentColor!important;
+}
+#main-card .xa262-quicknav button.xa262-icon-btn:hover,
+#main-card .xa262-quicknav button.xa262-icon-btn.is-active {
+  color:#126346!important;background:#eff8f1!important;border-color:#dcebe0!important;
+}
+#main-card .xa262-quicknav button.xa262-icon-btn:active {background:#e7f4e9!important;}
+#main-card .xa262-quicknav button.xa262-icon-btn:focus-visible,
+#main-card .xa262-brand-home:focus-visible {
+  outline:2px solid #338e6b!important;outline-offset:1px!important;
+}
+#main-card[data-current-screen="step-price"] #step-indicator-bar,
+#main-card[data-current-screen="step-price"] > .xa-rule,
+#main-card.xa262-lookup-flow #step-indicator-bar,
+#main-card.xa262-lookup-flow > .xa-rule { display:none!important; }
+#main-card[data-current-screen="step-price"] #step-price { margin-top:8px!important; }
+#main-card.xa262-lookup-flow #step-query { margin-top:10px!important; }
+@media(max-width:420px) {
+  #main-card .xa262-top {padding:6px 11px!important;height:49px!important;min-height:49px!important;}
+  #main-card .xa262-brand-home {font-size:11.5px!important;}
+  #main-card .xa262-quicknav {gap:2px!important;}
+}
+@media(prefers-reduced-motion:reduce) {
+  #main-card .xa262-icon-btn {transition:none!important;}
+}
+</style>
+<script id="xa262-header-nav">
+function xa262SyncNav(screenId) {
+  const query = screenId === 'step-query' ||
+    (screenId === 'step-result' &&
+     typeof v68DirectCodeLookup !== 'undefined' && v68DirectCodeLookup);
+  document.getElementById('main-card')?.classList.toggle('xa262-lookup-flow', Boolean(query));
+  const el = document.getElementById('xa262-query-btn');
+  if (el) {
+    el.classList.toggle('is-active', Boolean(query));
+    el.setAttribute('aria-pressed', String(Boolean(query)));
+  }
+}
+function xa262Navigate(screenId) {
+  showScreen(screenId);
+  try {
+    document.getElementById('main-card')?.scrollIntoView({behavior:'auto',block:'start'});
+  } catch (_) {}
+}
+xa262SyncNav(document.getElementById('main-card')?.dataset.currentScreen || 'step-price');
+</script>
+
+<!-- v264 UI: purchase step integrated with purchased-account lookup -->
+<style id="xa264-embedded-lookup">
+/* Top header stays brand + small admin control; no second buy/search navigation. */
+#main-card .xa262-brand-home {max-width:calc(100% - 54px)!important}
+#main-card .xa262-quicknav {flex:0 0 auto!important}
+#main-card #step-price .xa264-choice-head {
+  display:flex!important; flex-wrap:nowrap!important; align-items:center!important;
+  justify-content:space-between!important; gap:7px!important;
+  min-width:0!important; margin:0 0 8px!important;
+  padding:0!important; overflow:visible!important;
+}
+#main-card #step-price .xa264-heading-left {
+  display:inline-flex!important; flex:1 1 auto!important;
+  min-width:0!important; align-items:center!important; gap:7px!important;
+}
+#main-card #step-price .xa264-heading-left strong {
+  font-size:12.7px!important; font-weight:850!important;
+  line-height:1.25!important; white-space:nowrap!important;
+}
+#main-card #step-price .xa264-receipt-link {
+  display:inline-flex!important; flex:0 0 auto!important; flex-direction:row!important;
+  align-items:center!important; justify-content:center!important; gap:4px!important;
+  height:40px!important; min-height:40px!important; max-height:40px!important;
+  max-width:calc(100% - 92px)!important; padding:0 5px!important; margin:0!important;
+  border:0!important; border-radius:8px!important;
+  background:transparent!important; background-image:none!important;
+  color:#397a62!important; box-shadow:none!important;
+  font:inherit!important; font-size:10.7px!important; font-weight:780!important;
+  line-height:1.1!important; letter-spacing:-.025em!important;
+  text-decoration:none!important; white-space:nowrap!important; cursor:pointer!important;
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+#main-card #step-price .xa264-receipt-link:hover,
+#main-card #step-price .xa264-receipt-link:active {
+  background:#edf7f0!important; color:#14694b!important;
+}
+#main-card #step-price .xa264-receipt-link:focus-visible {
+  outline:2px solid #3e9675!important; outline-offset:1px!important;
+}
+#main-card #step-price .xa264-receipt-link svg {
+  display:block!important; width:13px!important; height:13px!important;
+  min-width:13px!important; min-height:13px!important; flex:0 0 13px!important;
+  stroke:currentColor!important;
+}
+#main-card #step-price .xa264-receipt-link .xa264-chevron {
+  width:11px!important; height:11px!important; min-width:11px!important;
+  min-height:11px!important; flex-basis:11px!important;
+}
+#main-card #step-price .xa264-receipt-link span {
+  white-space:nowrap!important; overflow:hidden!important; text-overflow:ellipsis!important;
+  color:inherit!important;
+}
+@media(max-width:350px) {
+  #main-card #step-price .xa264-choice-head {gap:3px!important}
+  #main-card #step-price .xa264-heading-left {gap:5px!important}
+  #main-card #step-price .xa264-heading-left strong {font-size:12px!important}
+  #main-card #step-price .xa264-receipt-link {font-size:10px!important; gap:2px!important; padding:0 2px!important}
+  #main-card #step-price .xa264-receipt-link svg {width:12px!important; height:12px!important; min-width:12px!important;flex-basis:12px!important}
+  #main-card #step-price .xa264-receipt-link .xa264-chevron {width:10px!important;height:10px!important;min-width:10px!important;flex-basis:10px!important}
+}
+</style>
+
+<!-- v266: stock-card action hierarchy; shared buyer/admin code-only mail dialog. -->
+<style id="xa266-admin-actions-and-mail">
+/* Primary action row: one tap to details and mail; all reversible admin tasks stay inside native details. */
+#admin-console-modal #adm-stock-view .xa266-stockcard {gap:8px!important;padding:11px!important;border-radius:14px!important;}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-main-actions {
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;min-width:0;
+}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-main-actions>:only-child {grid-column:1/-1!important;}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-main-actions>button {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  width:100%!important;min-width:0!important;min-height:43px!important;padding:9px 7px!important;
+  border-radius:10px!important;box-sizing:border-box!important;
+  border:1px solid #d1e5d7!important;box-shadow:none!important;background:#eff8f2!important;color:#225e43!important;
+  font-family:inherit!important;font-size:12px!important;font-weight:850!important;white-space:nowrap!important;
+  line-height:1.3!important;cursor:pointer!important;touch-action:manipulation;
+}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-main-actions>button.xa266-mail-action {
+  background:#165a44!important;color:#fff!important;border-color:#165a44!important;
+}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-main-actions>button:hover {filter:brightness(.96)!important;}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-main-actions>button:disabled{opacity:.6!important}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-main-actions svg,
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-main-actions i {
+  display:inline-block;vertical-align:middle;width:16px!important;height:16px!important;flex:none!important;
+}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-sub-actions{
+  display:grid!important;grid-template-columns:minmax(0,0.8fr) minmax(0,1.25fr)!important;
+  align-items:start!important;gap:7px!important;min-width:0;
+}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-sub-actions .xa243-x-actions {
+  width:100%!important;min-width:0!important;display:block!important;margin:0!important;
+}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-sub-actions .xa243-x-link,
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-sub-actions .xa243-x-unavailable {
+  width:100%!important;min-width:0!important;min-height:38px!important;box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:5px!important;padding:8px 6px!important;border-radius:9px!important;
+  font-size:11px!important;font-weight:750!important;text-decoration:none!important;
+  color:#536d66!important;border:1px solid #dee9e3!important;background:#fbfdfb!important;
+}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-more {
+  min-width:0!important;width:100%!important;border:1px solid #dee9e3!important;
+  border-radius:9px!important;background:#fbfdfb!important;margin:0!important;
+  padding:0!important;overflow:visible!important;position:relative!important;
+}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-more>summary {
+  list-style:none!important;display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:7px!important;min-width:0!important;min-height:36px!important;padding:8px 11px!important;
+  cursor:pointer!important;font-size:11px!important;font-weight:800!important;color:#506d60!important;
+  box-sizing:border-box!important;touch-action:manipulation;
+}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-more>summary::-webkit-details-marker{display:none!important}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-more>summary>span {display:flex!important;align-items:center!important;gap:6px!important;white-space:nowrap!important}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-more svg,
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-sub-actions svg {height:14px!important;width:14px!important;flex:none!important}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-more[open] {
+  border-color:#cbded3!important;background:#fff!important;grid-column:2;
+}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-more[open] .xa266-arrow {transform:rotate(180deg)}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-op-grid {
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:6px!important;padding:8px!important;border-top:1px solid #e6efe8!important;
+  width:100%!important;min-width:0!important;box-sizing:border-box!important;
+}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-op-grid>button {
+  display:inline-flex!important;justify-content:center!important;align-items:center!important;gap:5px!important;
+  width:100%!important;min-width:0!important;min-height:38px!important;
+  padding:7px 6px!important;margin:0!important;border-radius:8px!important;
+  box-sizing:border-box!important;background:#f4f8f5!important;color:#365d4d!important;
+  border:1px solid #dbe8de!important;font-size:10.5px!important;font-weight:750!important;
+  white-space:normal!important;line-height:1.3!important;cursor:pointer!important;
+}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-op-grid>button.xa71-exclude-stock{color:#985449!important;background:#fff6f3!important;border-color:#f0dfdc!important}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-op-grid>button.xa127-exchange-btn{color:#285a76!important;background:#f0f6fa!important;border-color:#d4e6ed!important}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-op-grid>button.xa266-op-wide{grid-column:1/-1!important}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-op-grid svg{width:14px!important;height:14px!important;flex:none!important}
+/* Buyer and admin use the same small, tested code-only popup. No mail body is displayed. */
+#xa-inbox-viewer.xa266-compact-mail{z-index:2147483008!important}
+#xa-inbox-viewer.xa266-compact-mail:not(.xa257-code-only) .xa-inbox-window{
+  max-width:360px!important;width:min(94vw,360px)!important;min-height:0!important;
+  max-height:calc(100dvh - 22px)!important;overflow:hidden!important;border-radius:16px!important;
+}
+#xa-inbox-viewer.xa266-compact-mail:not(.xa257-code-only) .xa-inbox-header{padding:12px 14px!important;min-height:45px!important}
+#xa-inbox-viewer.xa266-compact-mail:not(.xa257-code-only) .xa-inbox-heading h3{font-size:14px!important}
+#xa-inbox-viewer.xa266-compact-mail:not(.xa257-code-only) .xa-inbox-content{
+  min-height:0!important;padding:10px 14px 15px!important;max-height:60dvh!important;overflow:auto!important;
+}
+#xa-inbox-viewer.xa266-compact-mail .xa68-inbox-help,
+#xa-inbox-viewer.xa266-compact-mail .xa-mail-item{display:none!important}
+#xa-inbox-viewer.xa266-compact-mail .xa266-code-message{
+  padding:10px 4px!important;font-size:12px!important;line-height:1.6!important;color:#547365!important;
+}
+#xa-inbox-viewer.xa266-compact-mail.xa266-code-failed .xa-inbox-empty {padding:9px!important;font-size:12px!important;line-height:1.6!important}
+#xa-inbox-viewer.xa266-compact-mail.xa257-code-only .xa-inbox-window{
+  width:min(94vw,360px)!important;max-width:360px!important;max-height:calc(100dvh - 22px)!important;
+}
+@media(max-width:380px){
+  #admin-console-modal #adm-stock-view .xa266-stockcard .xa266-main-actions>button{font-size:11px!important;gap:4px!important}
+  #admin-console-modal #adm-stock-view .xa266-stockcard .xa266-sub-actions{gap:5px!important;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)!important}
+  #admin-console-modal #adm-stock-view .xa266-stockcard .xa266-op-grid>button{font-size:10px!important}
+}
+</style>
+
+<style id="xa266-preview-line-layout">
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-preview-line {
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;gap:7px!important;min-width:0!important;
+}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-preview-line .xa76-preview {
+  min-width:0!important;width:auto!important;margin:0!important;
+}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-preview-line .xa243-x-actions {
+  width:auto!important;min-width:0!important;margin:0!important;
+}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-preview-line .xa243-x-link,
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-preview-line .xa243-x-unavailable {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:30px!important;max-width:120px!important;min-width:0!important;width:auto!important;
+  padding:6px 8px!important;font-size:10px!important;line-height:1.2!important;
+  border-radius:8px!important;color:#526e61!important;background:#f6faf7!important;
+  border:1px solid #dce9de!important;white-space:nowrap!important;
+}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-more{
+  display:block!important;width:100%!important;grid-column:auto!important;
+}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-more[open]{grid-column:auto!important}
+#admin-console-modal #adm-stock-view .xa266-stockcard .xa266-more>summary{min-height:37px!important}
+</style>
+
+<!-- v268: One-line inventory actions: no colored cards, no second-row orphan. -->
+<style id="xa268-stock-mini-toolbar">
+#admin-console-modal #adm-stock-view .xa268-stockcard{
+  padding:9px 10px 8px!important;margin-bottom:7px!important;
+  border-radius:11px!important;box-shadow:none!important;
+}
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa62-card-head{
+  margin:0 0 3px!important;min-height:20px!important;padding:0!important;
+}
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa267-preview-line{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;gap:4px!important;margin:0 0 6px!important;
+}
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa267-preview-line .xa76-preview{
+  min-width:0!important;margin:0!important;padding:0!important;width:auto!important;
+}
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa267-preview-line .xa243-x-actions{
+  width:auto!important;min-width:0!important;margin:0!important;
+}
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa267-preview-line .xa243-x-link,
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa267-preview-line .xa243-x-unavailable{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;max-width:102px!important;min-width:0!important;
+  min-height:24px!important;padding:4px 6px!important;margin:0!important;gap:3px!important;
+  font-size:9.8px!important;line-height:1.1!important;border-radius:6px!important;
+  background:transparent!important;background-image:none!important;
+  color:#627e70!important;border:1px solid #e2ebe5!important;box-shadow:none!important;
+}
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa267-actions.xa268-toolbar{
+  display:grid!important;grid-template-columns:repeat(var(--xa268-count,4),minmax(0,1fr))!important;
+  gap:0!important;width:100%!important;min-width:0!important;
+  margin:0!important;padding:0!important;min-height:0!important;
+  border:1px solid #e5ede7!important;border-radius:7px!important;
+  background:#f9fbf9!important;background-image:none!important;
+  box-shadow:none!important;overflow:hidden!important;
+}
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa268-toolbar>button.xa268-mini-action,
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa268-toolbar>button.xa268-mini-action.xa128-mail-check,
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa268-toolbar>button.xa268-mini-action.xa211-convert-button,
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa268-toolbar>button.xa268-mini-action.xa127-exchange-btn,
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa268-toolbar>button.xa268-mini-action.xa127-restore-btn{
+  box-sizing:border-box!important;position:relative!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;max-width:none!important;flex:1 1 0!important;
+  height:29px!important;min-height:29px!important;max-height:29px!important;
+  padding:0 2px!important;margin:0!important;gap:0!important;
+  border:0!important;border-right:1px solid #e8eee9!important;border-radius:0!important;
+  background:transparent!important;background-image:none!important;
+  color:#526d60!important;box-shadow:none!important;text-shadow:none!important;
+  transform:none!important;filter:none!important;transition:background-color .1s ease!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;
+  font-size:10.5px!important;font-weight:750!important;letter-spacing:-.03em!important;
+  line-height:1.1!important;text-align:center!important;cursor:pointer!important;
+  touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;
+}
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa268-toolbar>button.xa268-mini-action:last-child{
+  border-right:none!important;
+}
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa268-toolbar>button.xa268-mini-action>span{
+  min-width:0!important;display:inline!important;font:inherit!important;color:inherit!important;
+}
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa268-toolbar>button.xa268-mini-action.xa268-mail{
+  color:#1c7054!important;background:transparent!important;
+}
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa268-toolbar>button.xa268-mini-action.xa268-danger{
+  color:#9b6b66!important;background:transparent!important;
+}
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa268-toolbar>button.xa268-mini-action:hover:not(:disabled),
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa268-toolbar>button.xa268-mini-action:active:not(:disabled){
+  background:#e8f3ec!important;background-image:none!important;color:#205d47!important;
+  box-shadow:none!important;transform:none!important;
+}
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa268-toolbar>button.xa268-mini-action:focus-visible{
+  outline:2px solid #397e63!important;outline-offset:-2px!important;
+}
+#admin-console-modal #adm-stock-view .xa268-stockcard .xa268-toolbar>button.xa268-mini-action:disabled{
+  opacity:.55!important;cursor:wait!important;
+}
+@media(max-width:345px){
+ #admin-console-modal #adm-stock-view .xa268-stockcard .xa268-toolbar>button.xa268-mini-action{
+   font-size:10px!important;padding:0 1px!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #admin-console-modal #adm-stock-view .xa268-stockcard .xa268-toolbar>button{transition:none!important;}
+}
+</style>
+<!-- v269: Mobile ergonomics only. Keep v268 colors, content, business logic and compact toolbars. -->
+<style id="xa269-mobile-ergonomic-patch">
+@media (max-width: 768px) {
+  /* Do not disable pinch zoom. Prevent iOS automatic focus zoom on editing controls. */
+  html { -webkit-text-size-adjust:100%!important; scroll-behavior:auto!important; }
+  body { max-width:100%!important; overflow-x:hidden!important; touch-action:pan-y pinch-zoom; }
+  :is(#main-card,#admin-console-modal,#admin-login-modal,#agreement-modal,
+      #xa157-import-overlay,#xa81-detail-backdrop,#xa-inbox-viewer,
+      #xa214-mfa-modal,#xa-admin-confirm-overlay,#email-inbox-modal,
+      #xa235-required-notice,#xa159-chat-guide,#xa179-sold-modal)
+      :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) {
+    font-size:16px!important;
+    min-width:0!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+  }
+  :is(button,[role="button"],a,summary) { touch-action:manipulation!important; -webkit-tap-highlight-color:transparent!important; }
+  #main-card { min-width:0!important; max-width:100%!important; }
+  #main-card .xa-screen { min-width:0!important; max-width:100%!important; overflow-wrap:break-word; }
+  #main-card :is(.xa-merged-pane,.xa-merged-pane-head,.xa264-choice-head,.xa-query-progress,.xa105-access,.x-inner) {
+    min-width:0!important;
+  }
+  /* Keep the original v268 mint one-line actions, with a small usable touch increase. */
+  #admin-console-modal #adm-stock-view .xa268-stockcard .xa267-actions.xa268-toolbar {
+    min-width:0!important; max-width:100%!important; contain:layout style;
+  }
+  #admin-console-modal #adm-stock-view .xa268-stockcard .xa268-toolbar>button.xa268-mini-action {
+    min-width:0!important;
+    min-height:32px!important; height:32px!important; max-height:32px!important;
+    padding-inline:1px!important;
+    font-size:clamp(9px,2.65vw,10.5px)!important;
+    touch-action:manipulation!important;
+  }
+  /* Keep the manager inside the visible viewport and scroll only the content. */
+  #admin-console-modal.xa62-backdrop {
+    padding:6px!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important;
+  }
+  #admin-console-modal .xa62-shell {
+    width:min(100%,430px)!important; max-width:100%!important;
+    height:calc(var(--xa258-vv-height,100dvh) - 12px)!important;
+    max-height:calc(var(--xa258-vv-height,100dvh) - 12px)!important;
+    min-height:0!important; overflow:hidden!important;
+    border-radius:15px!important;
+  }
+  #admin-console-modal .xa62-scroll {
+    flex:1 1 0!important; min-height:0!important;
+    overflow-x:hidden!important; overflow-y:auto!important;
+    overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch;
+    scroll-behavior:auto!important;
+    padding-bottom:max(12px,env(safe-area-inset-bottom))!important;
+  }
+  #admin-console-modal :is(.xa62-header,.xa62-tabbar,.xa62-toolbar,.xa62-footer) {
+    flex-shrink:0!important; min-width:0!important;
+  }
+  #admin-console-modal .xa62-tabbar { overflow-x:auto!important; overscroll-behavior-x:contain; }
+  #admin-console-modal .xa62-tabbar>button { min-width:0!important; }
+  #admin-console-modal .xa62-footer { padding-bottom:max(7px,env(safe-area-inset-bottom))!important; }
+  /* Dynamic account-detail popup has a fixed header/footer and an independently scrolling body. */
+  #xa81-detail-backdrop .xa81-detail-dialog {
+    display:flex!important; flex-direction:column!important;
+    max-height:calc(var(--xa258-vv-height,100dvh) - 14px)!important;
+    min-height:0!important; overflow:hidden!important;
+    width:min(100%,430px)!important;
+  }
+  #xa81-detail-backdrop .xa81-detail-header { flex:0 0 auto!important; }
+  #xa81-detail-backdrop .xa81-detail-content {
+    flex:1 1 auto!important; min-height:0!important;
+    overflow-y:auto!important; overflow-x:hidden!important;
+    overscroll-behavior-y:contain!important; -webkit-overflow-scrolling:touch;
+    scroll-behavior:auto!important;
+  }
+  #xa81-detail-backdrop .xa81-detail-footer { flex-shrink:0!important; padding-bottom:max(8px,env(safe-area-inset-bottom))!important; }
+  /* Buyer/admin email code-only result stays in the viewport when keyboard rotates/opens. */
+  #xa-inbox-viewer .xa-inbox-window {
+    max-height:calc(var(--xa258-vv-height,100dvh) - 14px)!important;
+    min-height:0!important; overflow:hidden!important;
+  }
+  #xa-inbox-viewer .xa-inbox-content {
+    min-height:0!important; overflow-x:hidden!important; overflow-y:auto!important;
+    max-height:calc(var(--xa258-vv-height,100dvh) - 96px)!important;
+    overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch;
+  }
+  #xa157-import-overlay .xa157-import-dialog {
+    max-height:calc(var(--xa258-vv-height,100dvh) - 14px)!important;
+    min-height:0!important; overflow:hidden!important;
+  }
+  #xa157-import-overlay .xa157-import-body {
+    min-height:0!important; overflow-y:auto!important; overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch;
+  }
+  #xa-admin-confirm-overlay .xa-admin-confirm-card {
+    width:min(100%,390px)!important;
+    max-height:calc(var(--xa258-vv-height,100dvh) - 20px)!important;
+    overflow-y:auto!important; overscroll-behavior-y:contain!important;
+  }
+  :is(#admin-login-modal,#agreement-modal,#xa214-mfa-modal) .xa-modal-panel {
+    max-height:calc(var(--xa258-vv-height,100dvh) - 18px)!important;
+    overflow-y:auto!important;
+  }
+  /* Reduce scroll jank from layered blurs; do not touch palette or visual hierarchy. */
+  :is(#admin-console-modal,#xa81-detail-backdrop,#xa-inbox-viewer,
+      #xa157-import-overlay,#xa-admin-confirm-overlay) {
+    -webkit-backdrop-filter:none!important; backdrop-filter:none!important;
+  }
+  #main-card, #admin-console-modal .xa268-stockcard,
+  #xa81-detail-backdrop .xa81-detail-dialog { animation:none!important; }
+}
+@media(max-width:345px) {
+  #admin-console-modal #adm-stock-view .xa268-stockcard .xa268-toolbar>button.xa268-mini-action {
+    font-size:9px!important;letter-spacing:-.055em!important;
+  }
+  #main-card .xa264-receipt-link { max-width:55%!important; min-width:0!important; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #main-card *,#admin-console-modal * { scroll-behavior:auto!important; }
+}
+</style>
 </body>
 </html>
