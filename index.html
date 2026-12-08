@@ -2,11 +2,11 @@
 
 <html lang="ko">
 <!-- X ACCOUNT v260: direct admin stock/order detail inline email code lookup. -->
-<!-- X ACCOUNT v259: admin custom-domain mail checks use authenticated UnlimitMail function. -->
+<!-- X ACCOUNT v275: preserve legacy IMAP mailbox reader, use UnlimitMail for newer mailboxes. -->
 <!-- X ACCOUNT v256: buyer mail search-key handling patch. -->
 <!-- X ACCOUNT v71: unified pearl & forest compact mobile UI, established server functions retained. -->
 <head>
-<meta name="x-account-build" content="v273-code-only-no-mail-info">
+<meta name="x-account-build" content="v275-legacy-mail-restored">
 <meta name="x-account-version" content="v188-price-old-order-recovery" />
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
@@ -1561,6 +1561,24 @@ body.xa235-notice-open{overflow:hidden!important}
 #admin-console-modal .xa-admin-detail-view .xa260-mail-code { display:flex; align-items:center; }
 @media (max-width:600px) { :is(#admin-console-modal,#xa81-detail-backdrop) .xa260-mail-lookup, :is(#admin-console-modal,#xa81-detail-backdrop) .xa260-mail-copy { font-size:16px!important; } }
 </style>
+
+<style id="xa274-mail-inbox-restore">
+/* v274: Actual inbox layout shared by administrator and buyer; old code-only styles disabled. */
+#xa-inbox-viewer.xa274-mailbox-viewer{z-index:2147483008!important}
+#xa-inbox-viewer.xa274-mailbox-viewer .xa-inbox-window{width:min(94vw,440px)!important;max-width:440px!important;max-height:90dvh!important;overflow:hidden!important}
+#xa-inbox-viewer.xa274-mailbox-viewer .xa-inbox-heading,#xa-inbox-viewer.xa274-mailbox-viewer .xa-inbox-toolbar,#xa-inbox-viewer.xa274-mailbox-viewer .xa-inbox-status{display:flex!important}
+#xa-inbox-viewer.xa274-mailbox-viewer .xa-inbox-status{display:block!important}
+#xa-inbox-viewer.xa274-mailbox-viewer .xa-inbox-content{display:grid!important;min-height:92px!important;max-height:60dvh!important;overflow-y:auto!important;padding:8px 13px 15px!important}
+#xa-inbox-viewer.xa274-mailbox-viewer .xa-mail-item{display:block!important}
+#xa-inbox-viewer.xa274-mailbox-viewer .xa68-inbox-help{display:none!important}
+#xa-inbox-viewer.xa274-mailbox-viewer .xa-mail-details{display:block}
+#xa-inbox-viewer.xa274-mailbox-viewer .xa-mail-details[hidden]{display:none!important}
+#xa-inbox-viewer.xa274-mailbox-viewer .xa-mail-code{margin:0!important;gap:8px!important}
+#xa-inbox-viewer.xa274-mailbox-viewer .xa-mail-code strong{overflow-wrap:anywhere;font-size:18px!important}
+#xa-inbox-viewer.xa274-mailbox-viewer .xa274-otp-note{font-size:10px;line-height:1.5;color:#657f71;margin:11px 0 0}
+#email-inbox-modal .email-notice-v46-foot{display:none!important}
+@media(max-width:440px){#xa-inbox-viewer.xa274-mailbox-viewer .xa-inbox-window{width:min(96vw,420px)!important}}
+</style>
 </head>
 <body>
 <div aria-hidden="true" class="ambient-bg">
@@ -1883,10 +1901,10 @@ body.xa235-notice-open{overflow:hidden!important}
 </div>
 <div class="x-inner result-field result-mail-card hidden" id="result-mail-card" hidden aria-hidden="true">
 <div class="min-w-0 flex-1">
-<span class="result-label-line"><span class="tile"><i data-lucide="mail-search"></i></span><b>인증번호 조회</b><em>VERIFICATION</em></span>
+<span class="result-label-line"><span class="tile"><i data-lucide="mail-search"></i></span><b>이메일함 조회</b><em>INBOX</em></span>
 <div class="result-subcopy" id="result-mail-copy" hidden aria-hidden="true"></div>
 </div>
-<button class="x-btn-dark copy-btn result-mail-btn" id="btn-open-mail" onclick="openInboxViewer()" type="button">인증번호 조회</button>
+<button class="x-btn-dark copy-btn result-mail-btn" id="btn-open-mail" onclick="openInboxViewer()" type="button">이메일함 조회</button>
 </div>
 <section class="v51-code-disclosure xa74-code-card" id="v51-code-disclosure" aria-label="계정 조회 코드">
   <div class="xa74-code-head">
@@ -1968,7 +1986,7 @@ body.xa235-notice-open{overflow:hidden!important}
     <p class="email-notice-v46-foot"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v5"/><circle cx="12" cy="7" r="1" fill="currentColor" stroke="none"/></svg><span>버튼을 누르면 이 사이트 안에서 이메일 확인함이 열립니다. 메일이 오지 않는 경우 관리자에게 문의해 주세요.</span></p>
     <div class="email-notice-v46-actions">
       <button class="x-btn-dark" onclick="closeInboxModal()" type="button">취소</button>
-      <button class="email-notice-v46-confirm" onclick="showRealInbox()" type="button"><i data-lucide="mail-open" aria-hidden="true"></i> 사이트에서 인증번호 조회</button>
+      <button class="email-notice-v46-confirm" onclick="showRealInbox()" type="button"><i data-lucide="mail-open" aria-hidden="true"></i> 사이트에서 이메일함 조회</button>
     </div>
 
   </section>
@@ -2003,7 +2021,7 @@ body.xa235-notice-open{overflow:hidden!important}
         <span class="xa-inbox-heading-icon" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6M16 16l2 2 4-4"/></svg></span>
         <div>
           <div class="xa-inbox-kicker">X ACCOUNT · 이메일 확인</div>
-          <h3 id="xa-inbox-title">인증번호 조회</h3>
+          <h3 id="xa-inbox-title">이메일함 조회</h3>
           <p id="xa-inbox-account-caption" hidden aria-hidden="true"></p>
         </div>
       </div>
@@ -2013,9 +2031,9 @@ body.xa235-notice-open{overflow:hidden!important}
       <span class="xa-inbox-lock"><i data-lucide="shield-check" aria-hidden="true"></i> X 발신 메일만 표시 <span class="xa-inbox-lock-dot" aria-hidden="true"></span></span>
       <button class="xa-inbox-refresh" type="button" id="xa-inbox-refresh" onclick="loadConnectedInbox()"><i data-lucide="refresh-cw"></i> 다시 조회</button>
     </div>
-    <div class="xa-inbox-status" id="xa-inbox-status" role="status" aria-live="polite">인증번호를 확인하는 중입니다.</div>
-    <div class="xa68-inbox-help"><i data-lucide="info" aria-hidden="true"></i><span>X 인증번호가 조회되면 복사할 수 있어요.</span></div>
-    <div class="xa-inbox-content" id="xa-inbox-content" aria-label="X 인증번호 조회 결과"></div>
+    <div class="xa-inbox-status" id="xa-inbox-status" role="status" aria-live="polite">메일함을 확인하는 중입니다.</div>
+    <div class="xa68-inbox-help"><i data-lucide="info" aria-hidden="true"></i><span>X에서 보낸 메일을 확인할 수 있어요.</span></div>
+    <div class="xa-inbox-content" id="xa-inbox-content" aria-label="X 이메일함 조회 결과"></div>
   </section>
 </div>
 
@@ -2504,7 +2522,7 @@ function xa90RenderIssuedAccounts(items){
       ? `<div class="xa100-tool xa100-tool-error"><span class="xa100-tool-label">조회 상태</span><span class="xa100-error-text">${xa90EscapeHtml(item.error)}</span></div>`
       : `<div class="xa100-tool xa100-otp-cell"><span class="xa100-tool-label"><i data-lucide="shield-check"></i><span>실시간 OTP</span></span><div class="xa100-tool-content"><strong class="xa100-otp-number" data-xa91-otp-index="${idx}">조회 중…</strong><button type="button" class="xa100-copy xa91-otp-copy" aria-label="OTP 복사"><i data-lucide="copy"></i><span>복사</span></button></div></div>`;
     const mailCell=mailAvailable
-      ? `<div class="xa100-tool xa100-mail-cell"><button type="button" class="xa100-mail-open xa91-mail-btn">인증번호 조회 <i data-lucide="arrow-up-right"></i></button></div>`
+      ? `<div class="xa100-tool xa100-mail-cell"><button type="button" class="xa100-mail-open xa91-mail-btn">이메일함 조회 <i data-lucide="arrow-up-right"></i></button></div>`
       : '';
     details.innerHTML=`
       <summary class="xa90-acc-head xa100-account-head">
@@ -3125,7 +3143,7 @@ function openEmailInboxModal() {
   notice.classList.remove('hidden');
   const foot=notice.querySelector('.email-notice-v46-foot span');
   if(foot){
-    foot.textContent='확인을 누르면 UnlimitMail에서 X 인증번호를 조회합니다. 이메일 비밀번호는 화면에 노출하지 않습니다.';
+    foot.textContent='';
   }
   modal.classList.remove('hidden');
   document.body.style.overflow='hidden';
@@ -3156,15 +3174,23 @@ function showRealInbox() {
 // 서버 요청에는 코드만 전송하며, 메일 계정의 비밀번호나 OTP 비밀키를 전송하지 않습니다.
 // v122 fetch-mai resolver: new receipt proof + approved xa_orders 2FA lookup.
 const XA_MAIL_API = SUPABASE_URL + '/functions/v1/fetch-mai';
-// v251: only explicitly configured UnlimitMail mail domain uses new buyer endpoint.
+// v275: existing IMAP mailboxes retain fetch-mai; newer hosted mail routes to UnlimitMail.
 // Never send client-side mailbox passwords or inventory tokens.
 const XA251_MAIL_API = SUPABASE_URL + '/functions/v1/xa251-unlimitmail-code';
-// v270: Per the site operator, all registered EMAIL accounts use UnlimitMail.
-// The backend looks up mailbox credentials in its own authenticated stock/order
-// records. The browser sends neither mail passwords nor private inventory tokens.
-function xa251IsUnlimitMailDomain(value){
+// v275: Preserve the OLD full-message IMAP reader for mailboxes that
+// worked before v270. Newly introduced custom domains keep the dedicated
+// UnlimitMail route. Buyer/admin credentials never travel in browser requests.
+const XA275_LEGACY_IMAP_DOMAINS = new Set([
+  'rambler.ru','gmx.com','gmx.net','gmx.de','gmx.co.uk','firstmail.ltd'
+]);
+function xa275EmailDomain(value){
   const email=String(value||'').trim().toLowerCase();
-  return /^[^@\s]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email);
+  if(!/^[^@\s]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email))return '';
+  return email.split('@')[1];
+}
+function xa251IsUnlimitMailDomain(value){
+  const domain=xa275EmailDomain(value);
+  return !!domain && !XA275_LEGACY_IMAP_DOMAINS.has(domain);
 }
 // v271: Check the signed-in administrator with the SAME token we send to the
 // Edge Function. Do not compare against a hardcoded UID copied from SQL output.
@@ -3240,8 +3266,8 @@ function openInboxViewer() {
   if (!overlay) return;
   inboxViewerOpen = true;
   overlay.classList.remove('hidden');
-  overlay.classList.remove('xa257-code-only','xa266-code-ready','xa266-code-failed');
-  overlay.classList.add('xa266-compact-mail','xa266-code-pending');
+  overlay.classList.remove('xa257-code-only','xa266-compact-mail','xa266-code-ready','xa266-code-failed');
+  overlay.classList.add('xa274-mailbox-viewer','xa266-code-pending');
   overlay.setAttribute('aria-labelledby','xa-inbox-title');
   overlay.removeAttribute('aria-label');
   document.body.style.overflow = 'hidden';
@@ -3255,7 +3281,7 @@ function closeInboxViewer() {
   inboxRequestSequence++;
   inboxLoading = false;
   document.getElementById('xa-inbox-viewer')?.classList.add('hidden');
-  document.getElementById('xa-inbox-viewer')?.classList.remove('xa257-code-only','xa266-code-ready','xa266-code-pending','xa266-code-failed','xa266-compact-mail');
+  document.getElementById('xa-inbox-viewer')?.classList.remove('xa257-code-only','xa266-code-ready','xa266-code-pending','xa266-code-failed','xa266-compact-mail','xa274-mailbox-viewer');
   document.body.style.overflow = '';
   connectedInboxItems = [];
   xa128AdminMailStockId = null;
@@ -3280,11 +3306,9 @@ async function loadConnectedInbox() {
   connectedInboxItems = [];
   document.getElementById('xa-inbox-viewer')?.classList.remove('xa257-code-only','xa266-code-ready','xa266-code-failed');
   document.getElementById('xa-inbox-viewer')?.classList.add('xa266-code-pending');
-  list.replaceChildren(inboxNode('div','xa-inbox-loading','인증번호 조회 중…'));
-  const xa253UseUnlimit=xa251IsUnlimitMailDomain(currentEmailForInbox); // v259: admin also uses UnlimitMail for supported custom domains
-  inboxSetStatus(xa253UseUnlimit
-    ? 'UnlimitMail에서 X 인증번호를 조회하는 중입니다.'
-    : '기존 메일 조회 서버에서 X 메일을 확인하는 중입니다.');
+  list.replaceChildren(inboxNode('div','xa-inbox-loading','이메일함 확인 중…'));
+  const xa253UseUnlimit=xa251IsUnlimitMailDomain(currentEmailForInbox);
+  inboxSetStatus('메일함을 확인하는 중입니다…');
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 22000);
   try {
@@ -3314,13 +3338,25 @@ async function loadConnectedInbox() {
       }
     }
     if (adminMail) {
-      // The administrator uses the SAME code-only buyer viewer. The server
-      // resolves credentials after independently validating the admin JWT.
+      // Admin uses the same popup as a buyer, but the ORIGINAL backend for
+      // legacy IMAP accounts. The request is still JWT-authenticated.
       requestHeaders.Authorization = 'Bearer ' + await xa270GetAdminToken();
-      mailEndpoint = XA251_MAIL_API;
-      requestBody = xa128AdminMailStockId !== null
-        ? { admin_stock_id: Number(xa128AdminMailStockId) }
-        : { admin_order_no: String(xa272AdminMailOrderNo) };
+      mailEndpoint = xa253UseUnlimit ? XA251_MAIL_API : XA_MAIL_API;
+      if (xa128AdminMailStockId !== null) {
+        requestBody = { admin_stock_id: Number(xa128AdminMailStockId) };
+      } else if (xa253UseUnlimit) {
+        requestBody = { admin_order_no: String(xa272AdminMailOrderNo) };
+      } else {
+        // The old fetch-mai function only accepts stock IDs. Do not pass an
+        // unsupported order number or silently reroute a legacy mailbox.
+        const cachedOrder=adminOrderCache.get(String(xa272AdminMailOrderNo));
+        const linkedStock=cachedOrder?.assigned_code
+          ? v62StockByCode.get(String(cachedOrder.assigned_code)) : null;
+        if (!linkedStock?.id) {
+          throw new Error('이전 메일 계정은 연결된 재고가 있어야 메일 원문을 조회할 수 있습니다.');
+        }
+        requestBody = { admin_stock_id: Number(linkedStock.id) };
+      }
     }
     const response = await fetch(mailEndpoint, {
       method: 'POST',
@@ -3362,7 +3398,7 @@ async function loadConnectedInbox() {
     list.appendChild(card);
     document.getElementById('xa-inbox-viewer')?.classList.remove('xa266-code-pending','xa266-code-ready','xa257-code-only');
     document.getElementById('xa-inbox-viewer')?.classList.add('xa266-code-failed');
-    inboxSetStatus('인증번호 조회 실패',true);
+    inboxSetStatus('이메일함 조회 실패',true);
     xa123RememberMailCheck(currentEmailForInbox,false,err?.message||'');
   } finally {
     clearTimeout(timeout);
@@ -3373,32 +3409,66 @@ function renderConnectedInbox() {
   const list=document.getElementById('xa-inbox-content');
   const overlay=document.getElementById('xa-inbox-viewer');
   if(!list || !overlay || !inboxViewerOpen)return;
-  // Same minimal buyer-style confirmation window for both buyer and admin.
-  const codeMail=connectedInboxItems.filter(m=>m&&m.isX===true)
-    .find(m=>/^[A-Za-z0-9]{4,10}$/.test(String(m.code||'')));
+  // v274: Restore the original inbox presentation for genuine X messages.
+  // The current UnlimitMail get-email-code endpoint returns only an extracted OTP,
+  // not an inbox message. Never fabricate subject, sender, date or message body.
+  const items=connectedInboxItems.filter(m=>m && m.isX===true);
+  overlay.classList.remove('xa257-code-only','xa266-compact-mail','xa266-code-pending','xa266-code-ready','xa266-code-failed');
+  overlay.classList.add('xa274-mailbox-viewer');
+  overlay.setAttribute('aria-labelledby','xa-inbox-title');
+  overlay.removeAttribute('aria-label');
   list.replaceChildren();
-  if(codeMail){
-    overlay.classList.add('xa257-code-only','xa266-code-ready');
-    overlay.classList.remove('xa266-code-pending','xa266-code-failed');
-    overlay.removeAttribute('aria-labelledby');
-    overlay.setAttribute('aria-label','X 인증번호');
-    const row=inboxNode('div','xa257-code-row');
-    const value=inboxNode('strong','xa257-code-value',String(codeMail.code));
-    const copy=inboxNode('button','xa257-copy-btn','코드 복사');
-    copy.type='button';copy.setAttribute('aria-label','인증번호 복사');
-    copy.onclick=async()=>{
-      const ok=await copyText(String(codeMail.code));
-      if(copy.isConnected)copy.textContent=ok?'복사 완료':'복사 실패';
-    };
-    row.append(value,copy);
-    list.appendChild(row);
-    inboxSetStatus('인증번호 조회 완료');
+  if(!items.length){
+    list.appendChild(inboxNode('div','xa-inbox-empty','현재 확인 가능한 X 메일이 없습니다. X에서 메일을 다시 요청한 뒤 새로고침해 주세요.'));
+    inboxSetStatus('조회 가능한 메일 없음');
     return;
   }
-  overlay.classList.remove('xa257-code-only','xa266-code-ready','xa266-code-pending');
-  overlay.classList.add('xa266-code-failed');
-  list.appendChild(inboxNode('div','xa266-code-message','조회된 X 인증번호가 없습니다. 인증메일을 새로 요청한 뒤 다시 조회해 주세요.'));
-  inboxSetStatus('인증번호 없음');
+  inboxSetStatus('메일함 확인 완료');
+  items.forEach((mail,index)=>{
+    const pseudo=String(mail.id||'')==='unlimitmail-twitter-code';
+    const verifiedCode=/^[A-Za-z0-9]{4,10}$/.test(String(mail.code||'')) ? String(mail.code) : '';
+    const entry=inboxNode('article','xa-mail-item');
+    const head=inboxNode('button','xa-mail-head');
+    head.type='button';
+    const texts=inboxNode('span','xa-mail-headtexts');
+    texts.appendChild(inboxNode('strong','xa-mail-subject',pseudo?'X 메일 확인 결과':String(mail.subject||'X 메일')));
+    if(!pseudo && mail.date)texts.appendChild(inboxNode('small','xa-mail-date',formatMailDate(mail.date)));
+    const tag=inboxNode('span','xa-mail-tag',mail.folder==='Spam'?'스팸함':'받은편지함');
+    head.append(texts,tag);
+    const details=inboxNode('div','xa-mail-details');
+    details.hidden=index!==0;
+    head.setAttribute('aria-expanded',String(!details.hidden));
+    if(verifiedCode){
+      const codeLine=inboxNode('div','xa-mail-code');
+      codeLine.appendChild(inboxNode('strong','',verifiedCode));
+      const copy=inboxNode('button','xa-mail-copy','복사');
+      copy.type='button';copy.setAttribute('aria-label','인증번호 복사');
+      copy.onclick=async()=>{
+        const ok=await copyText(verifiedCode);
+        if(copy.isConnected)copy.textContent=ok?'복사 완료':'복사 실패';
+      };
+      codeLine.appendChild(copy);
+      details.appendChild(codeLine);
+    }
+    // Only display a real message body returned by a mailbox-reading server.
+    // The v271 OTP-only server's placeholder text is NOT actual mail content.
+    if(!pseudo && typeof mail.text==='string' && mail.text.trim()){
+      details.appendChild(inboxNode('div','xa-mail-body',mail.text));
+    }
+    if(pseudo){
+      details.appendChild(inboxNode('p','xa274-otp-note',
+        '이 이메일은 현재 인증번호만 제공됩니다. 실제 받은 메일 본문은 아직 연결되지 않았습니다.'));
+    }
+    if(!details.childNodes.length){
+      details.appendChild(inboxNode('div','xa-inbox-empty','이 메일의 본문 정보는 제공되지 않았습니다.'));
+    }
+    head.onclick=()=>{
+      details.hidden=!details.hidden;
+      head.setAttribute('aria-expanded',String(!details.hidden));
+    };
+    entry.append(head,details);
+    list.appendChild(entry);
+  });
 }
 function formatMailDate(value) {
   const d = value ? new Date(value) : null;
@@ -5533,7 +5603,7 @@ function renderV62Orders() {
 // This only opens the popup; the Edge Function authorizes every request.
 async function xa272OpenAdminMail({stockId=null,orderNo=null,email='',trigger=null}={}){
   const address=String(email||'').trim();
-  if(!xa251IsUnlimitMailDomain(address)){
+  if(!xa275EmailDomain(address)){
     showAdminFlash('등록된 이메일 주소를 확인할 수 없습니다.',true);
     return;
   }
@@ -5556,7 +5626,7 @@ async function xa128OpenAdminInbox(stockId, button){
   if(!row){showAdminFlash('해당 재고를 찾지 못했습니다. 새로고침해 주세요.',true);return;}
   const parts=String(row.code||'').split(/-{4,}/);
   if(!xa129HasMailbox(row.product_type,parts)){
-    showAdminFlash('일반 계정에는 이메일 인증번호 조회가 없습니다.',true);return;
+    showAdminFlash('일반 계정에는 이메일함 조회가 없습니다.',true);return;
   }
   await xa272OpenAdminMail({stockId,email:parts[2],trigger:button});
 }
@@ -5595,7 +5665,7 @@ function v62StockCard(s,flag='available') {
     actions.push(`<button type="button" class="xa268-mini-action ${kind}" onclick='${handler}' title="${accessibleName}" aria-label="${accessibleName}"><span>${shortName}</span></button>`);
   };
   add('상세','관리자 계정 상세정보 열기',`openV109StockDetails(${stockId})`);
-  if(hasMail)add('메일','X 이메일 인증번호 조회',`xa128OpenAdminInbox(${stockId},this)`,'xa128-mail-check xa268-mail');
+  if(hasMail)add('메일','X 이메일함 조회',`xa128OpenAdminInbox(${stockId},this)`,'xa128-mail-check xa268-mail');
   add('복사','원본 계정정보 복사',`copyV62Stock(${stockId})`);
   if(flag==='available'){
     add('제외','판매 제외',`excludeV71Stock(${stockId},this)`,'xa71-exclude-stock xa268-danger');
@@ -6272,8 +6342,8 @@ function xa260AdminMailControl({stockId=null, orderNo=null, email='', isActive=(
   const lookup=document.createElement('button');
   lookup.type='button';
   lookup.className='xa260-mail-lookup';
-  lookup.textContent='메일 인증번호 조회';
-  lookup.setAttribute('aria-label','구매자와 동일한 팝업에서 X 이메일 인증번호 조회');
+  lookup.textContent='이메일함 조회';
+  lookup.setAttribute('aria-label','구매자와 동일한 팝업에서 이메일함 조회');
   lookup.addEventListener('click',async()=>{
     if(!lookup.isConnected || !isActive() || lookup.disabled) return;
     lookup.disabled=true;
