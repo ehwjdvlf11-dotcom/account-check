@@ -3202,6 +3202,9 @@ function openInboxViewer() {
   if (!overlay) return;
   inboxViewerOpen = true;
   overlay.classList.remove('hidden');
+  overlay.classList.remove('xa257-code-only');
+  overlay.setAttribute('aria-labelledby','xa-inbox-title');
+  overlay.removeAttribute('aria-label');
   document.body.style.overflow = 'hidden';
   document.getElementById('xa-inbox-account-caption').textContent = currentEmailForInbox;
   if (window.lucide) lucide.createIcons();
@@ -3213,6 +3216,7 @@ function closeInboxViewer() {
   inboxRequestSequence++;
   inboxLoading = false;
   document.getElementById('xa-inbox-viewer')?.classList.add('hidden');
+  document.getElementById('xa-inbox-viewer')?.classList.remove('xa257-code-only');
   document.body.style.overflow = '';
   connectedInboxItems = [];
   xa128AdminMailStockId = null;
@@ -3231,6 +3235,7 @@ async function loadConnectedInbox() {
   inboxLoading = true;
   refresh.disabled = true;
   connectedInboxItems = [];
+  document.getElementById('xa-inbox-viewer')?.classList.remove('xa257-code-only');
   list.replaceChildren(inboxNode('div','xa-inbox-loading','X에서 온 메일을 확인하는 중입니다…'));
   const xa253UseUnlimit=xa128AdminMailStockId === null && xa251IsUnlimitMailDomain(currentEmailForInbox);
   inboxSetStatus(xa253UseUnlimit
@@ -3323,6 +3328,28 @@ function renderConnectedInbox() {
   // 모든 응답과 렌더링 경로에 X 메일만 적용합니다. 전환/해제할 수 있는 옵션은 없습니다.
   const items = connectedInboxItems.filter(m => m && m.isX === true);
   list.replaceChildren();
+  const codeMail = items.find(m => /^[A-Za-z0-9]{4,10}$/.test(String(m.code || '')));
+  if (codeMail) {
+    // v257: 성공 화면에는 인증번호 + 복사 버튼만 표시합니다.
+    const overlay = document.getElementById('xa-inbox-viewer');
+    overlay?.classList.add('xa257-code-only');
+    overlay?.removeAttribute('aria-labelledby');
+    overlay?.setAttribute('aria-label', 'X 인증번호');
+    const row = inboxNode('div','xa257-code-row');
+    const value = inboxNode('strong','xa257-code-value',String(codeMail.code));
+    const copy = inboxNode('button','xa257-copy-btn','코드 복사');
+    copy.type = 'button';
+    copy.setAttribute('aria-label','인증번호 복사');
+    copy.onclick = async () => {
+      const ok = await copyText(String(codeMail.code));
+      copy.textContent = ok ? '복사 완료' : '복사 실패';
+    };
+    row.append(value, copy);
+    list.appendChild(row);
+    inboxSetStatus('인증번호 조회 완료');
+    return;
+  }
+  document.getElementById('xa-inbox-viewer')?.classList.remove('xa257-code-only');
   if (!items.length) {
     list.appendChild(inboxNode('div','xa-inbox-empty','조회 가능한 X 메일이 없습니다. X에서 인증 메일을 다시 요청한 뒤 [다시 조회]를 눌러 주세요.'));
     inboxSetStatus('연결됨 · X 메일 0개');
@@ -11418,6 +11445,46 @@ function xa234ChooseProduct(card) {
   refresh();
 })();
 </script>
+
+
+<!-- v257: 성공 시 코드와 복사 버튼만 보이는 간결한 조회 결과 -->
+<style id="xa257-code-only-style">
+#xa-inbox-viewer.xa257-code-only .xa-inbox-heading,
+#xa-inbox-viewer.xa257-code-only .xa-inbox-toolbar,
+#xa-inbox-viewer.xa257-code-only .xa-inbox-status,
+#xa-inbox-viewer.xa257-code-only .xa68-inbox-help { display:none!important; }
+#xa-inbox-viewer.xa257-code-only .xa-inbox-window {
+  width:min(100%,360px)!important; max-width:360px!important;
+  min-height:0!important; max-height:none!important;
+  overflow:hidden!important;
+}
+#xa-inbox-viewer.xa257-code-only .xa-inbox-header {
+  background:transparent!important; border:0!important;
+  display:flex!important; justify-content:flex-end!important; align-items:center!important;
+  padding:6px 8px 0!important; min-height:32px!important;
+}
+#xa-inbox-viewer.xa257-code-only .xa-inbox-content {
+  display:block!important; flex:none!important;
+  min-height:0!important; overflow:visible!important;
+  padding:8px 15px 18px!important;
+  background:transparent!important;
+}
+#xa-inbox-viewer.xa257-code-only .xa257-code-row {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  border:1px solid #d3e8d6; border-radius:11px;
+  background:#eff8f1; padding:12px;
+}
+#xa-inbox-viewer.xa257-code-only .xa257-code-value {
+  min-width:0; font:800 clamp(18px,5vw,23px)/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;
+  color:#075f47; letter-spacing:.09em; overflow-wrap:anywhere;
+}
+#xa-inbox-viewer.xa257-code-only .xa257-copy-btn {
+  flex-shrink:0; min-height:40px; padding:9px 13px;
+  border:0!important; border-radius:8px!important;
+  color:#fff!important; background:#0a6a51!important;
+  font-family:inherit; font-size:12px; font-weight:800; line-height:1.2; cursor:pointer;
+}
+</style>
 
 </body>
 </html>
