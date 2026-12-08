@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 
 <html lang="ko">
+<!-- X ACCOUNT v281: buyer mail pre-open notice restored; unverified OTP wording simplified. -->
 <!-- X ACCOUNT v260: direct admin stock/order detail inline email code lookup. -->
 <!-- X ACCOUNT v277: keep legacy mail routing, improve approved-order-to-current-stock mailbox matching. -->
 <!-- X ACCOUNT v256: buyer mail search-key handling patch. -->
 <!-- X ACCOUNT v71: unified pearl & forest compact mobile UI, established server functions retained. -->
 <head>
-<meta name="x-account-build" content="v277-mail-lookup-relinked">
+<meta name="x-account-build" content="v281-buyer-mail-notice-restored">
 <meta name="x-account-version" content="v188-price-old-order-recovery" />
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
@@ -1576,7 +1577,7 @@ body.xa235-notice-open{overflow:hidden!important}
 #xa-inbox-viewer.xa274-mailbox-viewer .xa-mail-code{margin:0!important;gap:8px!important}
 #xa-inbox-viewer.xa274-mailbox-viewer .xa-mail-code strong{overflow-wrap:anywhere;font-size:18px!important}
 #xa-inbox-viewer.xa274-mailbox-viewer .xa274-otp-note{font-size:10px;line-height:1.5;color:#657f71;margin:11px 0 0}
-#email-inbox-modal .email-notice-v46-foot{display:none!important}
+/* v281: original pre-open notice footnote remains visible */
 @media(max-width:440px){#xa-inbox-viewer.xa274-mailbox-viewer .xa-inbox-window{width:min(96vw,420px)!important}}
 </style>
 <style id="xa277-otp-only">
@@ -1907,7 +1908,7 @@ body.xa235-notice-open{overflow:hidden!important}
 <span class="result-label-line"><span class="tile"><i data-lucide="mail-search"></i></span><b>이메일함 조회</b><em>INBOX</em></span>
 <div class="result-subcopy" id="result-mail-copy" hidden aria-hidden="true"></div>
 </div>
-<button class="x-btn-dark copy-btn result-mail-btn" id="btn-open-mail" onclick="openInboxViewer()" type="button">이메일함 조회</button>
+<button class="x-btn-dark copy-btn result-mail-btn" id="btn-open-mail" onclick="openEmailInboxModal()" type="button">이메일함 조회</button>
 </div>
 <section class="v51-code-disclosure xa74-code-card" id="v51-code-disclosure" aria-label="계정 조회 코드">
   <div class="xa74-code-head">
@@ -2494,7 +2495,7 @@ function xa91OpenBulkMail(index){
   currentMailboxLookupKey = normalizeTotpSecret(item?.lookupCode) || '';
   // v117: 모든 메일 제공업체에 대해 공통 이메일 확인 안내를 먼저 보여줍니다.
   // Hotmail은 안내를 확인한 뒤 관리자 문의 화면으로 이동합니다.
-  openInboxViewer();
+  openEmailInboxModal();
 }
 function xa90RenderIssuedAccounts(items){
   const listEl=document.getElementById('xa90-issued-list');
@@ -3144,10 +3145,7 @@ function openEmailInboxModal() {
   document.getElementById('xa-inbox-content')?.replaceChildren();
   hotmailPanel.classList.add('hidden');
   notice.classList.remove('hidden');
-  const foot=notice.querySelector('.email-notice-v46-foot span');
-  if(foot){
-    foot.textContent='';
-  }
+  // v281: keep the original pre-open notice text unchanged.
   modal.classList.remove('hidden');
   document.body.style.overflow='hidden';
   if(window.lucide)lucide.createIcons();
@@ -3407,7 +3405,7 @@ async function loadConnectedInbox() {
     const card = inboxNode('div','xa-inbox-empty');
     // v279: Never show a mailbox address, provider name, error code or extra text
     // when the provider cannot confirm that a returned value is an X OTP.
-    const unverifiedOtp = /\bUNVERIFIED_OTP\b/.test(String(err?.message || ''));
+    const unverifiedOtp = /UNVERIFIED[_\s-]*OTP|X 인증번호임을 확인하지 못|UnlimitMail이 X 인증번호임을 확인하지 못/i.test(String(err?.message || ''));
     if (unverifiedOtp) {
       card.appendChild(inboxNode('p','', 'X 인증번호임을 확인하지 못했습니다. 조회 결과를 표시하지 않습니다.'));
     } else {
@@ -3420,7 +3418,7 @@ async function loadConnectedInbox() {
     list.appendChild(card);
     document.getElementById('xa-inbox-viewer')?.classList.remove('xa266-code-pending','xa266-code-ready','xa257-code-only');
     document.getElementById('xa-inbox-viewer')?.classList.add('xa266-code-failed');
-    inboxSetStatus('인증번호 조회 실패',true);
+    inboxSetStatus(unverifiedOtp && xa280IsBuyerInbox() ? '' : '인증번호 조회 실패',true);
     xa123RememberMailCheck(currentEmailForInbox,false,unverifiedOtp ? 'UNVERIFIED_OTP' : (err?.message||''));
   } finally {
     clearTimeout(timeout);
