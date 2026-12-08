@@ -2,11 +2,11 @@
 
 <html lang="ko">
 <!-- X ACCOUNT v260: direct admin stock/order detail inline email code lookup. -->
-<!-- X ACCOUNT v275: preserve legacy IMAP mailbox reader, use UnlimitMail for newer mailboxes. -->
+<!-- X ACCOUNT v277: keep legacy mail routing, improve approved-order-to-current-stock mailbox matching. -->
 <!-- X ACCOUNT v256: buyer mail search-key handling patch. -->
 <!-- X ACCOUNT v71: unified pearl & forest compact mobile UI, established server functions retained. -->
 <head>
-<meta name="x-account-build" content="v275-legacy-mail-restored">
+<meta name="x-account-build" content="v277-mail-lookup-relinked">
 <meta name="x-account-version" content="v188-price-old-order-recovery" />
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
@@ -1578,6 +1578,9 @@ body.xa235-notice-open{overflow:hidden!important}
 #xa-inbox-viewer.xa274-mailbox-viewer .xa274-otp-note{font-size:10px;line-height:1.5;color:#657f71;margin:11px 0 0}
 #email-inbox-modal .email-notice-v46-foot{display:none!important}
 @media(max-width:440px){#xa-inbox-viewer.xa274-mailbox-viewer .xa-inbox-window{width:min(96vw,420px)!important}}
+</style>
+<style id="xa277-otp-only">
+.xa277-otp-only{margin:14px 0!important;padding:20px 14px!important;display:flex!important;justify-content:center;gap:18px;align-items:center;flex-wrap:wrap}.xa277-otp-only strong{font-size:1.8rem;letter-spacing:.15em;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -3224,7 +3227,7 @@ const XA_INBOX_ERRORS = {
   INVALID_MAIL_DOMAIN: '저장된 이메일 주소 형식이 올바르지 않습니다.',
   NO_MAIL_ACCOUNT: '이 발급 코드에는 확인 가능한 메일 계정이 등록되지 않았습니다.',
   UNSUPPORTED_MAIL: '이전 버전 메일 서버의 도메인 제한이 남아 있습니다. xa251-unlimitmail-code v271 배포를 확인해 주세요.',
-  NOT_FOUND: '발급 코드에 연결된 메일 정보를 찾지 못했습니다.',
+  NOT_FOUND: '현재 계정과 승인된 주문의 메일 연결을 확인하지 못했습니다. 관리자에게 해당 주문 연결 상태를 확인해 주세요.',
   CONNECT_FAILED: '메일 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
   TIMEOUT: '메일 서버의 응답 시간이 초과됐습니다.',
   TOO_FAST: '요청 간격이 너무 짧습니다. 잠시 뒤 다시 시도해 주세요.',
@@ -3358,7 +3361,7 @@ async function loadConnectedInbox() {
         requestBody = { admin_stock_id: Number(linkedStock.id) };
       }
     }
-    const response = await fetch(mailEndpoint, {
+    let response = await fetch(mailEndpoint, {
       method: 'POST',
       mode: 'cors',
       headers: requestHeaders,
@@ -3368,6 +3371,19 @@ async function loadConnectedInbox() {
     if (requestId !== inboxRequestSequence || !inboxViewerOpen) return;
     let payload = null;
     try { payload = await response.json(); } catch (error) {}
+    // v277: The existing account page can resolve a legacy buyer code while
+    // the mail server expects its current 2FA. Retry only on NOT_FOUND, never
+    // on an authorization/receipt error; the backend still verifies ownership.
+    if (xa253UseUnlimit && !adminMail && !response.ok && payload?.error==='NOT_FOUND'
+        && valid2faKey && valid2faKey!==mailLookupKey) {
+      const secondBody = { ...requestBody, search_key:valid2faKey };
+      response = await fetch(mailEndpoint, {
+        method:'POST',mode:'cors',headers:requestHeaders,
+        body:JSON.stringify(secondBody),signal:controller.signal
+      });
+      if (requestId !== inboxRequestSequence || !inboxViewerOpen) return;
+      try { payload=await response.json(); } catch { payload=null; }
+    }
     // v132: Non-sensitive error code and stage help identify the exact failing layer.
     const safeError = String(payload?.error || '').replace(/[^A-Z0-9_]/g, '').slice(0,50);
     const safeStage = String(payload?.stage || '').replace(/[^A-Z0-9_]/g, '').slice(0,50);
@@ -3427,6 +3443,15 @@ function renderConnectedInbox() {
   items.forEach((mail,index)=>{
     const pseudo=String(mail.id||'')==='unlimitmail-twitter-code';
     const verifiedCode=/^[A-Za-z0-9]{4,10}$/.test(String(mail.code||'')) ? String(mail.code) : '';
+    if(pseudo && verifiedCode){
+      const card=inboxNode('div','xa-mail-code xa277-otp-only');
+      card.appendChild(inboxNode('strong','',verifiedCode));
+      const copy=inboxNode('button','xa-mail-copy','복사');
+      copy.type='button';copy.setAttribute('aria-label','X 인증번호 복사');
+      copy.onclick=async()=>{const ok=await copyText(verifiedCode);if(copy.isConnected)copy.textContent=ok?'복사 완료':'복사 실패';};
+      card.appendChild(copy);list.appendChild(card);
+      return;
+    }
     const entry=inboxNode('article','xa-mail-item');
     const head=inboxNode('button','xa-mail-head');
     head.type='button';
