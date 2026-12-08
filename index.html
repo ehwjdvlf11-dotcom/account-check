@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+  <!DOCTYPE html>
 
 <html lang="ko">
 <!-- X ACCOUNT v71: unified pearl & forest compact mobile UI, established server functions retained. -->
@@ -1599,10 +1599,11 @@ body.xa235-notice-open{overflow:hidden!important}
       <span class="xa234-selected-hint" aria-hidden="true">✓ 선택됨</span>
     </div>
   </div>
-  <!-- 이메일 계정: 구매자 화면에서 SOLD OUT, 선택 및 주문 불가. -->
-  <div class="product-card x-inner xa234-item xa212-soldout" role="button" tabindex="-1" aria-pressed="false" aria-disabled="true"
-       aria-label="X ID + MAIL 이메일 계정, SOLD OUT, 현재 구매 불가"
-       title="현재 판매 중단된 상품입니다.">
+  <!-- 이메일 계정: 기존 판매가 20,000원으로 구매 선택을 복원합니다. -->
+  <div class="product-card x-inner xa234-item" role="button" tabindex="0" aria-pressed="false"
+       aria-label="X ID + MAIL 이메일 계정, 20,000원, 상품 선택"
+       onclick="xa234ChooseProduct(this)"
+       onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();xa234ChooseProduct(this)}">
     <span class="xa234-leading" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
     <div class="xa234-copy">
       <div class="xa234-head"><strong class="product-name">X ID + MAIL</strong><span class="product-badge alt">이메일 계정</span></div>
@@ -1610,8 +1611,8 @@ body.xa235-notice-open{overflow:hidden!important}
       <p class="xa234-note">본인 이메일로 변경 가능한 계정입니다.</p>
     </div>
     <div class="xa234-trailing">
-      <span class="xa212-soldout-stamp" aria-label="품절">SOLD OUT</span>
-      <strong class="product-price xa212-soldout-price">판매 중단</strong>
+      <strong class="product-price">20,000<small>원</small></strong>
+      <span class="xa234-selected-hint" aria-hidden="true">✓ 선택됨</span>
     </div>
   </div>
 </div>
@@ -1892,6 +1893,22 @@ body.xa235-notice-open{overflow:hidden!important}
 #email-inbox-modal .email-notice-v46-confirm{border:1px solid rgba(148,220,244,.7);background:linear-gradient(110deg,#a5e4f4,#73c7e5);color:#07131b}
 @media(max-width:440px){#email-inbox-modal{padding:10px}#email-inbox-modal .email-notice-v46{padding:17px 16px 15px;border-radius:13px}#email-inbox-modal .email-notice-v46-title{font-size:18px}#email-inbox-modal .email-notice-v46-list li{padding:9px 0;font-size:11px}#email-inbox-modal .email-notice-v46-foot{font-size:9.5px}}
 </style>
+<style id="xa250-buyer-unlimitmail-style">
+/* v250 external mailbox helper only; original theme untouched */
+#email-inbox-modal .xa250-buyer-external{margin-top:12px;padding:12px;border:1px solid rgba(117,190,226,.22);border-radius:10px;background:rgba(4,16,25,.50);color:#c2d0da}
+#email-inbox-modal .xa250-buyer-external[hidden]{display:none!important}
+#email-inbox-modal .xa250-buyer-external-title{display:flex;align-items:center;gap:7px;color:#eef5f9;font-weight:850;font-size:12px}
+#email-inbox-modal .xa250-buyer-external-title svg{width:15px;height:15px}
+#email-inbox-modal .xa250-buyer-external p{font-size:11px;line-height:1.6;margin:8px 0;color:#b8c7d1}
+#email-inbox-modal .xa250-buyer-email-line{display:flex;align-items:center;gap:7px;margin:8px 0 10px;min-width:0}
+#email-inbox-modal .xa250-buyer-email-line span{min-width:0;flex:1;overflow-wrap:anywhere;font-size:11px;color:#e1f1f7}
+#email-inbox-modal .xa250-buyer-email-line button{flex:none;border:1px solid rgba(148,220,244,.28);border-radius:7px;background:rgba(48,113,143,.2);color:#edf7fa;padding:9px;font-size:10.5px;cursor:pointer}
+#email-inbox-modal .xa250-buyer-open{display:flex;align-items:center;justify-content:center;gap:7px;min-height:43px;padding:9px 12px;border:1px solid rgba(148,220,244,.34);border-radius:8px;background:rgba(82,158,194,.18);font-size:12px;font-weight:820;text-decoration:none;color:#f3f9fd;line-height:1.4;text-align:center}
+#email-inbox-modal .xa250-buyer-open svg{height:14px;width:14px}
+#email-inbox-modal .xa250-buyer-external small{display:block;margin-top:8px;color:#8fa1af;font-size:10px;line-height:1.55}
+#email-inbox-modal .xa250-hotmail-note{font-size:10.5px;line-height:1.6;color:#56796a;margin:-8px 0 12px}
+#email-inbox-modal .xa250-hotmail-link{display:block;margin-bottom:9px;padding:10px 7px;border:1px solid #c8dcce;border-radius:10px;color:#185b44;background:#e6f3eb;font-size:11px;font-weight:800;text-decoration:none}
+</style>
 <div aria-modal="true" class="hidden" id="email-inbox-modal" role="dialog" aria-labelledby="email-notice-v46-title" aria-describedby="email-notice-v46-intro">
   <section class="email-notice-v46">
     <header class="email-notice-v46-head">
@@ -1911,12 +1928,21 @@ body.xa235-notice-open{overflow:hidden!important}
       <button class="x-btn-dark" onclick="closeInboxModal()" type="button">취소</button>
       <button class="email-notice-v46-confirm" onclick="showRealInbox()" type="button"><i data-lucide="mail-open" aria-hidden="true"></i> 확인</button>
     </div>
+    <div id="xa250-buyer-external" class="xa250-buyer-external" hidden>
+      <div class="xa250-buyer-external-title"><i data-lucide="external-link" aria-hidden="true"></i> UnlimitMail 외부 메일함</div>
+      <p>사이트 내 메일 조회가 안 되는 경우 이용할 수 있는 외부 조회 페이지입니다. 지원되는 메일 도메인에서만 작동합니다.</p>
+      <div class="xa250-buyer-email-line"><span id="xa250-buyer-mail-address"></span><button type="button" onclick="xa250CopyBuyerEmail(this)">이메일 복사</button></div>
+      <a class="xa250-buyer-open" href="https://unlimitmail.com/vi/email" target="_blank" rel="noopener noreferrer">UnlimitMail 메일 조회 페이지 열기 <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+      <small>UnlimitMail 지원 도메인은 사이트의 메일함 확인 버튼에서 X 인증번호를 자동 조회할 수 있습니다. 외부 페이지를 직접 열면 메일 비밀번호는 본인이 입력해야 하며 링크에 비밀번호나 토큰을 첨부하지 않습니다.</small>
+    </div>
   </section>
   <section class="xa97-hotmail-panel hidden" aria-label="Hotmail 메일함 안내">
     <div class="xa97-hotmail-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/><circle cx="18" cy="17" r="4" fill="#e9f6ed"/><path d="M18 15v2.5"/><path d="M18 19h.01"/></svg></div>
     <p class="xa97-hotmail-heading">Hotmail 메일함 안내</p>
     <p class="xa97-hotmail-email"></p>
     <p class="xa97-hotmail-message">관리자 문의 부탁드립니다.</p>
+    <p class="xa250-hotmail-note">Outlook/Hotmail은 이메일·비밀번호만으로 UnlimitMail API 자동 조회가 보장되지 않습니다. Microsoft OAuth 인증 정보가 별도로 필요할 수 있습니다.</p>
+    <a class="xa250-hotmail-link" href="https://unlimitmail.com/vi/email" target="_blank" rel="noopener noreferrer">UnlimitMail 웹 조회 페이지 열기 ↗</a>
     <button type="button" class="xa97-hotmail-close" onclick="closeInboxModal()">확인</button>
   </section>
 </div>
@@ -2176,7 +2202,7 @@ body.xa235-notice-open{overflow:hidden!important}
   <div class="xa62-shell" role="document">
     <header class="xa62-header">
       <div class="xa62-head-title">
-        <span class="xa62-kicker">X ACCOUNT · 관리자 <span id="xa118-build-tag" style="color:#435a72;font-size:9px;font-weight:900;letter-spacing:0">v249</span></span>
+        <span class="xa62-kicker">X ACCOUNT · 관리자 <span id="xa118-build-tag" style="color:#435a72;font-size:9px;font-weight:900;letter-spacing:0">v251</span></span>
         <div class="xa112-title-row"><h3>주문 · 재고 관리</h3><span id="xa112-admin-day-counter" class="xa112-day-counter" title="기준일: 2024년 8월 8일">D+829</span></div>
         <span class="xa62-subtitle">오늘 주문 · 결제수단별 승인기한</span>
       </div>
@@ -2602,7 +2628,7 @@ async function xa87ApproveGroup(orderNo,button){
 }
 
 
-const XA212_EMAIL_SOLD_OUT = true; // buyer storefront only; backend inventory and already issued orders unchanged
+const XA212_EMAIL_SOLD_OUT = false; // v250: buyer storefront email product restored; order server and inventory unchanged
 let selectedProduct = '일반 계정';
 let selectedPrice = '15,000 KRW';
 let selectedPayment = '카카오페이 익명 송금';
@@ -3018,11 +3044,30 @@ function xa97ShowHotmailNotice(){
   document.body.style.overflow='hidden';
   panel.querySelector('.xa97-hotmail-close')?.focus({preventScroll:true});
 }
+// v250: buyer-only external mailbox shortcut. No automatic transfer of email passwords,
+// credentials, tokens, or 2FA to third-party URLs. Never persist mailbox secrets.
+function xa250SetExternalBuyerMail(email){
+  const address=String(email||'').trim();
+  const visible=Boolean(currentMailAccessAllowed && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address));
+  const section=document.getElementById('xa250-buyer-external');
+  if(section)section.hidden=!visible;
+  const label=document.getElementById('xa250-buyer-mail-address');
+  if(label)label.textContent=visible?address:'';
+}
+async function xa250CopyBuyerEmail(button){
+  if(!currentMailAccessAllowed)return;
+  const address=String(currentEmailForInbox||'').trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address))return;
+  const ok=await copyText(address);
+  const previous=button?.textContent||'이메일 복사';
+  if(button){button.textContent=ok?'복사됨':'복사 실패';setTimeout(()=>{if(button.isConnected)button.textContent=previous;},1100);}
+}
 // v117: 메일함 조회 전에 매번 필수 이용 안내를 보여줍니다.
 function openEmailInboxModal() {
   // v131: reject stale or manually triggered mailbox clicks for general accounts.
   if (!currentMailAccessAllowed) return;
   const email=String(currentEmailForInbox||'').trim();
+  xa250SetExternalBuyerMail(email);
   if(!email.includes('@')){
     alert('이 주문에는 확인 가능한 이메일 주소가 연결되어 있지 않습니다. 계정 조회 정보를 확인해 주세요.');return;
   }
@@ -3034,6 +3079,7 @@ function openEmailInboxModal() {
     return;
   }
   currentEmailForInbox=email;
+  xa250SetExternalBuyerMail(email);
   // 직전 다른 계정의 Hotmail 화면이나 메일함 상태를 제거합니다.
   inboxViewerOpen=false;
   inboxLoading=false;
@@ -3047,7 +3093,9 @@ function openEmailInboxModal() {
   if(foot){
     foot.textContent=xa97IsHotmailAddress(email)
       ? '안내를 확인하면 관리자 문의 화면으로 이동합니다. 메일 관련 문의는 관리자에게 연락해 주세요.'
-      : '확인을 누르면 이메일 확인함이 열립니다. 메일이 오지 않는 경우 관리자에게 문의해 주세요.';
+      : xa251IsUnlimitMailDomain(email)
+        ? '확인을 누르면 X 인증번호를 자동으로 조회합니다. 메일이 없으면 X에서 인증 메일을 다시 요청해 주세요.'
+        : '확인을 누르면 이메일 확인함이 열립니다. 메일이 오지 않는 경우 관리자에게 문의해 주세요.';
   }
   modal.classList.remove('hidden');
   document.body.style.overflow='hidden';
@@ -3082,6 +3130,14 @@ function showRealInbox() {
 // 서버 요청에는 코드만 전송하며, 메일 계정의 비밀번호나 OTP 비밀키를 전송하지 않습니다.
 // v122 fetch-mai resolver: new receipt proof + approved xa_orders 2FA lookup.
 const XA_MAIL_API = SUPABASE_URL + '/functions/v1/fetch-mai';
+// v251: only explicitly configured UnlimitMail mail domain uses new buyer endpoint.
+// Never send client-side mailbox passwords or inventory tokens.
+const XA251_MAIL_API = SUPABASE_URL + '/functions/v1/xa251-unlimitmail-code';
+function xa251IsUnlimitMailDomain(value){
+  const email=String(value||'').trim().toLowerCase();
+  return email.endsWith('@wittergmail.com'); // Add *verified* hosted domains to Edge Function allowlist too.
+}
+
 let connectedInboxItems = [];
 let inboxLoading = false;
 let inboxRequestSequence = 0;
@@ -3100,9 +3156,15 @@ const XA_INBOX_ERRORS = {
   INVALID_STOCK_ID: '관리자 재고번호가 올바르지 않습니다.',
   UNAUTHORIZED: '메일 조회 권한을 확인할 수 없습니다. 관리자에게 문의해 주세요.',
   AMBIGUOUS_ACCOUNT: '동일한 조회 코드가 여러 계정에 연결되어 있어 조회를 중단했습니다. 관리자에게 문의해 주세요.',
-  RECEIPT_REQUIRED: '같은 2FA가 다른 X 계정에도 등록되어 있습니다. 메일함 보호를 위해 이 코드만으로는 메일을 열 수 없습니다. 승인된 주문의 고유 발급 코드로 조회하거나 관리자에게 구매내역 확인을 요청해 주세요.',
+  RECEIPT_REQUIRED: '메일함 보호를 위해 2FA만으로는 조회할 수 없습니다. 승인된 주문의 고유 발급 코드 또는 구매 당시의 주문 영수증이 필요합니다. 관리자에게 구매내역 확인을 요청해 주세요.',
   INBOX_SELECT_FAILED: '메일 서버가 받은편지함을 열지 못했습니다. 서버 폴더 설정을 확인해 주세요.',
-  MAIL_FETCH_FAILED: '메일 서버가 메시지 조회를 거부했습니다. 서버 로그를 확인해 주세요.'
+  MAIL_FETCH_FAILED: '메일 서버가 메시지 조회를 거부했습니다. 서버 로그를 확인해 주세요.',
+  DB_UNAVAILABLE: '인증된 주문·발급 이력 확인이 불가능합니다. 관리자에게 문의해 주세요.',
+  INVALID_KEY: '올바른 계정 조회코드 또는 구매자 발급 코드를 입력해 주세요.',
+  MAIL_AUTH_FAILED: '메일 아이디 또는 메일 비밀번호가 맞지 않습니다. 관리자에게 문의해 주세요.',
+  UPSTREAM_UNAVAILABLE: 'UnlimitMail 조회 서버 연결이 불안정합니다. 잠시 후 다시 눌러 주세요.',
+  UNVERIFIED_OTP: 'UnlimitMail이 X 인증번호임을 확인하지 못했습니다. 조회 결과를 표시하지 않습니다.',
+  SERVER_UNAVAILABLE: 'UnlimitMail 연결 서버 설정을 확인할 수 없습니다. 관리자에게 문의해 주세요.'
 };
 function inboxText(value) { return String(value ?? ''); }
 function inboxNode(tag, className, textValue) {
@@ -3167,13 +3229,23 @@ async function loadConnectedInbox() {
     // Admin-only inventory check uses a verified Supabase user JWT, never an email password.
     let requestBody = { search_key: currentSearchKey }; // v133: unique approved buyer_code first; no 2FA fallback on ambiguity
     const requestHeaders = { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY };
+    let mailEndpoint=XA_MAIL_API;
+    // v251: buyer OTP from UnlimitMail for approved orders ONLY; no browser mailbox password.
+    if (xa128AdminMailStockId === null && xa251IsUnlimitMailDomain(currentEmailForInbox)) {
+      mailEndpoint=XA251_MAIL_API;
+      // Existing v115 purchase receipt is separate proof when buyer uses the 2FA key.
+      if (currentActiveOrder?.order_no && currentActiveOrder?.receipt_token) {
+        requestBody.receipt_order_no=String(currentActiveOrder.order_no);
+        requestBody.receipt_token=String(currentActiveOrder.receipt_token);
+      }
+    }
     if (xa128AdminMailStockId !== null) {
       const {data:{session},error:sessionError} = await supabaseClient.auth.getSession();
       if(sessionError || !session?.access_token) throw new Error('관리자 세션이 만료됐습니다. 다시 로그인해 주세요.');
       requestHeaders.Authorization = 'Bearer ' + session.access_token;
       requestBody = { admin_stock_id: Number(xa128AdminMailStockId) };
     }
-    const response = await fetch(XA_MAIL_API, {
+    const response = await fetch(mailEndpoint, {
       method: 'POST',
       mode: 'cors',
       headers: requestHeaders,
@@ -3188,8 +3260,10 @@ async function loadConnectedInbox() {
     const safeStage = String(payload?.stage || '').replace(/[^A-Z0-9_]/g, '').slice(0,50);
     const diagnostic = safeError ? ` [${safeError}${safeStage ? ' / ' + safeStage : ''}]` : '';
     if (!response.ok) {
-      if (response.status === 404) throw new Error('메일 조회 서버(fetch-mai)를 찾지 못했습니다. Supabase Edge Function 배포를 확인해 주세요.');
-      if (response.status === 401 || response.status === 403) throw new Error('메일 조회 권한 확인에 실패했습니다. 서버 인증 설정을 확인해 주세요.');
+      if (response.status === 404) throw new Error(mailEndpoint===XA251_MAIL_API
+        ? 'UnlimitMail 자동 조회 서버(xa251-unlimitmail-code)가 아직 배포되지 않았습니다.'
+        : '메일 조회 서버(fetch-mai)를 찾지 못했습니다. Supabase Edge Function 배포를 확인해 주세요.');
+      if (response.status === 401 || response.status === 403) throw new Error((XA_INBOX_ERRORS[payload?.error] || '주문 승인 및 발급 코드 인증을 확인할 수 없습니다. 발급 코드와 주문 영수증을 확인해 주세요.') + diagnostic);
       throw new Error((XA_INBOX_ERRORS[payload?.error] || `메일 서버에서 오류가 발생했습니다 (HTTP ${response.status}).`) + diagnostic);
     }
     if (!payload || payload.ok !== true || !Array.isArray(payload.mails)) {
@@ -3245,7 +3319,7 @@ function renderConnectedInbox() {
     details.hidden = index !== 0;
     const fromLine = inboxNode('div','xa-mail-meta',`보낸 사람: ${mail.from || '-'}\n받는 사람: ${mail.to || '-'}`);
     details.appendChild(fromLine);
-    if (mail.code && /^\d{4,10}$/.test(inboxText(mail.code))) {
+    if (mail.code && /^[A-Za-z0-9]{4,10}$/.test(inboxText(mail.code))) {
       const codeLine = inboxNode('div','xa-mail-code');
       codeLine.appendChild(inboxNode('strong','',mail.code));
       const copy = inboxNode('button','xa-mail-copy','코드 복사');
@@ -4010,6 +4084,7 @@ async function displayAccountResult(code, preloadedResult=undefined) {
   setText('res-otp', '--- ---');
   setText('res-otp-timer', '30');
   currentEmailForInbox = '';
+  xa250SetExternalBuyerMail('');
   // v129: switching from email to general must close old mailbox UI and cancel pending mail rendering.
   inboxViewerOpen = false;
   inboxLoading = false;
@@ -4050,9 +4125,11 @@ async function displayAccountResult(code, preloadedResult=undefined) {
     xa131SetIndividualMailVisibility(hasMailbox);
     const mailCopy = document.getElementById('result-mail-copy');
     if (mailCopy) {
-      mailCopy.textContent = xa97IsHotmailAddress(currentEmailForInbox)
-        ? '이메일 확인 안내 후 관리자 문의 화면으로 이동합니다.'
-        : '이메일 확인 안내 후 사이트에서 X 메일을 조회할 수 있습니다.';
+      mailCopy.textContent = xa251IsUnlimitMailDomain(currentEmailForInbox)
+        ? 'X 인증번호 자동 조회 · 별도의 메일 비밀번호 입력 불필요'
+        : xa97IsHotmailAddress(currentEmailForInbox)
+        ? '메일 확인 안내 후 외부 조회 페이지도 열 수 있습니다. Outlook은 별도 인증이 필요할 수 있습니다.'
+        : '사이트 메일 확인 · 외부 UnlimitMail 조회 페이지 이용 가능';
     }
 
     if (otpSecret && normalizeTotpSecret(otpSecret)) {
