@@ -1,4 +1,4 @@
-  <!DOCTYPE html>
+<!DOCTYPE html>
 
 <html lang="ko">
 <!-- X ACCOUNT v71: unified pearl & forest compact mobile UI, established server functions retained. -->
@@ -2269,7 +2269,7 @@ body.xa235-notice-open{overflow:hidden!important}
       <label for="xa157-import-type">상품 종류</label>
       <select id="xa157-import-type" onchange="xa157PreviewImport()"><option value="일반 계정">일반 계정</option><option value="이메일 계정">이메일 계정</option></select>
       <label for="xa157-import-lines">계정 데이터 (한 줄에 한 계정, 최대 100개)</label>
-      <textarea id="xa157-import-lines" rows="7" spellcheck="false" autocomplete="off" oninput="xa157PreviewImport()" placeholder="아이디----비밀번호----2FA----토큰"></textarea>
+      <textarea id="xa157-import-lines" rows="7" spellcheck="false" autocomplete="off" oninput="xa157PreviewImport()" placeholder="이메일 계정: X아이디----X비밀번호----이메일----메일비밀번호----토큰"></textarea>
       <p class="xa157-import-guide" id="xa157-import-guide">일반 계정: 아이디----비밀번호----2FA----토큰</p>
       <div id="xa157-import-status" class="xa157-import-status" role="status">입력 대기 중</div>
       <div class="xa157-import-actions"><button type="button" onclick="xa157CloseImport()">취소</button><button id="xa157-import-submit" type="button" disabled onclick="xa157SubmitImport()">재고 등록</button></div>
@@ -3979,7 +3979,31 @@ async function xa116FetchAccountResult(key){
   if(legacyError)throw new Error('조회 서버에서 오류가 발생했습니다. 관리자에게 문의해 주세요.');
   return null; // Not found, insufficient authorization, or ambiguous key: same public response.
 }
+function xa252IsNoTwoFA(value){
+  const key=String(value||'').replace(/[\s=]/g,'').toUpperCase();
+  return /^NFAANFAA[A-F2-7]{32}$/.test(key);
+}
+function xa252SetBuyerTwofaMode(noTwoFa){
+  const otpRow=document.querySelector('#step-result .result-field.is-otp');
+  if(otpRow){otpRow.classList.toggle('hidden',!!noTwoFa);otpRow.hidden=!!noTwoFa;}
+  const title=document.querySelector('#step-result .xa74-code-title');
+  if(title){
+    const textNodes=Array.from(title.childNodes).filter(n=>n.nodeType===3);
+    const label=noTwoFa?' 계정 조회코드 (2FA 미설정)':' 계정 조회코드 (2FA)';
+    if(textNodes.length)textNodes[textNodes.length-1].textContent=label;
+    else title.append(document.createTextNode(label));
+  }
+  const hint=document.getElementById('xa74-code-hint');
+  if(hint)hint.textContent=noTwoFa
+    ? '임시 계정 조회코드 · 실제 X 2FA 인증키가 아닙니다 · 타인 공유 금지'
+    : '2FA로 다시 조회 가능 · 타인 공유 금지';
+  const preview=document.getElementById('v51-code-preview');
+  if(preview)preview.textContent=noTwoFa
+    ? '2FA가 없는 계정입니다. 임시 코드는 사이트 재조회 전용으로, 실제 X 인증에는 사용할 수 없습니다.'
+    : '2FA는 계정 조회코드입니다. 타인과 공유하지 마세요.';
+}
 function getSafeTotp(secret) {
+  if(xa252IsNoTwoFA(secret))return null;
   const normalized = normalizeTotpSecret(secret);
   if (!normalized || !window.OTPAuth?.TOTP) return null;
   try {
@@ -4068,6 +4092,7 @@ async function displayAccountResult(code, preloadedResult=undefined) {
   if (!cleanCode) { setAccountResultState('error', '발급 코드가 비어 있습니다.'); return; }
   const requestId = ++accountResultRequestSequence;
   currentSearchKey = cleanCode;
+  xa252SetBuyerTwofaMode(false);
   xa221PrepareResultGuide();
   xa131SetIndividualMailVisibility(false); // hide mail UI immediately for every lookup
   currentMailboxLookupKey = ''; // prevent stale mail lookup keys from another account
@@ -4132,7 +4157,7 @@ async function displayAccountResult(code, preloadedResult=undefined) {
         : '사이트 메일 확인 · 외부 UnlimitMail 조회 페이지 이용 가능';
     }
 
-    if (otpSecret && normalizeTotpSecret(otpSecret)) {
+    if (otpSecret && normalizeTotpSecret(otpSecret) && !xa252IsNoTwoFA(otpSecret)) {
       startOtpEngine(otpSecret);
     } else {
       setText('res-otp', '인증키 없음');
@@ -4151,7 +4176,7 @@ async function displayAccountResult(code, preloadedResult=undefined) {
     currentSearchKey = cleanCode;
     setText('res-code', displayCode);
     const preview = document.getElementById('v51-code-preview');
-    if (preview) preview.textContent = '2FA는 계정 조회코드입니다. 타인과 공유하지 마세요.';
+    xa252SetBuyerTwofaMode(xa252IsNoTwoFA(displayCode));
     setAccountResultState('success');
     xa221ResultReady();
     document.getElementById('v51-code-disclosure')?.setAttribute('open','');
@@ -4162,6 +4187,7 @@ async function displayAccountResult(code, preloadedResult=undefined) {
     setText('res-pw', '—');
     setText('res-otp', '조회 불가');
     setText('res-code', '조회 불가');
+    xa252SetBuyerTwofaMode(false);
     const preview = document.getElementById('v51-code-preview');
     if (preview) preview.textContent = '연결을 확인해 주세요.';
     setText('res-otp-timer', '-');
@@ -4595,7 +4621,8 @@ async function toggleAdminAccountDetails(orderNo, button) {
     row('계정 종류',record.productType||'계정');
     row('계정 ID',record.accountId);
     row('비밀번호',record.accountPw);
-    row('조회 코드 (2FA)',xa118Order2FA(order,record)||'2FA 확인 필요');
+    const detailSecret=xa118Order2FA(order,record);
+    row(xa252IsNoTwoFA(detailSecret)?'임시 조회코드 (2FA 미설정)':'조회 코드 (2FA)',detailSecret||'2FA 확인 필요');
     const otpDD=row('실시간 6자리 OTP',record.otpSecret?'계산 중…':'인증키 없음','v51-admin-otp-row');
     const totp=getSafeTotp(xa118Order2FA(order,record));
     if(totp){
@@ -4611,7 +4638,8 @@ async function toggleAdminAccountDetails(orderNo, button) {
       update();
       clearV51AdminOtp(orderNo);
       v51AdminOtpTimers.set(orderNo,setInterval(update,1000));
-    }else if(record.otpSecret){otpDD.textContent=!window.OTPAuth?.TOTP?'OTP 도구 연결 오류':'OTP 인증키 확인 필요';}
+    }else if(xa252IsNoTwoFA(detailSecret)){otpDD.textContent='2FA 미설정 · 메일 인증 이용';}
+    else if(record.otpSecret){otpDD.textContent=!window.OTPAuth?.TOTP?'OTP 도구 연결 오류':'OTP 인증키 확인 필요';}
     if(record.isEmail)row('X 메일',record.email?'연동 정보 있음':'연동 확인 필요');
     button.textContent='정보 숨기기';
   }catch(e){
@@ -6273,7 +6301,7 @@ function openV109StockDetails(stockId){
     add('이메일 비밀번호',parts[3]);
   }
   const secret=xa118SecretFromStock(row.code);
-  add('2단계 인증 비밀키 · 조회 코드',secret);
+  add(xa252IsNoTwoFA(secret)?'임시 계정 조회코드 · 2FA 미설정':'2단계 인증 비밀키 · 조회 코드',secret);
   // v213: tokens are fetched only after opening admin detail. The RPC independently
   // verifies Supabase admin identity and never exposes tokens through buyer APIs.
   const tokenField=xa81Field('관리자 전용 토큰','조회 중…',false,'xa213-token-field');
@@ -6299,6 +6327,10 @@ function openV109StockDetails(stockId){
         if(error){tokenField.result.textContent='조회 실패 · v213 SQL 설치/관리자 권한 확인';return;}
         const value=String(data?.token||'');
         tokenField.result.textContent=value||'등록된 토큰 없음';
+        if(/^INTERNAL-/i.test(value)){
+          const title=tokenField.wrap.querySelector('.xa81-field-label');
+          if(title)title.textContent='관리자 전용 토큰 (임시 식별값 · 실제 X 토큰 아님)';
+        }
         tokenCopy.disabled=!value;
       }).catch(()=>{
         if(request===xa81DetailRequest && tokenField.wrap.isConnected)tokenField.result.textContent='토큰 조회 실패';
@@ -6327,7 +6359,7 @@ function openV109StockDetails(stockId){
     refresh();
     xa81OtpTimer=setInterval(refresh,1000);
   }else{
-    content.append(xa81Field('실시간 6자리 인증번호',secret?'OTP 도구 연결을 확인해 주세요.':'인증키 확인 필요',false,'xa81-otp xa109-otp-unavailable').wrap);
+    content.append(xa81Field('실시간 6자리 인증번호',xa252IsNoTwoFA(secret)?'2FA 미설정 · 실제 OTP 생성 불가':secret?'OTP 도구 연결을 확인해 주세요.':'인증키 확인 필요',false,'xa81-otp xa109-otp-unavailable').wrap);
   }
   // Repaint once after opening, so the timer and focus always stay bound to this modal.
   const shownOtp=content.querySelector('.xa81-otp .xa81-field-value');
@@ -9365,37 +9397,44 @@ body{background:radial-gradient(ellipse at 50% 5%,#f9fefa 0%,#eaf3ed 80%)!import
   const isGeneral=type=>type==='일반 계정' || type==='비 이메일 계정';
   function inspect(){
     const type=el('xa157-import-type')?.value;
-    const list=lines();const email=!isGeneral(type);
-    const expected=email?6:4,errors=[],ids=new Set(),mails=new Set(),secrets=new Set(),tokens=new Set();
-    if(list.length>100) errors.push('한 번에 최대 100개까지 입력할 수 있습니다.');
+    const list=lines(),email=!isGeneral(type);
+    const errors=[],ids=new Set(),mails=new Set(),secrets=new Set(),tokens=new Set();
+    let no2faCount=0,autoTokenCount=0;
+    if(list.length>100)errors.push('한 번에 최대 100개까지 입력할 수 있습니다.');
     list.forEach((line,i)=>{
       const p=line.split(/-{4,}/).map(x=>x.trim());
-      if(p.length!==expected || p.some(v=>!v)){
-        errors.push(`${i+1}번째 줄: ${expected}개 항목이 모두 필요합니다.`);return;
+      const expected=email?6:4;
+      if(email ? (![4,5,6].includes(p.length)||p.some(v=>!v)) : (p.length!==4||p.some(v=>!v))){
+        errors.push(`${i+1}번째 줄: ${email?'4·5·6':'4'}개 항목 형식을 확인해 주세요. 구분자는 ---- 입니다.`);return;
       }
-      const username=p[0].toLowerCase(), token=p[expected-1];
-      const otp=p[email?4:2].replace(/[\s=]/g,'').toUpperCase();
+      const username=p[0].toLowerCase();
+      const no2fa=email && (p.length<6||/^(?:NO2FA|NONE|없음|미설정|미등록)$/i.test(p[4]));
+      const token=email?(p.length===4?'':p[p.length-1]):p[3];
+      const otp= no2fa?'':p[email?4:2].replace(/[\s=]/g,'').toUpperCase();
       if(!/^[a-zA-Z0-9_]{1,15}$/.test(p[0]))errors.push(`${i+1}번째 줄: X 아이디 형식 오류`);
       if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p[2]))errors.push(`${i+1}번째 줄: 이메일 주소 형식 오류`);
-      if(!/^[A-Z2-7]{16,128}$/.test(otp))errors.push(`${i+1}번째 줄: 2FA 형식 오류`);
-      if(token.length<8 || token.length>512 || /\s/.test(token))errors.push(`${i+1}번째 줄: 토큰은 공백 없이 8~512자로 입력`);
+      if(!no2fa && !/^[A-Z2-7]{16,128}$/.test(otp))errors.push(`${i+1}번째 줄: 실제 2FA 형식 오류`);
+      if(!no2fa && /^NFAANFAA[A-F2-7]{32}$/.test(otp))errors.push(`${i+1}번째 줄: 예약된 임시 조회코드 패턴은 실제 2FA로 등록할 수 없습니다.`);
+      if(token && (token.length<8||token.length>512||/\s/.test(token)))errors.push(`${i+1}번째 줄: 토큰은 공백 없이 8~512자로 입력`);
       if(ids.has(username))errors.push(`${i+1}번째 줄: X 아이디 중복`);ids.add(username);
-      if(email){let mail=p[2].toLowerCase();if(mails.has(mail))errors.push(`${i+1}번째 줄: 이메일 중복`);mails.add(mail);}
-      if(secrets.has(otp))errors.push(`${i+1}번째 줄: 2FA 중복`);secrets.add(otp);
-      if(tokens.has(token))errors.push(`${i+1}번째 줄: 토큰 중복`);tokens.add(token);
+      if(email){const mail=p[2].toLowerCase();if(mails.has(mail))errors.push(`${i+1}번째 줄: 이메일 중복`);mails.add(mail);}
+      if(otp){if(secrets.has(otp))errors.push(`${i+1}번째 줄: 2FA 중복`);secrets.add(otp);}
+      if(token){if(tokens.has(token))errors.push(`${i+1}번째 줄: 토큰 중복`);tokens.add(token);}
+      if(no2fa)no2faCount++;
+      if(email&&p.length===4)autoTokenCount++;
     });
-    return {type,list,errors};
+    return {type,list,errors,no2faCount,autoTokenCount};
   }
   window.xa157PreviewImport=function(){
     const type=el('xa157-import-type')?.value;
     const guide=el('xa157-import-guide');
     if(guide)guide.textContent=isGeneral(type)
       ? '일반 계정: 아이디----비밀번호----2FA----토큰 (4칸)'
-      : '이메일 계정: 아이디----비밀번호----이메일----메일비밀번호----2FA----토큰 (6칸)';
-    const {list,errors}=inspect(),status=el('xa157-import-status'),submit=el('xa157-import-submit');
+      : '이메일 계정: 4칸(ID/PW/메일/메일PW)=임시 2FA·내부식별값 자동 생성 / 5칸(+실제 토큰)=임시 조회코드 생성 / 6칸(+실제 2FA+토큰)=정상 등록. 실제 2FA가 없으면 6칸의 2FA 자리에 NO2FA 입력 가능. 임시 코드는 X 로그인 인증에 사용할 수 없습니다.';
+    const {list,errors,no2faCount,autoTokenCount}=inspect(),status=el('xa157-import-status'),submit=el('xa157-import-submit');
     if(status){status.classList.toggle('error',!!errors.length);status.textContent=errors.length
       ? `입력 ${list.length}개 · 형식 오류 ${errors.length}개\n${errors.slice(0,4).join('\n')}`
-      : list.length?`입력 ${list.length}개 · 형식 통과 · 토큰 관리자 전용 분리 저장 (서버 중복검사 필요)`:'입력 대기 중';}
+      : list.length?`입력 ${list.length}개 · 형식 통과 · 2FA 미설정 ${no2faCount}개 · 내부식별값 자동 생성 ${autoTokenCount}개\n토큰은 관리자 전용 분리 저장 · 실제 X 토큰은 자동 생성하지 않음 (서버 중복검사 필요)`:'입력 대기 중';}
     if(submit)submit.disabled=saving||!list.length||!!errors.length;
   };
   window.xa157OpenImport=function(){
@@ -9405,25 +9444,27 @@ body{background:radial-gradient(ellipse at 50% 5%,#f9fefa 0%,#eaf3ed 80%)!import
   window.xa157CloseImport=function(){if(!saving)el('xa157-import-overlay')?.classList.add('hidden');};
   window.xa157SubmitImport=async function(){
     if(saving)return;
-    const {type,list,errors}=inspect();if(!list.length||errors.length)return;
+    const {type,list,errors,no2faCount,autoTokenCount}=inspect();if(!list.length||errors.length)return;
     const label=isGeneral(type)?'일반 계정':'이메일 계정';
-    if(!window.confirm(`${label} ${list.length}개를 판매 가능 재고로 등록할까요?\n토큰은 관리자 전용 테이블에 별도 저장되며 고객 발급/조회에 포함하지 않습니다.`))return;
+    if(!window.confirm(`${label} ${list.length}개를 판매 가능 재고로 등록할까요?\n2FA 미설정 ${no2faCount}개 (임시 조회코드 생성) · 내부 식별값 자동 생성 ${autoTokenCount}개\n실제 X 토큰은 자동 생성되지 않습니다. 관리자 전용 저장 토큰은 고객에게 노출되지 않습니다.`))return;
     saving=true;window.xa157PreviewImport();
     const status=el('xa157-import-status');if(status){status.classList.remove('error');status.textContent='서버 관리자 권한 및 중복 확인 중…';}
     try{
       if(!supabaseClient)throw new Error('Supabase 연결을 확인해 주세요.');
       const user=await supabaseClient.auth.getUser();
       if(user.error||String(user.data?.user?.email||'').toLowerCase()!=='admin@xaccount.com')throw new Error('관리자 로그인 후 등록해 주세요.');
-      const {data,error}=await supabaseClient.rpc('xa213_admin_import_with_tokens',{p_product_type:type,p_lines:list});
+      const {data,error}=isGeneral(type)
+        ? await supabaseClient.rpc('xa213_admin_import_with_tokens',{p_product_type:type,p_lines:list})
+        : await supabaseClient.rpc('xa252_admin_import_email_flexible',{p_lines:list});
       if(error)throw error;
       if(!data?.success || Number(data.inserted)!==list.length)throw new Error('등록 수량이 일치하지 않습니다. 새로고침 후 점검해 주세요.');
       el('xa157-import-lines').value='';
       saving=false;window.xa157PreviewImport();window.xa157CloseImport();
       await refreshAdminData();
-      if(typeof showAdminFlash==='function')showAdminFlash(`${label} ${data.inserted}개 등록 완료 · 토큰은 관리자 상세에서 확인 가능합니다.`);
+      if(typeof showAdminFlash==='function')showAdminFlash(`${label} ${data.inserted}개 등록 완료${no2faCount?' · 2FA 없는 계정 '+no2faCount+'개는 임시 조회코드 부여':''} · 토큰은 관리자 상세에서 확인 가능합니다.`);
     }catch(error){
       const raw=String(error?.message||error||'등록 실패');let help=raw;
-      if(/PGRST202|could not find the function|schema cache|42883/i.test(raw)) help='v213 토큰 저장 SQL을 먼저 Supabase에 설치해 주세요.';
+      if(/PGRST202|could not find the function|schema cache|42883/i.test(raw)) help=isGeneral(type)?'v213 토큰 저장 SQL을 먼저 Supabase에 설치해 주세요.':'v252 이메일 등록 SQL을 Supabase에 먼저 설치해 주세요 (v162·v213 선행 필요).';
       else if(/ADMIN_ONLY|42501|permission denied|not authenticated/i.test(raw)) help='관리자 로그인 권한을 확인해 주세요.';
       else if(/ROW_(\d+)_TOKEN_ALREADY_EXISTS/i.test(raw)) help=raw.match(/ROW_(\d+)_TOKEN_ALREADY_EXISTS/i)[1]+'번째 계정의 토큰이 기존 관리자 재고에 등록돼 있습니다. 동일 계정을 재등록하지 말고 기존 재고를 확인해 주세요.';
       else if(/ROW_(\d+)_DUPLICATE_TOKEN/i.test(raw)) help=raw.match(/ROW_(\d+)_DUPLICATE_TOKEN/i)[1]+'번째 계정의 토큰이 이번 입력 목록에서 중복됩니다.';
