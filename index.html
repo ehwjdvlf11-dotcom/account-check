@@ -6,6 +6,7 @@
 <!-- X ACCOUNT v256: buyer mail search-key handling patch. -->
 <!-- X ACCOUNT v71: unified pearl & forest compact mobile UI, established server functions retained. -->
 <head>
+<meta name="x-account-build" content="v271-admin-auth">
 <meta name="x-account-version" content="v188-price-old-order-recovery" />
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
@@ -1560,7 +1561,6 @@ body.xa235-notice-open{overflow:hidden!important}
 #admin-console-modal .xa-admin-detail-view .xa260-mail-code { display:flex; align-items:center; }
 @media (max-width:600px) { :is(#admin-console-modal,#xa81-detail-backdrop) .xa260-mail-lookup, :is(#admin-console-modal,#xa81-detail-backdrop) .xa260-mail-copy { font-size:16px!important; } }
 </style>
-<meta name="x-account-build" content="v270-unlimitmail-auth">
 </head>
 <body>
 <div aria-hidden="true" class="ambient-bg">
@@ -3168,15 +3168,18 @@ function xa251IsUnlimitMailDomain(value){
   const email=String(value||'').trim().toLowerCase();
   return /^[^@\s]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email);
 }
-const XA270_ADMIN_UID = '9ea35807-0506-4c29-a537-ffe76ff4bd4';
+// v271: Check the signed-in administrator with the SAME token we send to the
+// Edge Function. Do not compare against a hardcoded UID copied from SQL output.
+// The server independently validates the JWT, verified email and admin role.
 async function xa270GetAdminToken(){
   if(!supabaseClient)throw new Error('Supabase 관리자 서버에 연결되지 않았습니다.');
-  const {data:{user},error:userError}=await supabaseClient.auth.getUser();
-  if(userError||!user)throw new Error('관리자 세션 인증에 실패했습니다. 다시 로그인해 주세요.');
   const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError||!session?.access_token)throw new Error('관리자 로그인이 필요합니다.');
-  if(user.id!==XA270_ADMIN_UID || String(user.email||'').toLowerCase()!=='admin@xaccount.com')
-    throw new Error('로그인 계정이 등록된 관리자 UID와 다릅니다. 관리자 로그아웃 후 다시 로그인해 주세요.');
+  const {data:{user},error:userError}=await supabaseClient.auth.getUser(session.access_token);
+  if(userError||!user)throw new Error('관리자 세션 인증에 실패했습니다. 다시 로그인해 주세요.');
+  if(user.id!==session.user?.id)throw new Error('로그인 세션이 변경되었습니다. 관리자 로그인 상태를 확인해 주세요.');
+  if(String(user.email||'').trim().toLowerCase()!=='admin@xaccount.com')
+    throw new Error('현재 로그인된 계정은 관리자 계정이 아닙니다.');
   return session.access_token;
 }
 
@@ -3188,13 +3191,13 @@ let xa128AdminMailStockId = null;
 const XA_INBOX_ERRORS = {
   AUTH_FAILED: '메일 서버 인증에 실패했습니다. 제공업체의 메일 접근 권한이나 연결 상태를 확인해 주세요.',
   ADMIN_NOT_CONFIGURED: '관리자 메일 조회 서버 인증 설정이 아직 완료되지 않았습니다. XA259_ADMIN_USER_ID를 확인해 주세요.',
-  FORBIDDEN: '관리자 조회 인증이 거부되었습니다. Edge Function이 최신 v270인지 확인해 주세요.',
-  ADMIN_SESSION_MISMATCH: '현재 로그인 세션의 UID가 관리자 계정과 다릅니다. 관리자 재로그인이 필요합니다.',
+  FORBIDDEN: '관리자 조회 인증이 거부되었습니다. Edge Function v271 배포 여부를 확인해 주세요.',
+  ADMIN_SESSION_MISMATCH: '서버의 관리자 권한 확인에 실패했습니다. 배포된 서버 코드가 v271인지 확인해 주세요.',
   ADMIN_EMAIL_MISMATCH: '관리자 인증 이메일이 일치하지 않습니다.',
   ADMIN_EMAIL_UNVERIFIED: '관리자 이메일 인증이 완료되지 않았습니다.',
   INVALID_MAIL_DOMAIN: '저장된 이메일 주소 형식이 올바르지 않습니다.',
   NO_MAIL_ACCOUNT: '이 발급 코드에는 확인 가능한 메일 계정이 등록되지 않았습니다.',
-  UNSUPPORTED_MAIL: '이전 버전 메일 서버의 도메인 제한이 남아 있습니다. xa251-unlimitmail-code v270 배포를 확인해 주세요.',
+  UNSUPPORTED_MAIL: '이전 버전 메일 서버의 도메인 제한이 남아 있습니다. xa251-unlimitmail-code v271 배포를 확인해 주세요.',
   NOT_FOUND: '발급 코드에 연결된 메일 정보를 찾지 못했습니다.',
   CONNECT_FAILED: '메일 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
   TIMEOUT: '메일 서버의 응답 시간이 초과됐습니다.',
