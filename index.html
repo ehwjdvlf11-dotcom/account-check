@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 
 <html lang="ko">
+<!-- X ACCOUNT v285: mobile stability, safe unsold-stock deletion, and supplier pipe-format import. -->
+<!-- X ACCOUNT v284: mobile-centered layout, previous v281 buyer mail notice and handling kept. -->
 <!-- X ACCOUNT v281: buyer mail pre-open notice restored; unverified OTP wording simplified. -->
 <!-- X ACCOUNT v260: direct admin stock/order detail inline email code lookup. -->
 <!-- X ACCOUNT v277: keep legacy mail routing, improve approved-order-to-current-stock mailbox matching. -->
 <!-- X ACCOUNT v256: buyer mail search-key handling patch. -->
 <!-- X ACCOUNT v71: unified pearl & forest compact mobile UI, established server functions retained. -->
 <head>
-<meta name="x-account-build" content="v281-buyer-mail-notice-restored">
+<meta name="x-account-build" content="v285-mobile-stable-safe-stock-delete">
 <meta name="x-account-version" content="v188-price-old-order-recovery" />
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
@@ -1583,6 +1585,27 @@ body.xa235-notice-open{overflow:hidden!important}
 <style id="xa277-otp-only">
 .xa277-otp-only{margin:14px 0!important;padding:20px 14px!important;display:flex!important;justify-content:center;gap:18px;align-items:center;flex-wrap:wrap}.xa277-otp-only strong{font-size:1.8rem;letter-spacing:.15em;font-variant-numeric:tabular-nums}
 </style>
+<style id="xa286-compact-admin-ui">
+/* v286: layout only; legacy theme and sales functions remain unchanged. */
+#admin-console-modal .xa286-console-help{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:3px 12px 6px;color:var(--xa-muted,#8b98a5);font-size:10px;letter-spacing:-.01em}
+#admin-console-modal .xa286-console-help span:last-child{opacity:.8}
+#admin-console-modal .xa62-toolbar{gap:7px!important}
+#admin-console-modal .xa62-scroll{overscroll-behavior:contain}
+#xa157-import-overlay .xa286-format-key{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#xa157-import-overlay .xa286-format-key span{flex:1 1 170px;min-width:0;padding:8px 10px;background:rgba(128,148,159,.08);border:1px solid rgba(128,148,159,.18);border-radius:10px;font-size:10.5px;line-height:1.5;color:inherit}
+#xa157-import-overlay .xa286-format-key b{display:inline-block;margin-right:4px}
+#xa157-import-overlay .xa286-preview{margin:10px 0 12px;border:1px solid rgba(125,149,160,.22);border-radius:12px;padding:10px;background:rgba(95,125,145,.045)}
+#xa157-import-overlay .xa286-preview-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:9px}
+#xa157-import-overlay .xa286-preview-counts span{padding:9px 6px;border-radius:8px;background:rgba(128,149,160,.1);text-align:center;font-size:10px;white-space:nowrap}
+#xa157-import-overlay .xa286-preview-counts b{display:block;font-size:15px;margin-top:2px;font-variant-numeric:tabular-nums}
+#xa157-import-overlay .xa286-preview-rows{max-height:168px;overflow-y:auto;font-size:10.5px;line-height:1.5;color:inherit}
+#xa157-import-overlay .xa286-preview-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 6px;padding:7px 4px;border-top:1px solid rgba(128,148,159,.13)}
+#xa157-import-overlay .xa286-preview-row strong{font-size:10px;font-weight:700;opacity:.82}
+#xa157-import-overlay .xa286-preview-row small{display:block;flex-basis:100%;opacity:.86;font-size:10px}
+#xa157-import-overlay .xa286-preview-row.is-error strong{color:#d77b72;opacity:1}
+#xa157-import-overlay .xa286-preview-rows>p{margin:8px 3px;font-size:10px;opacity:.8}
+@media(max-width:480px){#xa157-import-overlay .xa157-import-dialog{width:calc(100vw - 24px)!important;max-height:calc(100dvh - 28px)!important;overflow:auto!important;overscroll-behavior:contain}#admin-console-modal .xa286-console-help{font-size:9.5px}}
+</style>
 </head>
 <body>
 <div aria-hidden="true" class="ambient-bg">
@@ -2292,6 +2315,7 @@ body.xa235-notice-open{overflow:hidden!important}
       <button type="button" id="adm-tab-sales" onclick="switchAdminTab('sales')"><span aria-hidden="true" class="xa72-admin-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3 1.5 3.4-.1 1.5 3 2.6 2.2-1.2 3.2 1.2 3.2-2.6 2.2-1.5 3-3.4-.1L12 22l-3-1.5-3.4.1-1.5-3L1.5 15.4l1.2-3.2-1.2-3.2 2.6-2.2 1.5-3 3.4.1L12 2Z"/><path d="m8 12 2.4 2.4L16 9"/></svg></span><span>판매완료</span></button>
       <button type="button" id="adm-tab-history" onclick="switchAdminTab('history')"><span aria-hidden="true" class="xa72-admin-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span><span>오늘 이력</span></button>
     </nav>
+    <div class="xa286-console-help"><span>승인 → 재고 → 판매완료 → 이력</span><span>필요한 탭에서 바로 관리</span></div>
     <div class="xa62-toolbar">
       <label class="xa62-searchbox"><i data-lucide="search"></i><input id="xa62-search" type="search" autocomplete="off" placeholder="주문번호·계정 ID 검색" oninput="setV62Search(this.value)" aria-label="목록 검색" /></label>
 
@@ -2322,13 +2346,15 @@ body.xa235-notice-open{overflow:hidden!important}
 
 <div id="xa157-import-overlay" class="xa157-import-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="xa157-import-title" onclick="if(event.target===this)xa157CloseImport()">
   <div class="xa157-import-dialog" role="document">
-    <div class="xa157-import-head"><div><small>관리자 · 현재 재고</small><h3 id="xa157-import-title">재고 일괄 추가</h3></div><button type="button" onclick="xa157CloseImport()" aria-label="닫기"><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="xa157-import-head"><div><small>관리자 · 현재 재고</small><h3 id="xa157-import-title">스마트 재고 등록</h3></div><button type="button" onclick="xa157CloseImport()" aria-label="닫기"><svg class="xa218-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     <div class="xa157-import-body">
       <label for="xa157-import-type">상품 종류</label>
       <select id="xa157-import-type" onchange="xa157PreviewImport()"><option value="일반 계정">일반 계정</option><option value="이메일 계정">이메일 계정</option></select>
       <label for="xa157-import-lines">계정 데이터 (한 줄에 한 계정, 최대 100개)</label>
-      <textarea id="xa157-import-lines" rows="7" spellcheck="false" autocomplete="off" oninput="xa157PreviewImport()" placeholder="이메일 계정: X아이디----X비밀번호----이메일----메일비밀번호----토큰"></textarea>
+      <textarea id="xa157-import-lines" rows="7" spellcheck="false" autocomplete="off" oninput="xa157PreviewImport()" placeholder="기존: uid----pass----email----passmail----token&#10;신규: uid|pass|email|passmail|2fa|token"></textarea>
       <p class="xa157-import-guide" id="xa157-import-guide">일반 계정: 아이디----비밀번호----2FA----토큰</p>
+      <div class="xa286-format-key" aria-label="등록 형식 안내"><span><b>기존</b> ---- 구분 · 5칸 (마지막 토큰)</span><span><b>신규</b> | 구분 · 6칸 (5번째 2FA · 6번째 토큰)</span></div>
+      <section class="xa286-preview" id="xa286-import-preview" aria-label="재고 등록 미리보기" aria-live="polite"><div class="xa286-preview-counts"><span>입력 <b id="xa286-count-total">0</b></span><span>형식 확인 <b id="xa286-count-valid">0</b></span><span>확인 필요 <b id="xa286-count-errors">0</b></span></div><div id="xa286-import-rows" class="xa286-preview-rows">계정 정보를 붙여넣으면 줄별로 검사합니다.</div></section>
       <div id="xa157-import-status" class="xa157-import-status" role="status">입력 대기 중</div>
       <div class="xa157-import-actions"><button type="button" onclick="xa157CloseImport()">취소</button><button id="xa157-import-submit" type="button" disabled onclick="xa157SubmitImport()">재고 등록</button></div>
     </div>
@@ -6562,10 +6588,85 @@ function openV109StockDetails(stockId){
   }else{
     content.append(xa81Field('실시간 6자리 인증번호',xa252IsNoTwoFA(secret)?'2FA 미설정 · 실제 OTP 생성 불가':secret?'OTP 도구 연결을 확인해 주세요.':'인증키 확인 필요',false,'xa81-otp xa109-otp-unavailable').wrap);
   }
+  // v285: destructive maintenance only inside administrator details, never in the buyer DOM.
+  // The RPC checks historical orders and row state again under a DB lock.
+  const maintenance=document.createElement('section');
+  maintenance.className='xa285-maintenance';
+  const maintenanceLabel=document.createElement('strong');
+  maintenanceLabel.textContent='재고 재등록 관리';
+  maintenance.append(maintenanceLabel);
+  const maintenanceInfo=document.createElement('p');
+  const canRequestDelete=(row.is_used===false && row.is_excluded!==true);
+  maintenanceInfo.textContent=canRequestDelete
+    ? '재등록이 필요한 미판매 재고만 영구 삭제할 수 있습니다. 주문 이력이 있으면 서버가 삭제를 거부합니다. 새 등록 정보를 먼저 준비해 주세요.'
+    : '사용·제외된 재고는 이력 보호를 위해 삭제 버튼을 제공하지 않습니다. 기존 주문과 발급정보는 보존됩니다.';
+  maintenance.append(maintenanceInfo);
+  if(canRequestDelete){
+    const deleteButton=document.createElement('button');
+    deleteButton.type='button';deleteButton.className='xa285-delete-button';
+    deleteButton.textContent='미판매 재고 삭제 · 다시 등록';
+    deleteButton.setAttribute('aria-label','재고 '+String(row.id)+' 영구 삭제 후 등록 화면 열기');
+    deleteButton.addEventListener('click',()=>xa285DeleteUnusedStock(String(row.id),deleteButton));
+    maintenance.append(deleteButton);
+  }
+  content.append(maintenance);
   // Repaint once after opening, so the timer and focus always stay bound to this modal.
   const shownOtp=content.querySelector('.xa81-otp .xa81-field-value');
   if(otp&&shownOtp){try{shownOtp.textContent=otp.generate();}catch(_){}}
   backdrop.querySelector('.xa81-close')?.focus({preventScroll:true});
+}
+
+// v285: Delete only genuinely unissued inventory, using the admin-only server RPC.
+// No direct browser DELETE, no order/history mutations. Stop on any ambiguous result.
+async function xa285DeleteUnusedStock(stockId, button){
+  const key=String(stockId);
+  if(xa225PendingStockActions.has(key))return;
+  const row=v62StockById.get(key);
+  if(!row || row.is_used!==false || row.is_excluded===true){
+    showAdminFlash('삭제할 수 없는 재고 상태입니다. 재고 목록을 새로고침해 주세요.',true);return;
+  }
+  const accountId=String(row.code||'').split(/-{4,}/)[0].trim();
+  if(!accountId){showAdminFlash('X 계정 ID를 확인할 수 없습니다.',true);return;}
+  const ok=await askAdminConfirm('미판매 재고 영구 삭제',
+    `재고 #${key} · @${accountId}\n이 계정을 영구 삭제한 뒤 신규 재고 등록 화면을 엽니다.\n주문·발급 이력이 있는 재고는 서버에서 삭제를 거부합니다.\n삭제 전 등록할 새 계정 정보를 반드시 확보해 주세요.`,
+    '영구 삭제하고 재등록');
+  if(!ok)return;
+  xa225PendingStockActions.add(key);
+  const oldText=button?.textContent||'미판매 재고 삭제 · 다시 등록';
+  if(button){button.disabled=true;button.textContent='연결된 주문 확인 중…';}
+  try{
+    if(!supabaseClient)throw new Error('Supabase 연결을 확인해 주세요.');
+    const {data:ident,error:identError}=await supabaseClient.auth.getUser();
+    if(identError || String(ident?.user?.email||'').toLowerCase()!=='admin@xaccount.com')
+      throw new Error('관리자 재로그인이 필요합니다.');
+    const {data,error}=await supabaseClient.rpc('xa285_admin_delete_unused_stock',{
+      p_stock_id:Number(key),p_expected_account_id:accountId
+    });
+    if(error)throw error;
+    if(!data?.success || String(data.deleted_stock_id)!==key)
+      throw new Error(data?.reason||'삭제 확인 응답을 받지 못했습니다.');
+    closeV81OrderDetails();
+    await loadAdminStock();
+    if(!v62LastStockSuccess || v62StockById.has(key))
+      throw new Error('삭제 요청은 처리됐지만 목록 검증이 되지 않았습니다. 재고를 다시 조회해 주세요.');
+    xa108NoteAction('미판매 재고 영구 삭제','#'+key);
+    showAdminFlash(`재고 #${key} 삭제 확인 완료 · 신규 재고 등록 화면을 엽니다.`);
+    if(typeof window.xa157OpenImport==='function')window.xa157OpenImport();
+  }catch(error){
+    let msg=String(error?.message||error||'서버 오류');
+    if(/PGRST202|42883|schema cache|could not find the function/i.test(msg))
+      msg='v285 안전 삭제 SQL이 설치되지 않았습니다. 배포 패키지의 SQL을 먼저 실행해 주세요.';
+    else if(/STOCK_LINKED_TO_ORDER|23503|foreign key|STOCK_HAS_REFERENCE/i.test(msg))
+      msg='주문 또는 다른 이력에 연결된 재고입니다. 영구 삭제할 수 없습니다.';
+    else if(/STOCK_NOT_UNUSED|STOCK_CHANGED|STOCK_NOT_FOUND/i.test(msg))
+      msg='재고 상태가 변경되었거나 확인되지 않습니다. 목록을 다시 조회해 주세요.';
+    else if(/ADMIN_ONLY|42501|permission denied|JWT/i.test(msg))
+      msg='관리자 로그인 권한을 확인해 주세요.';
+    showAdminFlash('미판매 재고 삭제 실패: '+msg,true);
+  }finally{
+    xa225PendingStockActions.delete(key);
+    if(button?.isConnected){button.disabled=false;button.textContent=oldText;}
+  }
 }
 
 // 초기 로딩 시 복원 및 아이콘 세팅
@@ -9593,8 +9694,15 @@ body{background:radial-gradient(ellipse at 50% 5%,#f9fefa 0%,#eaf3ed 80%)!import
 <script id="xa157-inventory-import-js">
 (function(){
   let saving=false;
+  let importReturnFocus=null;
   const el=id=>document.getElementById(id);
-  const lines=()=>String(el('xa157-import-lines')?.value||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const lines=()=>String(el('xa157-import-lines')?.value||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(s=>{
+     // v285: supplier pipe-delimited records can be pasted without manual conversion.
+     if(s.includes('----') || !s.includes('|'))return s;
+     const fields=s.split('|');
+     return [4,5,6].includes(fields.length) && fields.every(v=>v.trim())
+       ? fields.map(v=>v.trim()).join('----') : s;
+   });
   const isGeneral=type=>type==='일반 계정' || type==='비 이메일 계정';
   function inspect(){
     const type=el('xa157-import-type')?.value;
@@ -9606,7 +9714,7 @@ body{background:radial-gradient(ellipse at 50% 5%,#f9fefa 0%,#eaf3ed 80%)!import
       const p=line.split(/-{4,}/).map(x=>x.trim());
       const expected=email?6:4;
       if(email ? (![4,5,6].includes(p.length)||p.some(v=>!v)) : (p.length!==4||p.some(v=>!v))){
-        errors.push(`${i+1}번째 줄: ${email?'4·5·6':'4'}개 항목 형식을 확인해 주세요. 구분자는 ---- 입니다.`);return;
+        errors.push(`${i+1}번째 줄: ${email?'4·5·6':'4'}개 항목 형식을 확인해 주세요. 구분자는 ---- 또는 | 입니다.`);return;
       }
       const username=p[0].toLowerCase();
       const no2fa=email && (p.length<6||/^(?:NO2FA|NONE|없음|미설정|미등록)$/i.test(p[4]));
@@ -9630,8 +9738,8 @@ body{background:radial-gradient(ellipse at 50% 5%,#f9fefa 0%,#eaf3ed 80%)!import
     const type=el('xa157-import-type')?.value;
     const guide=el('xa157-import-guide');
     if(guide)guide.textContent=isGeneral(type)
-      ? '일반 계정: 아이디----비밀번호----2FA----토큰 (4칸)'
-      : '이메일 계정: 4칸(ID/PW/메일/메일PW)=임시 2FA·내부식별값 자동 생성 / 5칸(+실제 토큰)=임시 조회코드 생성 / 6칸(+실제 2FA+토큰)=정상 등록. 실제 2FA가 없으면 6칸의 2FA 자리에 NO2FA 입력 가능. 임시 코드는 X 로그인 인증에 사용할 수 없습니다.';
+      ? '일반 계정: 아이디----비밀번호----2FA----토큰 (4칸, | 구분자도 가능)'
+      : '이메일 계정: ---- 또는 | 구분 가능. 4칸(ID/PW/메일/메일PW)=임시 2FA·내부식별값 자동 생성 / 5칸(+실제 토큰)=임시 조회코드 생성 / 6칸(+실제 2FA+토큰)=정상 등록. 실제 2FA가 없으면 6칸의 2FA 자리에 NO2FA 입력 가능. 임시 코드는 X 로그인 인증에 사용할 수 없습니다.';
     const {list,errors,no2faCount,autoTokenCount}=inspect(),status=el('xa157-import-status'),submit=el('xa157-import-submit');
     if(status){status.classList.toggle('error',!!errors.length);status.textContent=errors.length
       ? `입력 ${list.length}개 · 형식 오류 ${errors.length}개\n${errors.slice(0,4).join('\n')}`
@@ -9640,9 +9748,15 @@ body{background:radial-gradient(ellipse at 50% 5%,#f9fefa 0%,#eaf3ed 80%)!import
   };
   window.xa157OpenImport=function(){
     if(el('admin-console-modal')?.classList.contains('hidden'))return;
-    el('xa157-import-overlay')?.classList.remove('hidden');window.xa157PreviewImport();el('xa157-import-lines')?.focus();
+    importReturnFocus=document.activeElement;
+    el('xa157-import-overlay')?.classList.remove('hidden');window.xa157PreviewImport();el('xa157-import-lines')?.focus({preventScroll:true});
   };
-  window.xa157CloseImport=function(){if(!saving)el('xa157-import-overlay')?.classList.add('hidden');};
+  window.xa157CloseImport=function(){
+    if(saving)return;
+    el('xa157-import-overlay')?.classList.add('hidden');
+    if(importReturnFocus?.isConnected)importReturnFocus.focus({preventScroll:true});
+    importReturnFocus=null;
+  };
   window.xa157SubmitImport=async function(){
     if(saving)return;
     const {type,list,errors,no2faCount,autoTokenCount}=inspect();if(!list.length||errors.length)return;
@@ -9678,6 +9792,48 @@ body{background:radial-gradient(ellipse at 50% 5%,#f9fefa 0%,#eaf3ed 80%)!import
       if(status){status.textContent='등록 실패 · '+help;status.classList.add('error');}
     }
   };
+  // v286 read-only preview: never render passwords, email address, secrets, or tokens.
+  function xa286PreviewImport(){
+    const textarea=el('xa157-import-lines');
+    const raw=String(textarea?.value||'');
+    const items=raw.split(/\r?\n/).map((value,i)=>({value:value.trim(),number:i+1})).filter(x=>x.value);
+    const email=!isGeneral(el('xa157-import-type')?.value);
+    const {errors}=inspect();
+    const total=el('xa286-count-total'),valid=el('xa286-count-valid'),errorCount=el('xa286-count-errors'),list=el('xa286-import-rows');
+    const issues=new Map();
+    for(const issue of errors){const match=/^(\d+)번째 줄:/.exec(issue);if(match){const k=Number(match[1]);issues.set(k,[...(issues.get(k)||[]),issue.replace(/^\d+번째 줄:\s*/, '')]);}}
+    const badIndexes=new Set();
+    items.forEach((item,i)=>{
+      const divider=item.value.includes('----')?'----':item.value.includes('|')?'|':null;
+      const fields=divider?item.value.split(divider).map(x=>x.trim()):[];
+      const correct=email?[4,5,6]:[4];
+      if(!correct.includes(fields.length)||fields.some(x=>!x))badIndexes.add(i);
+      if(issues.has(i+1))badIndexes.add(i);
+    });
+    if(total)total.textContent=String(items.length);
+    if(valid)valid.textContent=String(Math.max(0,items.length-badIndexes.size));
+    if(errorCount)errorCount.textContent=String(badIndexes.size||(!items.length?0:errors.length));
+    if(!list)return;
+    list.replaceChildren();
+    if(!items.length){list.textContent='계정 정보를 붙여넣으면 줄별로 검사합니다.';return;}
+    const max=30;
+    items.slice(0,max).forEach((item,i)=>{
+      const divider=item.value.includes('----')?'----':item.value.includes('|')?'|':null;
+      const fields=divider?item.value.split(divider):[];
+      const isBad=badIndexes.has(i);
+      const row=document.createElement('div');row.className='xa286-preview-row'+(isBad?' is-error':'');
+      const idText=String(fields[0]||'').trim().replace(/[^A-Za-z0-9_]/g,'').slice(0,15);
+      const left=document.createElement('span');left.textContent=`${item.number}줄 · ${idText?'@'+idText:'형식 확인'} · ${divider==='|'?'|':divider==='----'?'----':'구분자 없음'} · ${fields.length}칸`;
+      const right=document.createElement('strong');right.textContent=isBad?'확인 필요':'형식 확인';
+      row.append(left,right);
+      if(isBad&&issues.has(i+1)){const note=document.createElement('small');note.textContent=issues.get(i+1).slice(0,2).join(' · ');row.append(note);}
+      list.append(row);
+    });
+    if(items.length>max){const remainder=document.createElement('p');remainder.textContent=`나머지 ${items.length-max}개 항목은 입력 검사를 수행하며 목록에서 생략합니다.`;list.append(remainder);}
+  }
+  // Integrate the new preview without replacing the existing validation / RPC import.
+  const xa286OriginalPreview=window.xa157PreviewImport;
+  window.xa157PreviewImport=function(){xa286OriginalPreview();xa286PreviewImport();};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!el('xa157-import-overlay')?.classList.contains('hidden')){e.stopImmediatePropagation();window.xa157CloseImport();}},true);
 })();
 </script>
@@ -11883,7 +12039,13 @@ function xa262SyncNav(screenId) {
 function xa262Navigate(screenId) {
   showScreen(screenId);
   try {
-    document.getElementById('main-card')?.scrollIntoView({behavior:'auto',block:'start'});
+    const card=document.getElementById('main-card');
+    if (window.innerWidth > 768) {
+      card?.scrollIntoView({behavior:'auto',block:'start'});
+    } else if(card && card.getBoundingClientRect().top < -12) {
+      // Only correct an off-screen header; leave centered mobile screens centered.
+      window.scrollTo({top:Math.max(0,window.scrollY+card.getBoundingClientRect().top-12),behavior:'auto'});
+    }
   } catch (_) {}
 }
 xa262SyncNav(document.getElementById('main-card')?.dataset.currentScreen || 'step-price');
@@ -12303,6 +12465,129 @@ xa262SyncNav(document.getElementById('main-card')?.dataset.currentScreen || 'ste
 /* Buyer display only. Never remove data used by server-side mailbox lookup. */
 #email-inbox-modal .xa250-hotmail-note {display:none!important}
 </style>
+<style id="xa284-mobile-centered-layout">
+/* v284: presentation/placement ONLY. Do not alter colors, copy, mail routing,
+   inventory, orders, privacy, or existing modal open/close handlers. */
+@media (max-width:768px){
+  /* Short pages sit vertically centered; long pages grow naturally and scroll. */
+  html{min-height:100%!important;scroll-padding-top:12px}
+  body{
+    display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;
+    min-height:100vh!important;min-height:100dvh!important;
+    height:auto!important;
+    padding:max(12px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+            max(12px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left))!important;
+  }
+  body > .main-shell{
+    flex:0 0 auto!important;align-self:center!important;
+    width:min(100%,540px)!important;
+    margin:auto!important;
+  }
+  /* Always center popups in the viewport, regardless of document scroll. */
+  #email-inbox-modal:not(.hidden),
+  #xa-inbox-viewer:not(.hidden),
+  #admin-login-modal:not(.hidden),
+  #agreement-modal:not(.hidden),
+  #admin-console-modal:not(.hidden),
+  #xa157-import-overlay:not(.hidden),
+  #xa81-detail-backdrop:not(.hidden),
+  #xa-admin-confirm-overlay:not(.hidden),
+  #xa159-chat-guide:not(.hidden),
+  #xa214-mfa-modal:not(.hidden){
+    position:fixed!important;
+    inset:0!important;
+    align-items:center!important;justify-content:center!important;
+    box-sizing:border-box!important;
+    padding:max(12px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom))!important;
+    overscroll-behavior:contain!important;
+  }
+  #agreement-modal:not(.hidden){display:flex!important;}
+  /* Compact dialogs remain comfortably centered. Tall dialogs scroll INSIDE. */
+  #email-inbox-modal .email-notice-v46,
+  #admin-login-modal .xa-modal-panel,
+  #xa214-mfa-modal .xa214-mfa-card,
+  #xa159-chat-guide .xa159-chat-panel,
+  #xa157-import-overlay .xa157-import-dialog{
+    max-height:calc(100dvh - 32px)!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+  }
+  #xa-inbox-viewer .xa-inbox-window{
+    min-height:0!important;
+    max-height:calc(100dvh - 32px)!important;
+    overflow:hidden!important;
+  }
+  #xa-inbox-viewer .xa-inbox-content{
+    min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+  }
+  #xa81-detail-backdrop .xa81-detail-dialog{
+    min-height:0!important;max-height:calc(100dvh - 32px)!important;
+    overflow:hidden!important;
+  }
+  #xa81-detail-backdrop .xa81-detail-content{
+    min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+  }
+  #agreement-modal .xa55-agreement-shell{
+    min-height:0!important;max-height:min(90dvh,800px)!important;
+    margin:0 auto!important;overflow:hidden!important;
+  }
+  #agreement-modal .xa55-agreement-scroll{min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;}
+  #admin-console-modal .xa62-shell{
+    min-height:0!important;
+    height:min(90dvh,780px)!important;
+    max-height:calc(100dvh - 28px)!important;
+    margin:0 auto!important;
+    overflow:hidden!important;
+  }
+  #admin-console-modal .xa62-scroll{min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;}
+  #xa179-sold-modal .xa179-dialog{max-height:calc(100dvh - 32px)!important;}
+  #xa235-required-notice .xa235-dialog{max-height:calc(100dvh - 32px)!important;}
+}
+/* On a short visible viewport (e.g. keyboard open), keep input reachable. */
+@media (max-width:768px) and (max-height:520px){
+  #email-inbox-modal:not(.hidden),
+  #xa-inbox-viewer:not(.hidden),
+  #admin-login-modal:not(.hidden),
+  #agreement-modal:not(.hidden),
+  #xa157-import-overlay:not(.hidden),
+  #xa81-detail-backdrop:not(.hidden),
+  #xa214-mfa-modal:not(.hidden){align-items:flex-start!important;overflow-y:auto!important;}
+  #admin-console-modal .xa62-shell{height:calc(100dvh - 24px)!important;}
+}
+</style>
+<style id="xa285-mobile-stability-and-maintenance">
+/* v285: scoped stability improvements. Old colors/layout, one-line stock toolbar
+   and all buyer/Supabase code paths are preserved. */
+#xa81-detail-backdrop .xa285-maintenance{
+  display:grid;gap:8px;padding:12px;margin-top:12px;
+  border:1px solid #dce8df;border-radius:12px;background:#f7faf8;color:#365747;
+}
+#xa81-detail-backdrop .xa285-maintenance strong{font-size:12px;font-weight:850;color:#295a44}
+#xa81-detail-backdrop .xa285-maintenance p{font-size:10px;line-height:1.65;margin:0;color:#647e6d}
+#xa81-detail-backdrop button.xa285-delete-button{
+  display:block;width:100%;min-height:42px;border:1px solid #dbc8bc;border-radius:10px;
+  background:#fffaf6;color:#80533d;font-size:11px;font-weight:850;cursor:pointer;
+}
+#xa81-detail-backdrop button.xa285-delete-button:disabled{opacity:.55;cursor:wait}
+#xa81-detail-backdrop button.xa285-delete-button:focus-visible{outline:2px solid #8e826a;outline-offset:2px}
+@media(max-width:768px){
+  #admin-console-modal .xa62-scroll,
+  #xa81-detail-backdrop .xa81-detail-content,
+  #xa-inbox-viewer .xa-inbox-content,
+  #xa157-import-overlay .xa157-import-body{scrollbar-gutter:stable;overscroll-behavior:contain}
+  #admin-console-modal .xa62-stockcard,
+  #xa81-detail-backdrop .xa81-detail-dialog,
+  #xa157-import-overlay .xa157-import-dialog{min-width:0;max-width:100%}
+  #xa157-import-overlay input:focus,
+  #xa157-import-overlay textarea:focus,
+  #admin-console-modal input:focus{scroll-margin-block:28px}
+  #xa81-detail-backdrop .xa285-maintenance{margin-bottom:max(8px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+  #xa81-detail-backdrop .xa81-detail-dialog{animation:none!important}
+}
+</style>
 </body>
 </html>
-<!-- v270: verified admin-session diagnostics and unified UnlimitMail routing -->
+<!-- v285: mobile layout stability + protected admin unsold-stock deletion -->
