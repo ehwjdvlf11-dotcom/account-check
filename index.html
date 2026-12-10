@@ -2258,13 +2258,16 @@ html.xa289-kakao .xa289-kakao-open-fallback a{color:#176a4e;text-decoration:unde
       <button class="xa55-close" onclick="closeAgreementModal()" type="button" aria-label="닫기">×</button>
     </div>
     <div class="xa55-agreement-scroll" id="xa64-terms-scroll" onscroll="updateAgreementReadProgress()" tabindex="0" aria-label="주문 조건 스크롤 영역">
-      <div class="xa55-summary" aria-label="주문 정보">
+      <details class="xa300-order-details" aria-label="주문 정보 접기 또는 펼치기">
+        <summary>주문 정보 확인 <span aria-hidden="true">⌄</span></summary>
+        <div class="xa55-summary" aria-label="주문 정보">
         <div class="xa55-summary-top">
           <div><small>선택한 상품</small><strong id="modal-order-summary">일반 계정 · 15,000원</strong></div>
           <div><small>결제수단</small><strong id="modal-pay-summary">카카오페이 익명 송금</strong></div>
         </div>
         <div class="xa55-summary-bottom"><span>최종 결제 금액</span><strong id="modal-total-summary">15,000원</strong></div>
-      </div>
+        </div>
+      </details>
       <div class="xa55-section-title"><span>이용약관</span></div>
       <div class="xa-terms-box xa55-terms-list" aria-label="필수 거래조건 네 항목">
 <article class="xa-terms-item xa55-term-card">
@@ -11768,16 +11771,24 @@ function xa234ChooseProduct(card) {
 </section>
 
 <script id="xa235-required-notice-gate">
-/* On each new browser tab/session, show the notice before purchase. Preserve pending orders on re-entry. */
+/* Remember the one-time suspension notice acknowledgement in this browser/origin.
+   Network IP is NOT used: shared/mobile IPs are not a reliable customer identity.
+   Keep each new order's separate purchase-terms consent mandatory. */
 (()=>{
   'use strict';
-  const KEY='xa235_suspension_ack_v1';
+  const KEY='xa235_suspension_ack_v2';
+  const LEGACY_KEY='xa235_suspension_ack_v1';
   const overlay=document.getElementById('xa235-required-notice');
   const check=document.getElementById('xa235-notice-check');
   const go=document.getElementById('xa235-notice-continue');
   if(!overlay||!check||!go)return;
   let accepted=false;
-  try{accepted=sessionStorage.getItem(KEY)==='confirmed'}catch(_){accepted=false}
+  try{
+    accepted=localStorage.getItem(KEY)==='confirmed'||sessionStorage.getItem(LEGACY_KEY)==='confirmed';
+    if(accepted)localStorage.setItem(KEY,'confirmed');
+  }catch(_){
+    try{accepted=sessionStorage.getItem(LEGACY_KEY)==='confirmed'}catch(_){accepted=false}
+  }
   function show(){
     if(accepted)return;
     overlay.hidden=false;
@@ -11799,7 +11810,8 @@ function xa234ChooseProduct(card) {
   go.addEventListener('click',()=>{
     if(!check.checked)return;
     accepted=true;
-    try{sessionStorage.setItem(KEY,'confirmed')}catch(_){}
+    try{localStorage.setItem(KEY,'confirmed')}
+    catch(_){try{sessionStorage.setItem(LEGACY_KEY,'confirmed')}catch(__){}}
     hide();
     document.querySelector('#step-price .xa234-item[role="button"]')?.focus({preventScroll:true});
   });
@@ -13284,6 +13296,90 @@ xa262SyncNav(document.getElementById('main-card')?.dataset.currentScreen || 'ste
   #main-card #step-price #summary-total-price{font-size:21px!important;}
 }
 </style>
+
+<style id="xa300-terms-focused-mobile">
+/* v300: Purchase agreement readability; existing forest/white palette unchanged.
+   Native details disclosure keeps original order/total IDs accessible to existing scripts. */
+#agreement-modal .xa300-order-details{
+  border:1px solid #dfeae3;border-radius:10px;background:#f7fbf8;
+  margin:0 0 9px!important;overflow:hidden;
+}
+#agreement-modal .xa300-order-details>summary{
+  cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;
+  font-size:11px;font-weight:850;color:#2d624c;padding:7px 11px;
+  min-height:32px;user-select:none;
+}
+#agreement-modal .xa300-order-details>summary::-webkit-details-marker{display:none}
+#agreement-modal .xa300-order-details>summary>span{font-size:16px;line-height:1;transition:transform .16s}
+#agreement-modal .xa300-order-details[open]>summary>span{transform:rotate(180deg)}
+#agreement-modal .xa300-order-details .xa55-summary{margin:0!important;border:0!important;border-top:1px solid #dfeae3!important;border-radius:0!important}
+#agreement-modal .xa300-order-details:focus-within{outline-offset:2px}
+@media(max-width:768px){
+  #agreement-modal:not(.hidden){
+    padding:max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom))!important;
+    align-items:center!important;justify-content:center!important;
+  }
+  #agreement-modal .xa55-agreement-shell{
+    width:100%!important;max-width:540px!important;
+    height:calc(100dvh - 12px)!important;
+    max-height:calc(100dvh - 12px)!important;
+    min-height:0!important;margin:auto!important;
+    display:flex!important;flex-direction:column!important;
+    border-radius:14px!important;overflow:hidden!important;
+  }
+  #agreement-modal .xa55-agreement-head{
+    flex:0 0 auto!important;align-items:center!important;
+    min-height:48px!important;padding:9px 12px!important;
+  }
+  #agreement-modal .xa55-kicker{display:none!important}
+  #agreement-modal .xa55-agreement-heading h4{
+    margin:0!important;font-size:17px!important;line-height:1.25!important;
+  }
+  #agreement-modal .xa55-close{width:32px!important;height:32px!important;min-width:32px!important}
+  #agreement-modal .xa55-agreement-scroll{
+    flex:1 1 0!important;min-height:0!important;max-height:none!important;
+    overflow-y:auto!important;overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch;
+    padding:10px 10px 16px!important;
+  }
+  #agreement-modal .xa55-section-title{display:none!important}
+  #agreement-modal .xa55-terms-list{gap:8px!important}
+  #agreement-modal .xa55-term-card{padding:11px 10px!important;gap:9px!important}
+  #agreement-modal .xa55-term-card strong{font-size:12.5px!important;line-height:1.4!important}
+  #agreement-modal .xa55-term-card p{font-size:11.8px!important;line-height:1.63!important}
+  #agreement-modal .xa55-agreement-footer{
+    flex:0 0 auto!important;padding:7px 10px max(9px,env(safe-area-inset-bottom))!important;
+  }
+  #agreement-modal .xa64-read-status{
+    margin:0 0 6px!important;padding:4px 7px!important;
+    font-size:9.8px!important;line-height:1.25!important;border-radius:7px!important;
+  }
+  #agreement-modal .xa55-agree{
+    margin:0 0 7px!important;padding:7px 9px!important;
+    gap:7px!important;min-height:0!important;align-items:flex-start!important;
+  }
+  #agreement-modal .xa55-agree input{flex:0 0 18px!important;width:18px!important;height:18px!important;margin:1px 0 0!important}
+  #agreement-modal .xa55-agree span{font-size:10.6px!important;line-height:1.4!important}
+  #agreement-modal .xa55-actions{gap:8px!important}
+  #agreement-modal .xa55-actions button{min-height:44px!important;font-size:11.4px!important}
+  #agreement-modal .xa55-bottom-caption{display:none!important}
+  html.xa289-kakao #agreement-modal .xa55-agreement-shell{
+    height:calc(var(--xa289-visible-height,100dvh) - 20px)!important;
+    max-height:calc(var(--xa289-visible-height,100dvh) - 20px)!important;
+  }
+}
+@media(max-width:340px){
+  #agreement-modal .xa55-agreement-scroll{padding:8px 8px 12px!important}
+  #agreement-modal .xa55-agree span{font-size:10.2px!important}
+  #agreement-modal .xa55-term-card p{font-size:11.4px!important}
+}
+@media(max-height:540px) and (max-width:768px){
+  #agreement-modal .xa55-agreement-shell{height:calc(100dvh - 8px)!important;max-height:calc(100dvh - 8px)!important}
+  #agreement-modal .xa55-agreement-head{min-height:39px!important;padding:5px 10px!important}
+  #agreement-modal .xa55-agreement-footer{padding:5px 8px 7px!important}
+}
+</style>
+
 </body>
 </html>
 <!-- v285: mobile layout stability + protected admin unsold-stock deletion -->
