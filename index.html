@@ -1840,35 +1840,47 @@ html.xa289-kakao .xa289-kakao-open-fallback a{color:#176a4e;text-decoration:unde
     </svg>
   </button>
 </div><div class="xa-product-grid xa234-list" aria-label="상품 선택">
-  <!-- 일반 계정: 상품·수량·결제 정보는 처음부터 모두 표시되며 선택 시 주문 버튼이 활성화됩니다. -->
   <div class="product-card x-inner xa234-item" role="button" tabindex="0" aria-pressed="false"
-       aria-label="일반 계정, 15,000원, 이메일 정보 미제공, 상품 선택" data-xa-kind="general"
+       aria-label="일반 계정, 15,000원, 기본 계정 상품, 계정 즉시 사용 가능, 이메일 변경 및 인증 서비스 미포함" data-xa-kind="general"
        onclick="xa234ChooseProduct(this)"
        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();xa234ChooseProduct(this)}">
-    <span class="xa234-leading" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/></svg></span>
-    <div class="xa234-copy">
-      <div class="xa234-head"><strong class="product-name">일반 계정</strong><span class="product-badge">기본형</span></div>
-      <p class="xa234-benefit">X 계정 ID와 비밀번호가 제공되는 기본형 계정입니다.</p>
-      <p class="xa234-note">이메일 정보 미제공 · 이메일 인증 및 복구에 제한이 있을 수 있습니다.</p>
+    <div class="xa298-identity">
+      <span class="xa234-leading" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/></svg></span>
+      <div class="xa298-ident-text">
+        <div class="xa234-head"><strong class="product-name">일반 계정</strong></div>
+        <p class="xa296-subtitle">기본 계정 상품</p>
+      </div>
+      <span class="xa296-radio" aria-hidden="true"></span>
+    </div>
+    <div class="xa296-features">
+      <div class="xa296-feature"><span class="xa296-mark">✓</span><span>계정 즉시 사용 가능</span></div>
+      <div class="xa296-feature is-negative"><span class="xa296-mark">×</span><span>이메일 변경·인증 서비스 미포함</span></div>
     </div>
     <div class="xa234-trailing">
       <strong class="product-price">15,000<small>원</small></strong>
+      
       <span class="xa234-selected-hint" aria-hidden="true">✓ 선택됨</span>
     </div>
   </div>
-  <!-- 이메일 계정: 기존 판매가 20,000원으로 구매 선택을 복원합니다. -->
   <div class="product-card x-inner xa234-item" role="button" tabindex="0" aria-pressed="false"
-       aria-label="이메일 계정, 20,000원, 이메일 변경 가능, 상품 선택" data-xa-kind="email"
+       aria-label="이메일 계정, 20,000원, 이메일 관리 가능 상품, 계정 즉시 사용 가능, 이메일 변경 및 인증 지원" data-xa-kind="email"
        onclick="xa234ChooseProduct(this)"
        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();xa234ChooseProduct(this)}">
-    <span class="xa234-leading" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
-    <div class="xa234-copy">
-      <div class="xa234-head"><strong class="product-name">이메일 계정</strong><span class="product-badge alt">이메일 관리형</span></div>
-      <p class="xa234-benefit">X 계정과 연결된 이메일 정보를 함께 제공합니다.</p>
-      <p class="xa234-note">인증 메일 확인 가능 · 본인 소유 이메일로 변경하여 관리할 수 있습니다.</p>
+    <div class="xa298-identity">
+      <span class="xa234-leading" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
+      <div class="xa298-ident-text">
+        <div class="xa234-head"><strong class="product-name">이메일 계정</strong></div>
+        <p class="xa296-subtitle">이메일 관리 가능 상품</p>
+      </div>
+      <span class="xa296-radio" aria-hidden="true"></span>
+    </div>
+    <div class="xa296-features">
+      <div class="xa296-feature"><span class="xa296-mark">✓</span><span>계정 즉시 사용 가능</span></div>
+      <div class="xa296-feature"><span class="xa296-mark">✓</span><span>이메일 변경·인증 지원</span></div>
     </div>
     <div class="xa234-trailing">
       <strong class="product-price">20,000<small>원</small></strong>
+      <span class="product-badge alt">추천</span>
       <span class="xa234-selected-hint" aria-hidden="true">✓ 선택됨</span>
     </div>
   </div>
@@ -12883,6 +12895,395 @@ xa262SyncNav(document.getElementById('main-card')?.dataset.currentScreen || 'ste
 @media(max-width:360px){@media(prefers-reduced-motion:reduce){</style>
 
 
+
+<style id="xa296-verified-option-two">
+/* Product cards only. Existing v290 white/green palette and all application logic remain unchanged.
+   This is intentionally placed LAST, after all legacy layout overrides. */
+#main-card #step-price .xa-product-grid.xa234-list {
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;margin-top:10px!important;align-items:stretch!important;min-width:0!important;
+}
+#main-card #step-price .product-card.xa234-item {
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  grid-template-columns:none!important;column-gap:0!important;row-gap:0!important;
+  min-width:0!important;min-height:0!important;height:auto!important;
+  padding:12px 11px 11px!important;border-radius:14px!important;
+  background:#fff!important;border:1px solid #dce8e0!important;
+  color:#193a30!important;box-shadow:none!important;transform:none!important;
+  justify-content:flex-start!important;text-align:left!important;overflow:hidden!important;
+}
+#main-card #step-price .product-card.xa234-item.selected {
+  border:1.5px solid #168a6d!important;
+  background:linear-gradient(160deg,#f0fff6,#fff 82%)!important;
+  box-shadow:0 0 0 2px rgba(41,143,98,.08)!important;
+}
+#main-card #step-price .product-card.xa234-item::before {display:none!important;}
+#main-card #step-price .xa296-card-top {
+  display:flex!important;flex-direction:row!important;align-items:flex-start!important;
+  justify-content:space-between!important;width:100%!important;min-height:33px!important;
+}
+#main-card #step-price .xa234-item .xa234-leading {
+  display:grid!important;place-items:center!important;width:33px!important;height:33px!important;
+  flex:0 0 33px!important;min-width:33px!important;min-height:33px!important;
+  margin:0!important;align-self:flex-start!important;opacity:1!important;
+  border-radius:9px!important;border:1px solid #d7e8dd!important;
+  background:#edf7f1!important;color:#197657!important;
+}
+#main-card #step-price .xa234-item .xa234-leading svg{width:18px!important;height:18px!important;}
+#main-card #step-price .xa296-radio {
+  display:grid!important;place-items:center!important;width:19px!important;height:19px!important;
+  min-width:19px!important;min-height:19px!important;flex:0 0 19px!important;
+  border-radius:50%!important;border:1.8px solid #aabfb3!important;background:#fff!important;
+  color:#fff!important;box-sizing:border-box!important;font-size:12px!important;line-height:1!important;
+}
+#main-card #step-price .xa234-item.selected .xa296-radio {
+  border-color:#168a6d!important;background:#168a6d!important;
+}
+#main-card #step-price .xa234-item.selected .xa296-radio::after {content:"✓"!important;font-weight:900!important;}
+#main-card #step-price .xa234-item .xa234-copy {
+  display:flex!important;flex-direction:column!important;gap:0!important;
+  flex:1 1 auto!important;justify-content:flex-start!important;min-width:0!important;width:100%!important;
+  margin:9px 0 0!important;padding:0!important;
+}
+#main-card #step-price .xa234-item .xa234-head {
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:3px 5px!important;
+  min-height:0!important;margin:0!important;padding:0!important;
+}
+#main-card #step-price .xa234-item .product-name {
+  display:block!important;font-size:14px!important;line-height:1.2!important;
+  font-weight:900!important;white-space:normal!important;letter-spacing:-.035em!important;
+  color:#183d31!important;margin:0!important;padding:0!important;
+}
+#main-card #step-price .xa234-item .product-name::before {display:none!important;content:none!important;}
+#main-card #step-price .xa234-item .product-badge.alt {
+  display:inline-flex!important;align-items:center!important;width:auto!important;max-width:100%!important;
+  margin:0!important;padding:3px 5px!important;white-space:nowrap!important;
+  border-radius:6px!important;background:#e7f5ec!important;border:1px solid #cbe5d5!important;
+  color:#16815d!important;font-size:8px!important;font-weight:850!important;letter-spacing:0!important;
+}
+#main-card #step-price .xa234-item .xa296-subtitle {
+  display:block!important;margin:4px 0 0!important;padding:0!important;
+  color:#6c8075!important;font-size:10.6px!important;line-height:1.35!important;
+  font-weight:600!important;white-space:normal!important;word-break:keep-all!important;
+}
+#main-card #step-price .xa234-item .xa296-features {
+  display:flex!important;flex-direction:column!important;gap:5px!important;
+  padding:8px 0 6px!important;margin-top:9px!important;
+  border-top:1px solid #e2ebe6!important;min-width:0!important;
+}
+#main-card #step-price .xa234-item .xa296-feature {
+  display:grid!important;grid-template-columns:12px minmax(0,1fr)!important;column-gap:4px!important;
+  align-items:start!important;min-width:0!important;
+  color:#285443!important;font-size:10.7px!important;line-height:1.3!important;
+  font-weight:650!important;word-break:keep-all!important;overflow-wrap:break-word!important;
+}
+#main-card #step-price .xa234-item .xa296-feature.is-negative{color:#66796e!important;}
+#main-card #step-price .xa234-item .xa296-mark {
+  display:block!important;align-self:start!important;color:#168a6d!important;
+  font-weight:900!important;font-size:12px!important;line-height:1.12!important;
+}
+#main-card #step-price .xa234-item .xa296-feature.is-negative .xa296-mark{color:#869e92!important;}
+#main-card #step-price .xa234-item .xa234-trailing {
+  display:flex!important;flex-direction:row!important;justify-content:flex-start!important;
+  align-items:center!important;align-self:stretch!important;gap:0!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  margin-top:auto!important;padding:8px 0 0!important;border-top:1px solid #e2ebe6!important;
+  white-space:nowrap!important;
+}
+#main-card #step-price .xa234-item .product-price {
+  display:inline-flex!important;justify-content:flex-start!important;align-items:baseline!important;
+  width:auto!important;max-width:100%!important;min-width:0!important;
+  color:#183d31!important;font-size:18px!important;font-weight:900!important;
+  line-height:1.15!important;letter-spacing:-.045em!important;
+  padding:0!important;margin:0!important;flex:0 1 auto!important;
+}
+#main-card #step-price .xa234-item .product-price::before {content:none!important;display:none!important;}
+#main-card #step-price .xa234-item .product-price small {
+  color:inherit!important;font-size:inherit!important;line-height:inherit!important;
+  font-weight:inherit!important;margin:0!important;letter-spacing:inherit!important;
+}
+#main-card #step-price .xa234-item .xa234-selected-hint{display:none!important;}
+@media(max-width:370px){
+  #main-card #step-price .xa-product-grid.xa234-list{gap:7px!important;}
+  #main-card #step-price .product-card.xa234-item{padding:10px 9px 9px!important;}
+  #main-card #step-price .xa234-item .product-name{font-size:12.8px!important;}
+  #main-card #step-price .xa234-item .product-badge.alt{font-size:7.3px!important;padding:2px 4px!important;}
+  #main-card #step-price .xa234-item .xa296-subtitle{font-size:9.9px!important;}
+  #main-card #step-price .xa234-item .xa296-feature{font-size:9.8px!important;grid-template-columns:10px minmax(0,1fr)!important;column-gap:3px!important;}
+  #main-card #step-price .xa234-item .xa296-mark{font-size:11px!important;}
+  #main-card #step-price .xa234-item .product-price{font-size:16px!important;}
+  #main-card #step-price .xa234-item .xa234-leading{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;flex-basis:30px!important;}
+}
+</style>
+
+<style id="xa297-tighter-cards">
+/* Compact two-column horizontal-rectangle cards. Keep the existing site's green/white palette. */
+#main-card #step-price .xa-product-grid.xa234-list {
+  gap:8px!important;
+  margin-top:8px!important;
+}
+#main-card #step-price .product-card.xa234-item {
+  min-height:0!important;
+  height:auto!important;
+  padding:8px 9px 8px!important;
+  border-radius:12px!important;
+  overflow:hidden!important;
+}
+#main-card #step-price .xa296-card-top {min-height:24px!important;height:24px!important;}
+#main-card #step-price .xa234-item .xa234-leading {
+  width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;
+  flex:0 0 24px!important;border-radius:7px!important;
+}
+#main-card #step-price .xa234-item .xa234-leading svg {width:14px!important;height:14px!important;}
+#main-card #step-price .xa296-radio {
+  width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;
+  flex-basis:18px!important;font-size:11px!important;
+}
+#main-card #step-price .xa234-item .xa234-copy {margin:5px 0 0!important;gap:0!important;}
+#main-card #step-price .xa234-item .xa234-head {gap:2px 4px!important;}
+#main-card #step-price .xa234-item .product-name {
+  font-size:13px!important;line-height:1.18!important;letter-spacing:-.035em!important;
+}
+#main-card #step-price .xa234-item .product-badge.alt {
+  padding:2px 4px!important;font-size:7.5px!important;line-height:1.15!important;border-radius:5px!important;
+}
+#main-card #step-price .xa234-item .xa296-subtitle {
+  margin:2px 0 0!important;font-size:10px!important;line-height:1.2!important;
+}
+#main-card #step-price .xa234-item .xa296-features {
+  gap:3px!important;padding:5px 0 4px!important;margin-top:6px!important;
+}
+#main-card #step-price .xa234-item .xa296-feature {
+  grid-template-columns:10px minmax(0,1fr)!important;
+  column-gap:3px!important;
+  font-size:9.65px!important;line-height:1.23!important;
+}
+#main-card #step-price .xa234-item .xa296-mark {font-size:11px!important;line-height:1.1!important;}
+#main-card #step-price .xa234-item .xa234-trailing {
+  padding:5px 0 0!important;
+  margin-top:auto!important;
+}
+#main-card #step-price .xa234-item .product-price {font-size:16.2px!important;line-height:1.12!important;}
+@media (max-width:370px) {
+  #main-card #step-price .xa-product-grid.xa234-list{gap:6px!important;}
+  #main-card #step-price .product-card.xa234-item{padding:7px 7px 7px!important;}
+  #main-card #step-price .xa234-item .product-name{font-size:12px!important;}
+  #main-card #step-price .xa234-item .product-badge.alt{font-size:7px!important;padding:2px 3px!important;}
+  #main-card #step-price .xa234-item .xa296-subtitle{font-size:9.3px!important;}
+  #main-card #step-price .xa234-item .xa296-feature{font-size:9.05px!important;}
+  #main-card #step-price .xa234-item .product-price{font-size:15px!important;}
+}
+</style>
+
+<style id="xa298-premium-compact">
+/* v298: buyer product-card visual layout only. Leave theme, payment/order/admin/session scripts intact. */
+#main-card #step-price .xa-product-grid.xa234-list {
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;
+}
+#main-card #step-price .product-card.xa234-item {
+  padding:11px 10px 10px!important;
+  border-radius:13px!important;
+  min-height:0!important;
+  height:auto!important;
+  gap:0!important;
+  background:#fff!important;
+  border:1px solid #dce8e0!important;
+  box-shadow:0 2px 8px rgba(21,78,47,.035)!important;
+}
+#main-card #step-price .product-card.xa234-item.selected {
+  background:linear-gradient(145deg,#f2fbf5,#fff 87%)!important;
+  border-color:#168a6d!important;
+  box-shadow:0 0 0 1px rgba(41,143,98,.1),0 4px 14px rgba(21,78,47,.055)!important;
+}
+#main-card #step-price .xa298-identity {
+  display:grid!important;
+  grid-template-columns:28px minmax(0,1fr) 16px!important;
+  align-items:center!important;
+  column-gap:6px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:31px!important;
+}
+#main-card #step-price .xa298-identity .xa234-leading {
+  display:grid!important;place-items:center!important;
+  width:28px!important;height:28px!important;
+  min-width:28px!important;min-height:28px!important;
+  flex:0 0 28px!important;margin:0!important;
+  border:1px solid #d7e8dd!important;
+  background:#edf7f1!important;color:#197657!important;
+  border-radius:8px!important;
+}
+#main-card #step-price .xa298-identity .xa234-leading svg{width:16px!important;height:16px!important;}
+#main-card #step-price .xa298-ident-text {
+  display:flex!important;flex-direction:column!important;min-width:0!important;
+  justify-content:center!important;gap:2px!important;
+}
+#main-card #step-price .xa298-ident-text .xa234-head {
+  display:flex!important;align-items:center!important;min-width:0!important;margin:0!important;padding:0!important;
+}
+#main-card #step-price .xa298-ident-text .product-name {
+  font-size:12.7px!important;line-height:1.16!important;font-weight:900!important;
+  letter-spacing:-.055em!important;color:#183d31!important;
+  margin:0!important;padding:0!important;white-space:nowrap!important;
+}
+#main-card #step-price .xa298-ident-text .xa296-subtitle {
+  margin:0!important;padding:0!important;
+  font-size:9.15px!important;line-height:1.23!important;
+  font-weight:600!important;color:#6c8075!important;
+  white-space:normal!important;word-break:keep-all!important;
+}
+#main-card #step-price .xa298-identity .xa296-radio {
+  width:16px!important;height:16px!important;
+  min-width:16px!important;min-height:16px!important;
+  flex-basis:16px!important;font-size:10px!important;
+  align-self:start!important;margin-top:1px!important;
+}
+#main-card #step-price .xa234-item .xa296-features {
+  display:flex!important;flex-direction:column!important;
+  gap:3px!important;
+  margin-top:8px!important;
+  padding:7px 0 6px!important;
+  border-top:1px solid #e4eee7!important;
+}
+#main-card #step-price .xa234-item .xa296-feature {
+  display:grid!important;grid-template-columns:10px minmax(0,1fr)!important;
+  column-gap:4px!important;line-height:1.2!important;
+  font-size:9.15px!important;font-weight:700!important;
+  min-width:0!important;overflow-wrap:anywhere!important;word-break:keep-all!important;
+}
+#main-card #step-price .xa234-item .xa296-mark{font-size:10px!important;line-height:1.15!important;}
+#main-card #step-price .xa234-item .xa234-trailing {
+  display:flex!important;flex-direction:row!important;justify-content:space-between!important;
+  align-items:center!important;min-height:0!important;
+  gap:3px!important;padding:7px 0 0!important;margin-top:auto!important;
+  border-top:1px solid #e4eee7!important;
+}
+#main-card #step-price .xa234-item .product-price {
+  font-size:17.2px!important;line-height:1.13!important;
+  letter-spacing:-.05em!important;font-weight:900!important;
+  min-width:0!important;white-space:nowrap!important;
+}
+#main-card #step-price .xa234-trailing .product-badge.alt {
+  display:inline-flex!important;width:auto!important;max-width:none!important;
+  flex:0 0 auto!important;align-items:center!important;
+  margin:0!important;padding:3px 5px!important;
+  font-size:8px!important;font-weight:850!important;line-height:1!important;
+  border-radius:5px!important;letter-spacing:0!important;
+  background:#e7f5ec!important;border:1px solid #cbe5d5!important;color:#16815d!important;
+}
+@media(max-width:370px){
+  #main-card #step-price .xa-product-grid.xa234-list{gap:6px!important;}
+  #main-card #step-price .product-card.xa234-item{padding:9px 7px 8px!important;}
+  #main-card #step-price .xa298-identity{grid-template-columns:25px minmax(0,1fr) 15px!important;column-gap:4px!important;min-height:30px!important;}
+  #main-card #step-price .xa298-identity .xa234-leading{width:25px!important;height:25px!important;min-width:25px!important;min-height:25px!important;flex-basis:25px!important;}
+  #main-card #step-price .xa298-identity .xa234-leading svg{width:14px!important;height:14px!important;}
+  #main-card #step-price .xa298-ident-text .product-name{font-size:11.9px!important;}
+  #main-card #step-price .xa298-ident-text .xa296-subtitle{font-size:8.8px!important;}
+  #main-card #step-price .xa234-item .xa296-feature{font-size:8.8px!important;grid-template-columns:9px minmax(0,1fr)!important;column-gap:3px!important;}
+  #main-card #step-price .xa234-item .product-price{font-size:15.2px!important;}
+  #main-card #step-price .xa234-trailing .product-badge.alt{font-size:7px!important;padding:2px 3px!important;}
+}
+</style>
+
+<style id="xa299-mobile-readability-touch">
+/* v299: buyer purchase page only; visual refinement, no data/order logic edits. */
+@media (max-width: 600px) {
+  /* Preserve both side-by-side compact cards and existing forest palette. */
+  #main-card #step-price .xa-product-grid.xa234-list {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  #main-card #step-price .xa298-ident-text .xa296-subtitle {
+    font-size:10.3px!important;line-height:1.27!important;
+  }
+  #main-card #step-price .xa234-item .xa296-feature {
+    font-size:10.4px!important;line-height:1.28!important;
+  }
+  #main-card #step-price .xa234-item .xa296-mark {
+    font-size:11px!important;line-height:1.18!important;
+  }
+  #main-card #step-price .xa234-item .xa296-features {
+    gap:3px!important;padding:7px 0 7px!important;
+  }
+  #main-card #step-price .xa234-item .xa234-trailing {
+    padding-top:8px!important;
+  }
+  /* A touch target can be large without a bulky-looking button. */
+  #main-card #step-price .xa87-qty {
+    min-height:51px!important;padding:4px 9px!important;
+    gap:6px!important;
+  }
+  #main-card #step-price .xa87-qty-copy strong {
+    font-size:12px!important;line-height:1.25!important;
+  }
+  #main-card #step-price .xa87-qty-copy small {
+    font-size:10px!important;line-height:1.3!important;
+  }
+  #main-card #step-price .xa87-counter {
+    height:44px!important;min-height:44px!important;
+    padding:1px!important;gap:2px!important;
+    flex-shrink:0!important;
+  }
+  #main-card #step-price .xa87-counter button {
+    width:40px!important;height:40px!important;
+    min-width:40px!important;min-height:40px!important;
+    flex:0 0 40px!important;
+    display:grid!important;place-items:center!important;
+    background:transparent!important;border:0!important;
+    box-shadow:none!important;
+    position:relative!important;isolation:isolate!important;
+    font-size:18px!important;touch-action:manipulation!important;
+  }
+  #main-card #step-price .xa87-counter button::before {
+    content:""!important;
+    position:absolute!important;inset:5px!important;z-index:-1!important;
+    border:1px solid #d7e9dd!important;
+    border-radius:8px!important;background:#fff!important;
+  }
+  #main-card #step-price .xa87-counter button:disabled::before {
+    opacity:.6!important;
+  }
+  #main-card #step-price .xa87-counter output {
+    min-width:23px!important;font-size:15px!important;
+  }
+  /* Easier-to-hit payment choice; existing availability and pricing remain. */
+  #main-card #step-price .payment-chip {
+    min-height:46px!important;
+    padding-top:7px!important;padding-bottom:7px!important;
+    touch-action:manipulation!important;
+  }
+  /* Readable amount with near-identical vertical footprint. */
+  #main-card #step-price .xa-merged-summary {
+    padding:10px 12px!important;
+    gap:8px!important;
+  }
+  #main-card #step-price .xa-merged-summary-breakdown {
+    font-size:10px!important;
+  }
+  #main-card #step-price .xa-merged-summary-right small {
+    font-size:10px!important;
+  }
+  #main-card #step-price #summary-total-price {
+    font-size:24px!important;line-height:1.1!important;
+  }
+  #main-card #step-price #btn-to-payment {
+    min-height:48px!important;
+    touch-action:manipulation!important;
+  }
+}
+@media(max-width:370px){
+  #main-card #step-price .xa298-ident-text .xa296-subtitle {
+    font-size:9.6px!important;line-height:1.27!important;
+  }
+  #main-card #step-price .xa234-item .xa296-feature {
+    font-size:9.75px!important;line-height:1.27!important;
+  }
+  #main-card #step-price .xa234-item .xa296-mark{font-size:10px!important;}
+  #main-card #step-price .xa87-qty-copy small{font-size:9.5px!important;}
+  #main-card #step-price .xa-merged-summary{padding:9px 10px!important;}
+  #main-card #step-price #summary-total-price{font-size:21px!important;}
+}
+</style>
 </body>
 </html>
 <!-- v285: mobile layout stability + protected admin unsold-stock deletion -->
