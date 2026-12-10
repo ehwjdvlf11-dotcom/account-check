@@ -13380,6 +13380,180 @@ xa262SyncNav(document.getElementById('main-card')?.dataset.currentScreen || 'ste
 }
 </style>
 
+
+<!-- v301: ONLY admin modal layout. Existing database, inventory, approval,
+     payment, order persistence, buyer and mailbox code are unchanged. -->
+<style id="xa301-admin-space">
+/* Give the account list nearly the whole available viewport. */
+#admin-console-modal.xa62-backdrop:not(.hidden) {
+  padding:3px!important;
+  overflow:hidden!important;
+}
+#admin-console-modal .xa62-shell {
+  display:flex!important;
+  flex-direction:column!important;
+  width:min(calc(100vw - 6px),680px)!important;
+  max-width:680px!important;
+  height:calc(var(--xa258-vv-height,100dvh) - 6px)!important;
+  max-height:calc(var(--xa258-vv-height,100dvh) - 6px)!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  border-radius:12px!important;
+}
+/* Single compact admin title line; preserve security and refresh actions. */
+#admin-console-modal .xa62-header {
+  flex:0 0 auto!important;
+  display:flex!important;align-items:center!important;
+  padding:5px 8px!important;
+  min-height:38px!important;
+  gap:6px!important;
+}
+#admin-console-modal .xa62-kicker,
+#admin-console-modal .xa62-subtitle {display:none!important;}
+#admin-console-modal .xa62-head-title {min-width:0!important;}
+#admin-console-modal .xa112-title-row {gap:5px!important;flex-wrap:nowrap!important;}
+#admin-console-modal .xa112-title-row h3 {
+  margin:0!important;font-size:14px!important;line-height:1.25!important;
+  white-space:nowrap!important;letter-spacing:-.035em!important;
+}
+#admin-console-modal #xa112-admin-day-counter {
+  font-size:8.5px!important;padding:2px 4px!important;
+  white-space:nowrap!important;flex:none!important;
+}
+#admin-console-modal .xa62-head-actions {gap:3px!important;flex:0 0 auto!important;}
+#admin-console-modal .xa62-head-actions .xa62-icon-btn {
+  min-width:29px!important;width:29px!important;height:29px!important;
+  min-height:29px!important;padding:5px!important;border-radius:8px!important;
+}
+#admin-console-modal .xa62-head-actions .xa62-icon-btn svg {width:15px!important;height:15px!important;}
+/* Existing KPIs were hidden in v218; keep that state, not a second row. */
+#admin-console-modal .xa62-kpis {display:none!important;}
+#admin-console-modal .xa108-overview {
+  flex:0 0 auto!important;
+  min-height:0!important;height:auto!important;
+  padding:4px 8px!important;margin:1px 7px 3px!important;
+  border-radius:8px!important;
+  font-size:9px!important;line-height:1.25!important;
+}
+/* Icons and labels side-by-side, no 2-line oversized tabs. */
+#admin-console-modal .xa62-tabbar {
+  flex:0 0 auto!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  padding:1px 6px 3px!important;gap:4px!important;
+  min-height:0!important;overflow:visible!important;
+}
+#admin-console-modal .xa62-tabbar>button {
+  display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:center!important;
+  min-width:0!important;
+  height:35px!important;min-height:35px!important;max-height:35px!important;
+  gap:4px!important;padding:4px 3px!important;
+  font-size:10.2px!important;line-height:1.12!important;
+  white-space:nowrap!important;overflow:hidden!important;
+  border-radius:8px!important;
+}
+#admin-console-modal .xa62-tabbar .xa72-admin-icon {
+  width:14px!important;height:14px!important;flex:0 0 14px!important;
+  display:grid!important;place-items:center!important;
+}
+#admin-console-modal .xa62-tabbar .xa72-admin-icon svg {width:14px!important;height:14px!important;}
+#admin-console-modal .xa286-console-help {display:none!important;}
+/* Search / stock add / type filter still on one row. */
+#admin-console-modal .xa62-toolbar {
+  flex:0 0 auto!important;
+  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;
+  min-height:0!important;gap:5px!important;padding:3px 7px 5px!important;
+}
+#admin-console-modal .xa62-searchbox {
+  flex:1 1 auto!important;width:auto!important;min-width:0!important;
+  min-height:34px!important;height:34px!important;
+}
+#admin-console-modal .xa62-searchbox input {
+  height:34px!important;min-height:34px!important;
+  font-size:16px!important; /* avoid iOS input-focus zoom */
+  line-height:1.2!important;
+}
+#admin-console-modal #xa157-open-stock-import {
+  min-height:34px!important;height:34px!important;
+  padding:0 8px!important;font-size:10px!important;
+  white-space:nowrap!important;
+}
+#admin-console-modal #xa62-stock-filter,
+#admin-console-modal #xa108-period {
+  min-height:34px!important;height:34px!important;
+  flex:0 0 88px!important;width:88px!important;max-width:88px!important;
+  padding:0 5px!important;font-size:10px!important;
+}
+/* Only this element scrolls. Keep order/stock/detail controls intact. */
+#admin-console-modal .xa62-scroll {
+  flex:1 1 0!important;height:auto!important;min-height:0!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch;
+  padding:0 7px max(12px,env(safe-area-inset-bottom))!important;
+  scroll-padding-block-end:14vh!important;
+}
+#admin-console-modal .xa62-view {gap:5px!important;min-height:0!important;}
+#admin-console-modal .xa62-view.hidden {display:none!important;}
+/* Status and problem checks: collapsed single-line summaries, click to expand. */
+#admin-console-modal .xa121-panel.xa211-status-panel {
+  margin:0!important;box-shadow:none!important;border-radius:9px!important;
+}
+#admin-console-modal .xa211-status-summary {
+  min-height:32px!important;padding:5px 7px!important;gap:4px!important;
+  line-height:1.2!important;
+}
+#admin-console-modal .xa211-status-name {gap:4px!important;}
+#admin-console-modal .xa211-status-name>strong {font-size:10.2px!important;}
+#admin-console-modal .xa211-status-name>small {font-size:8.3px!important;}
+#admin-console-modal .xa211-status-counts {font-size:8.7px!important;gap:2px!important;}
+#admin-console-modal .xa211-status-counts>b {font-size:10px!important;}
+#admin-console-modal .xa211-status-name>svg,
+#admin-console-modal .xa211-status-chevron {width:13px!important;height:13px!important;}
+#admin-console-modal #xa123-audit {margin:0!important;box-shadow:none!important;border-radius:9px!important;}
+#admin-console-modal #xa123-audit>summary {
+  min-height:32px!important;padding:5px 7px!important;gap:4px!important;
+  font-size:9.5px!important;line-height:1.2!important;
+}
+#admin-console-modal #xa123-audit>summary strong {font-size:10px!important;}
+#admin-console-modal #xa123-audit>summary span {font-size:8.5px!important;}
+/* Three stock totals take a single slim line instead of large tiles. */
+#admin-console-modal .xa108-stock-summary {
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:4px!important;margin:0!important;
+}
+#admin-console-modal .xa108-stock-summary>span {
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex-wrap:wrap!important;gap:2px!important;
+  min-height:27px!important;padding:3px 2px!important;
+  border-radius:8px!important;font-size:9px!important;line-height:1.2!important;
+}
+#admin-console-modal .xa108-stock-summary>span b {font-size:12px!important;}
+/* Footer retained for backend/coverage status, but without wasting height. */
+#admin-console-modal .xa62-footer {
+  flex:0 0 auto!important;
+  min-height:16px!important;padding:2px 8px max(3px,env(safe-area-inset-bottom))!important;
+  font-size:8.3px!important;line-height:1.2!important;
+  gap:4px!important;
+}
+/* Do not sacrifice touch targets of approval, restore, exclude or stock actions. */
+@media(max-width:380px){
+  #admin-console-modal .xa62-tabbar>button {font-size:9.1px!important;gap:2px!important;padding:3px 1px!important;}
+  #admin-console-modal .xa62-tabbar .xa72-admin-icon{width:12px!important;height:12px!important;flex-basis:12px!important;}
+  #admin-console-modal .xa62-tabbar .xa72-admin-icon svg{width:12px!important;height:12px!important;}
+  #admin-console-modal .xa112-title-row h3{font-size:12.5px!important;}
+  #admin-console-modal .xa62-head-actions .xa62-icon-btn{width:27px!important;min-width:27px!important;height:27px!important;min-height:27px!important;}
+  #admin-console-modal #xa62-stock-filter{flex-basis:75px!important;width:75px!important;max-width:75px!important;}
+  #admin-console-modal #xa157-open-stock-import{padding-inline:6px!important;font-size:9.4px!important;}
+  #admin-console-modal .xa108-stock-summary>span{font-size:8.5px!important;}
+  #admin-console-modal .xa211-status-counts{font-size:8.3px!important;}
+}
+@media(min-width:700px){
+  #admin-console-modal .xa62-shell{width:min(94vw,680px)!important;height:calc(var(--xa258-vv-height,100dvh) - 16px)!important;max-height:calc(var(--xa258-vv-height,100dvh) - 16px)!important;}
+  #admin-console-modal .xa62-scroll{padding-inline:12px!important;}
+}
+</style>
+
 </body>
 </html>
 <!-- v285: mobile layout stability + protected admin unsold-stock deletion -->
