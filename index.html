@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 
 <html lang="ko">
+<!-- X ACCOUNT v290: Kakao WebView recovery-link + safe order restoration + adaptive polling + mobile controls, preserving v289 pricing/mail/backend. -->
+<!-- X ACCOUNT v287: refined buyer product cards, checkout hierarchy, shared mobile spacing; retains v286 admin workflows. -->
 <!-- X ACCOUNT v285: mobile stability, safe unsold-stock deletion, and supplier pipe-format import. -->
 <!-- X ACCOUNT v284: mobile-centered layout, previous v281 buyer mail notice and handling kept. -->
 <!-- X ACCOUNT v281: buyer mail pre-open notice restored; unverified OTP wording simplified. -->
@@ -9,12 +11,17 @@
 <!-- X ACCOUNT v256: buyer mail search-key handling patch. -->
 <!-- X ACCOUNT v71: unified pearl & forest compact mobile UI, established server functions retained. -->
 <head>
-<meta name="x-account-build" content="v285-mobile-stable-safe-stock-delete">
+<meta name="x-account-build" content="v290-kakao-order-rescue">
 <meta name="x-account-version" content="v188-price-old-order-recovery" />
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>X ACCOUNT |</title>
 <meta content="#eff6f0" name="theme-color"/>
+<script id="xa289-kakao-head-detection">
+/* Detect KakaoTalk in-app browser early to avoid initial layout flashes. */
+try { if (/KAKAOTALK/i.test(navigator.userAgent)) document.documentElement.classList.add('xa289-kakao'); } catch (_) {}
+</script>
+
 <meta content="" name="description"/>
 <!-- Tailwind CSS CDN -->
 <script src="https://cdn.tailwindcss.com"></script>
@@ -1606,6 +1613,167 @@ body.xa235-notice-open{overflow:hidden!important}
 #xa157-import-overlay .xa286-preview-rows>p{margin:8px 3px;font-size:10px;opacity:.8}
 @media(max-width:480px){#xa157-import-overlay .xa157-import-dialog{width:calc(100vw - 24px)!important;max-height:calc(100dvh - 28px)!important;overflow:auto!important;overscroll-behavior:contain}#admin-console-modal .xa286-console-help{font-size:9.5px}}
 </style>
+
+<style id="xa287-consistent-design">
+/* v287: cosmetic only. Core admin, checkout, inventory, and mail workflows preserved. */
+#main-card #step-price .xa-product-grid.xa234-list{gap:10px!important}
+#main-card #step-price .product-card.xa234-item{
+  grid-template-columns:33px minmax(0,1fr) auto!important;
+  min-height:112px!important;
+  padding:13px 12px!important;
+  border-radius:15px!important;
+  column-gap:10px!important;
+  transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease!important;
+}
+#main-card #step-price .product-card.xa234-item:focus-visible{
+  outline:2px solid #409877!important;outline-offset:2px!important
+}
+#main-card #step-price .product-card.xa234-item.selected{
+  box-shadow:0 0 0 1px rgba(51,144,109,.26),0 7px 22px rgba(23,87,61,.08)!important
+}
+#main-card #step-price .xa234-leading{width:33px!important;height:33px!important;border-radius:11px!important}
+#main-card #step-price .xa234-copy{gap:4px!important;justify-content:center!important}
+#main-card #step-price .xa234-head{display:flex!important;align-items:center!important;gap:5px!important;flex-wrap:wrap!important}
+#main-card #step-price .xa234-item .product-name{
+  margin:0!important;font-size:14px!important;line-height:1.35!important;letter-spacing:-.03em!important;
+  white-space:normal!important
+}
+#main-card #step-price .xa234-item .product-badge{
+  font-size:9px!important;letter-spacing:-.02em!important;white-space:nowrap!important;
+  border-radius:6px!important;padding:3px 5px!important
+}
+#main-card #step-price .xa234-item .xa234-benefit{
+  font-size:11px!important;line-height:1.48!important;font-weight:650!important
+}
+#main-card #step-price .xa234-item .xa234-note{
+  font-size:10.7px!important;line-height:1.47!important;letter-spacing:-.015em!important
+}
+#main-card #step-price .xa234-item .xa234-trailing{min-width:78px!important;max-width:84px!important;gap:5px!important}
+#main-card #step-price .xa234-item .product-price{
+  font-size:18.4px!important;line-height:1.15!important;padding:0!important;margin:0!important;
+  font-variant-numeric:tabular-nums!important
+}
+#main-card #step-price .xa234-item .product-price small{font-size:9.5px!important}
+#main-card #step-price .xa-merged-pane{border-radius:16px!important}
+#main-card #step-price .xa-merged-pane-head{margin-bottom:11px!important}
+#main-card #step-price .xa87-qty{border-radius:12px!important}
+#main-card #step-price .xa-merged-summary{border-radius:14px!important}
+#main-card #step-price .xa-merged-summary-right strong{font-variant-numeric:tabular-nums}
+#main-card #step-price #btn-to-payment{border-radius:12px!important;min-height:48px!important;font-weight:800!important}
+#main-card #step-price #btn-to-payment:focus-visible{outline:2px solid #317b60!important;outline-offset:2px!important}
+/* Result screen: a consistent hierarchy, not more panels. */
+#main-card #step-query .xa-query-progress,#main-card #step-result .xa-result-head{border-radius:14px}
+#main-card #step-result .xa-result-head{gap:10px}
+#main-card #step-result .result-field{border-radius:12px!important}
+#main-card #step-result .copy-btn{border-radius:9px!important}
+/* Email confirmation popup: centered and scrollable when short viewport. */
+#email-inbox-modal:not(.hidden){padding:16px!important;align-items:center!important;justify-content:center!important}
+#email-inbox-modal .email-notice-v46{max-height:min(86dvh,740px);overflow-y:auto;overscroll-behavior:contain;border-radius:17px}
+/* Admin: same features, fewer competing visual accents. */
+#admin-console-modal .xa62-shell{border-radius:17px!important}
+#admin-console-modal .xa62-toolbar{gap:7px!important}
+#admin-console-modal .xa62-searchbox{border-radius:11px!important}
+#admin-console-modal .xa62-icon-btn{border-radius:10px!important}
+#admin-console-modal #xa118-build-tag{display:none!important}
+#xa157-import-overlay .xa157-import-dialog{border-radius:17px!important}
+#xa157-import-overlay :is(input,textarea,select):focus-visible{outline:2px solid #449e80;outline-offset:1px}
+/* Build labels are internal, not part of the purchase funnel. */
+#main-card #site-footnote [data-xa-build]{display:none!important}
+@media(max-width:420px){
+  #main-card #step-price .product-card.xa234-item{padding:12px 10px!important;grid-template-columns:30px minmax(0,1fr) 73px!important;column-gap:8px!important;min-height:110px!important}
+  #main-card #step-price .xa234-leading{width:30px!important;height:30px!important}
+  #main-card #step-price .xa234-item .product-name{font-size:13.4px!important}
+  #main-card #step-price .xa234-item .product-badge{font-size:8px!important}
+  #main-card #step-price .xa234-item .xa234-benefit{font-size:10.5px!important}
+  #main-card #step-price .xa234-item .xa234-note{font-size:10.3px!important}
+  #main-card #step-price .xa234-item .xa234-trailing{min-width:73px!important;max-width:73px!important}
+  #main-card #step-price .xa234-item .product-price{font-size:16.8px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #main-card #step-price .product-card.xa234-item{transition:none!important}
+}
+</style>
+
+
+<style id="xa289-kakao-and-compact-mobile">
+/* v289: Only layout and WebView ergonomics. No pricing, credentials, mail,
+   approval, inventory or Supabase business logic is modified. */
+.xa289-kakao-resume[hidden],.xa289-kakao-open-fallback[hidden]{display:none!important}
+html.xa289-kakao .xa289-kakao-resume{
+  display:flex;gap:8px;align-items:center;justify-content:space-between;
+  padding:9px 10px;margin:1px 0 12px;border-radius:10px;
+  border:1px solid #d5e5d8;background:#f4f9f5;color:#466454;
+  font-size:11px;line-height:1.5;letter-spacing:-.02em;
+}
+html.xa289-kakao .xa289-kakao-resume-copy{flex:1;min-width:0;overflow-wrap:anywhere}
+html.xa289-kakao .xa289-kakao-resume button{
+  flex:0 0 auto;min-height:33px;max-width:126px;
+  padding:6px 9px;border-radius:8px;background:#236b50;color:#fff;
+  font-size:11px;font-weight:800;touch-action:manipulation;
+}
+html.xa289-kakao .xa289-kakao-resume button[hidden]{display:none!important}
+html.xa289-kakao .xa289-kakao-open-fallback{display:block;color:#637d6b;font-size:11px;line-height:1.6}
+html.xa289-kakao .xa289-kakao-open-fallback a{color:#176a4e;text-decoration:underline;font-weight:750}
+@media(max-width:768px){
+  /* Real visual viewport accounts for shrinking KakaoTalk chrome/keyboard. */
+  html.xa289-kakao body{
+    min-height:var(--xa289-visible-height,100dvh)!important;
+    width:100%!important;max-width:100%!important;
+    padding-top:max(11px,env(safe-area-inset-top))!important;
+    padding-bottom:max(11px,env(safe-area-inset-bottom))!important;
+    overflow-x:clip!important;
+  }
+  html.xa289-kakao body>.main-shell{
+    width:min(100%,520px)!important;min-width:0!important;
+    margin:auto!important;align-self:center!important;
+  }
+  html.xa289-kakao.xa289-keyboard body{justify-content:flex-start!important;}
+  html.xa289-kakao #main-card{max-width:100%!important;box-sizing:border-box!important}
+  html.xa289-kakao :is(#email-inbox-modal,#xa-inbox-viewer,#admin-login-modal,
+       #agreement-modal,#admin-console-modal,#xa157-import-overlay,
+       #xa81-detail-backdrop,#xa-admin-confirm-overlay,#xa159-chat-guide,
+       #xa214-mfa-modal,#xa179-sold-modal,#xa235-required-notice):not(.hidden){
+    position:fixed!important;left:0!important;right:0!important;bottom:auto!important;
+    top:var(--xa289-viewport-top,0px)!important;
+    height:var(--xa289-visible-height,100dvh)!important;
+    max-height:none!important;box-sizing:border-box!important;
+    padding:max(10px,env(safe-area-inset-top)) 9px max(10px,env(safe-area-inset-bottom))!important;
+    align-items:center!important;justify-content:center!important;
+    overflow-y:auto!important;overscroll-behavior:contain!important;
+  }
+  html.xa289-kakao :is(#xa159-chat-guide .xa159-chat-panel,
+       #email-inbox-modal .email-notice-v46,#xa-inbox-viewer .xa-inbox-window,
+       #xa157-import-overlay .xa157-import-dialog,
+       #xa81-detail-backdrop .xa81-detail-dialog){
+    max-height:calc(var(--xa289-visible-height,100dvh) - 24px)!important;
+  }
+  html.xa289-kakao #admin-console-modal .xa62-shell{
+    height:min(calc(var(--xa289-visible-height,100dvh) - 22px),790px)!important;
+    max-height:calc(var(--xa289-visible-height,100dvh) - 22px)!important;
+  }
+  html.xa289-kakao.xa289-keyboard :is(#admin-login-modal,#email-inbox-modal,
+       #xa157-import-overlay,#xa159-chat-guide):not(.hidden){align-items:flex-start!important}
+  /* Compact admin appearance: keep the existing one-row stock actions. */
+  #admin-console-modal .xa62-header{padding:10px 12px 8px!important}
+  #admin-console-modal .xa62-kpis{padding:7px 11px!important;gap:6px!important}
+  #admin-console-modal .xa62-kpi{min-height:40px!important;padding:6px 7px!important}
+  #admin-console-modal .xa62-tabbar{gap:3px!important;padding:4px 8px!important}
+  #admin-console-modal .xa62-tabbar>button{min-height:38px!important;padding:7px 2px!important;font-size:10px!important;line-height:1.2!important}
+  #admin-console-modal .xa62-toolbar{gap:5px!important;padding:6px 8px!important}
+  #admin-console-modal #xa157-open-stock-import{min-height:34px!important;padding:6px 8px!important;font-size:10.5px!important;border-radius:8px!important}
+  #admin-console-modal .xa286-console-help{margin:2px 10px 4px!important;font-size:9px!important}
+  #admin-console-modal .xa62-footer{padding:6px 10px!important;font-size:9px!important}
+  #admin-console-modal .xa62-scroll{min-height:0!important;overscroll-behavior:contain!important}
+  #admin-console-modal .xa268-stockcard{padding:9px!important}
+  /* Existing mini-actions remain 29px one-line; no additional big action row. */
+}
+@media(max-width:360px){
+  html.xa289-kakao .xa289-kakao-resume{gap:6px;padding:8px}
+  #admin-console-modal .xa62-tabbar>button{font-size:9px!important}
+  #admin-console-modal .xa62-kpis{gap:4px!important;padding:6px 8px!important}
+}
+</style>
+
 </head>
 <body>
 <div aria-hidden="true" class="ambient-bg">
@@ -1652,9 +1820,11 @@ body.xa235-notice-open{overflow:hidden!important}
 <div class="xa-rule"></div>
 <!-- 1. 가격표 및 주문 생성 화면 (step-price) -->
 <section class="xa-screen xa-merged-screen" id="step-price">
-
-  
-  <div class="xa-merged-grid xa151-purchase-layout">
+<div class="xa289-kakao-resume" id="xa289-kakao-resume" role="status" aria-live="polite" hidden>
+  <span class="xa289-kakao-resume-copy" id="xa289-kakao-resume-copy">카카오톡 안에서 주문 중에는 같은 브라우저 창을 이용해 주세요.</span>
+  <button type="button" id="xa289-resume-button" onclick="xa289ResumeOrder()" hidden>주문 내역 보기</button>
+</div>
+<div class="xa-merged-grid xa151-purchase-layout">
     <div class="xa-merged-pane"><div class="xa-merged-pane-head xa264-choice-head">
   <span class="xa264-heading-left"><span class="xa-mini-number">01</span><strong>상품 선택</strong></span>
   <button type="button" class="xa264-receipt-link" onclick="xa262Navigate('step-query')"
@@ -1672,14 +1842,14 @@ body.xa235-notice-open{overflow:hidden!important}
 </div><div class="xa-product-grid xa234-list" aria-label="상품 선택">
   <!-- 일반 계정: 상품·수량·결제 정보는 처음부터 모두 표시되며 선택 시 주문 버튼이 활성화됩니다. -->
   <div class="product-card x-inner xa234-item" role="button" tabindex="0" aria-pressed="false"
-       aria-label="X ID ONLY 일반 계정, 15,000원, 상품 선택"
+       aria-label="일반 계정, 15,000원, 이메일 정보 미제공, 상품 선택" data-xa-kind="general"
        onclick="xa234ChooseProduct(this)"
        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();xa234ChooseProduct(this)}">
     <span class="xa234-leading" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/></svg></span>
     <div class="xa234-copy">
-      <div class="xa234-head"><strong class="product-name">X ID ONLY</strong><span class="product-badge">일반 계정</span></div>
-      <p class="xa234-benefit"><b>지급</b> ID · PW <span aria-hidden="true">·</span> 이메일 미제공</p>
-      <p class="xa234-note">이메일 인증 시 잠금 해제가 어려울 수 있습니다.</p>
+      <div class="xa234-head"><strong class="product-name">일반 계정</strong><span class="product-badge">기본형</span></div>
+      <p class="xa234-benefit">X 계정 ID와 비밀번호가 제공되는 기본형 계정입니다.</p>
+      <p class="xa234-note">이메일 정보 미제공 · 이메일 인증 및 복구에 제한이 있을 수 있습니다.</p>
     </div>
     <div class="xa234-trailing">
       <strong class="product-price">15,000<small>원</small></strong>
@@ -1688,14 +1858,14 @@ body.xa235-notice-open{overflow:hidden!important}
   </div>
   <!-- 이메일 계정: 기존 판매가 20,000원으로 구매 선택을 복원합니다. -->
   <div class="product-card x-inner xa234-item" role="button" tabindex="0" aria-pressed="false"
-       aria-label="X ID + MAIL 이메일 계정, 20,000원, 상품 선택"
+       aria-label="이메일 계정, 20,000원, 이메일 변경 가능, 상품 선택" data-xa-kind="email"
        onclick="xa234ChooseProduct(this)"
        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();xa234ChooseProduct(this)}">
     <span class="xa234-leading" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
     <div class="xa234-copy">
-      <div class="xa234-head"><strong class="product-name">X ID + MAIL</strong><span class="product-badge alt">이메일 계정</span></div>
-      <p class="xa234-benefit"><b>지급</b> ID · PW</p>
-      <p class="xa234-note">본인 이메일로 변경 가능한 계정입니다.</p>
+      <div class="xa234-head"><strong class="product-name">이메일 계정</strong><span class="product-badge alt">이메일 관리형</span></div>
+      <p class="xa234-benefit">X 계정과 연결된 이메일 정보를 함께 제공합니다.</p>
+      <p class="xa234-note">인증 메일 확인 가능 · 본인 소유 이메일로 변경하여 관리할 수 있습니다.</p>
     </div>
     <div class="xa234-trailing">
       <strong class="product-price">20,000<small>원</small></strong>
@@ -1723,7 +1893,7 @@ body.xa235-notice-open{overflow:hidden!important}
   <div class="xa-order-summary-card xa-merged-summary xa232-dependent" aria-live="polite">
     <div class="xa-merged-summary-left">
       
-      <div class="xa-merged-summary-choice"><b id="summary-prod-badge">X ID ONLY</b><span aria-hidden="true">·</span><b id="summary-pay-badge">카카오페이</b></div>
+      <div class="xa-merged-summary-choice"><b id="summary-prod-badge">일반 계정</b><span aria-hidden="true">·</span><b id="summary-pay-badge">카카오페이</b></div>
       <div class="xa-merged-summary-breakdown">상품 <b id="summary-base-price">15,000원</b><span aria-hidden="true">·</span>추가금 <b id="summary-payment-fee">0원</b></div>
     </div>
     <div class="xa-merged-summary-right"><small>최종 결제금액</small><strong id="summary-total-price">15,000원</strong></div>
@@ -2753,7 +2923,7 @@ function xa115NewToken(){
 }
 function xa115DraftFor(product,method,quantity){
   let draft=xa115MemoryDraft;
-  if(!draft){try{draft=JSON.parse(localStorage.getItem(XA115_DRAFT_KEY)||'null');}catch(_){}}
+  if(!draft){let raw='';try{raw=localStorage.getItem(XA115_DRAFT_KEY)||'';}catch(_){}if(!raw){try{raw=sessionStorage.getItem(XA115_DRAFT_KEY)||'';}catch(_){}}try{draft=JSON.parse(raw||'null');}catch(_){}}
   if(!(draft && xa82ValidToken(draft.token) && draft.product===product &&
        draft.method===method && draft.quantity===quantity &&
        (draft.expectedPrice===getTotalPrice() || draft.expectedPrice == null) &&
@@ -2762,9 +2932,10 @@ function xa115DraftFor(product,method,quantity){
   }
   xa115MemoryDraft=draft;
   try{localStorage.setItem(XA115_DRAFT_KEY,JSON.stringify(draft));}catch(_){}
+  try{sessionStorage.setItem(XA115_DRAFT_KEY,JSON.stringify(draft));}catch(_){}
   return draft;
 }
-function xa115ClearDraft(){xa115MemoryDraft=null;try{localStorage.removeItem(XA115_DRAFT_KEY);}catch(_){}}
+function xa115ClearDraft(){xa115MemoryDraft=null;try{localStorage.removeItem(XA115_DRAFT_KEY);}catch(_){}try{sessionStorage.removeItem(XA115_DRAFT_KEY);}catch(_){}}
 function xa115ExplainRpcError(err){
   if(['PGRST202','42883'].includes(String(err?.code||'')))return new Error('v115 서버 설정 SQL이 아직 설치되지 않았습니다. 신규 주문을 잠시 중단하고 관리자에게 문의해 주세요.');
   if(err?.message?.includes('RECEIPT_REUSE_MISMATCH'))return new Error('이전 주문 요청이 남아 있습니다. 화면을 새로고침한 뒤 관리자에게 문의해 주세요.');
@@ -3043,7 +3214,8 @@ async function xa82RestoreSaved() {
   } finally {xa83Restoring=false;}
 }
 function xa83RefreshOnReturn() {
-  if(currentActiveOrder?.order_no) xa82CheckOrderStatus();
+  
+  if(currentActiveOrder?.order_no) void xa82CheckOrderStatus();
   else void xa82RestoreSaved();
 }
 window.addEventListener('pageshow',xa83RefreshOnReturn);
@@ -3540,8 +3712,8 @@ function xa213DisplayType(value){ const type=String(value??'').trim(); return /^
 // v229: buyer-facing brand label only; preserve DB product_type and order logic.
 function xa229ProductLabel(value){
   const kind=String(value??'').trim().toLowerCase();
-  if(kind==='일반 계정'||kind==='비 이메일 계정'||kind==='비이메일 계정'||kind==='general')return 'X ID ONLY';
-  if(kind==='이메일 계정'||kind==='email')return 'X ID + MAIL';
+  if(kind==='일반 계정'||kind==='비 이메일 계정'||kind==='비이메일 계정'||kind==='general')return '일반 계정';
+  if(kind==='이메일 계정'||kind==='email')return '이메일 계정';
   return xa213DisplayType(value);
 }
 // 상품 선택
@@ -3678,7 +3850,7 @@ function showScreen(screenId) {
   }
   document.getElementById('main-card')?.setAttribute('data-current-screen',screenId);
   if (typeof xa262SyncNav === 'function') xa262SyncNav(screenId);
-  if (screenId === 'step-price' && waitPollingTimer) clearInterval(waitPollingTimer);
+  if (screenId === 'step-price' && waitPollingTimer){clearInterval(waitPollingTimer);waitPollingTimer=null;}
 }
 
 // v115: order numbers are now generated exclusively by the server RPC.
@@ -3699,6 +3871,9 @@ function getKstString() {
 // 주문 접수 후 대기화면으로 이동 (팝업은 바로 띄우지 않고 대기화면을 먼저 안내)
 async function createOrderAndShowWaiting() {
   if(window.xa235EnsureAck?.()!==true)return;
+  if(xa83Restoring){
+    alert('이전 주문을 확인 중입니다. 확인이 끝난 뒤 진행해 주세요.');return;
+  }
   if(isCreatingOrder)return;
   if(currentActiveOrder?.order_no){xa82RenderOrder(currentActiveOrder);return;}
   if (XA212_EMAIL_SOLD_OUT && selectedProduct === '이메일 계정') return;
@@ -3707,6 +3882,22 @@ async function createOrderAndShowWaiting() {
   if(submitBtn){submitBtn.disabled=true;submitBtn.dataset.originalText=submitBtn.innerHTML;submitBtn.innerText='안전하게 주문 접수 중…';}
   try{
     if(!supabaseClient)throw new Error('주문 서버에 연결할 수 없습니다.');
+    // v290: Never create a new payment request while a recoverable receipt exists.
+    // The server proves order ownership using the existing v115 receipt token.
+    const savedReceipt=await xa83GetPointerAsync();
+    if(savedReceipt && xa82ValidNo(savedReceipt.order_no) && xa82ValidToken(savedReceipt.receipt_token)){
+      let existingRow;
+      try { existingRow=await xa82ReadServer(savedReceipt); }
+      catch(_){
+        throw new Error('저장된 기존 주문의 상태를 확인하지 못했습니다. 중복 주문을 막기 위해 새 주문 생성을 중단합니다. 연결을 확인하고 다시 시도해 주세요.');
+      }
+      if(existingRow){
+        closeAgreementModal();
+        xa82RenderOrder(xa82MergeServer(savedReceipt,existingRow));
+        await xa82CheckOrderStatus();
+        return;
+      }
+    }
     const quantity=selectedQuantity;
     const draft=xa115DraftFor(selectedProduct,selectedPayment,quantity);
     const {data,error}=await supabaseClient.rpc('xa_create_order_v115',{
@@ -3884,10 +4075,16 @@ function isOrderExpired(createdAtStr, paymentMethod) {
 }
 
 // 실시간 승인 감지 (2.5초 간격 폴링 + 결제수단별 만료 체크)
+function xa290ShouldPoll(){
+  return !document.hidden && !!currentActiveOrder?.order_no &&
+    !document.getElementById('step-waiting')?.classList.contains('hidden');
+}
 function startWaitingPolling() {
-  if(waitPollingTimer) clearInterval(waitPollingTimer);
-  waitPollingTimer=setInterval(()=>{xa82CheckOrderStatus();},2500);
-  xa82CheckOrderStatus();
+  if(waitPollingTimer){clearInterval(waitPollingTimer);waitPollingTimer=null;}
+  // v290: only poll while the order-waiting screen is visible. Browser return
+  // invokes xa83RefreshOnReturn, so status refresh still happens immediately.
+  waitPollingTimer=setInterval(()=>{if(xa290ShouldPoll())void xa82CheckOrderStatus();},5000);
+  if(xa290ShouldPoll())void xa82CheckOrderStatus();
 }
 
 // v66: Show the original account-usage guide AFTER admin approval but BEFORE
@@ -9853,7 +10050,8 @@ body{background:radial-gradient(ellipse at 50% 5%,#f9fefa 0%,#eaf3ed 80%)!import
       <div class="xa159-chat-step"><span class="xa159-chat-index">03</span><div><b>발급 정보는 반드시 저장</b><p>발급된 계정 정보는 추가 지급되지 않으니 아이디·비밀번호·계정 조회코드(2FA)를 확인하고 개인적으로 보관해 주세요.</p></div></div>
     </div>
     <div class="xa159-copy-status" id="xa159-copy-status" role="status">확인하면 주문 문구를 복사하고 채팅방을 엽니다. 채팅 입력창에는 붙여넣기가 필요합니다.</div>
-    <div class="xa159-chat-footer"><p>이 페이지를 닫지 말고 돌아와 발급 상태를 확인해 주세요.</p><button type="button" id="xa159-guide-okay" onclick="xa161ConfirmAndOpenChat(this)"><span>확인하고 채팅 열기</span><i data-lucide="external-link" aria-hidden="true"></i></button></div>
+    <div class="xa159-chat-footer">
+<p class="xa289-kakao-open-fallback" hidden>채팅창이 열리지 않나요? <a href="https://open.kakao.com/o/sjPGWOFi" target="_blank" rel="noopener noreferrer">채팅방 직접 열기</a></p><p>이 페이지를 닫지 말고 돌아와 발급 상태를 확인해 주세요.</p><button type="button" id="xa159-guide-okay" onclick="xa161ConfirmAndOpenChat(this)"><span>확인하고 채팅 열기</span><i data-lucide="external-link" aria-hidden="true"></i></button></div>
   </div>
 </div>
 <style id="xa159-ui-repair">
@@ -11387,7 +11585,7 @@ font-weight:560!important;
 function xa234ChooseProduct(card) {
   if (!card || card.getAttribute('aria-disabled') === 'true' || card.classList.contains('xa212-soldout')) return;
   // Both products remain fully visible; selection only updates order type, total and checkout state.
-  const isMail=Boolean(card.querySelector('.product-name')?.textContent?.includes('X ID + MAIL'));
+  const isMail=card.dataset.xaKind==='email';
   selectProduct(card, isMail ? '이메일 계정' : '일반 계정', isMail ? '20,000 KRW' : '15,000 KRW');
   const checkout = document.getElementById('btn-to-payment');
   if (checkout) {
@@ -12588,6 +12786,103 @@ xa262SyncNav(document.getElementById('main-card')?.dataset.currentScreen || 'ste
   #xa81-detail-backdrop .xa81-detail-dialog{animation:none!important}
 }
 </style>
+
+<script id="xa289-kakao-resume-layout">
+(function(){
+ 'use strict';
+ const isKakao=document.documentElement.classList.contains('xa289-kakao');
+ if(!isKakao)return;
+ const doc=document.documentElement;
+ function adjustViewport(){
+   const view=window.visualViewport;
+   const height=Math.max(250,Math.round(view?.height||window.innerHeight));
+   const top=Math.max(0,Math.round(view?.offsetTop||0));
+   doc.style.setProperty('--xa289-visible-height',height+'px');
+   doc.style.setProperty('--xa289-viewport-top',top+'px');
+   doc.classList.toggle('xa289-keyboard',height<window.innerHeight-150);
+ }
+ let raf=0;
+ function scheduleViewport(){
+   if(raf)return;
+   raf=requestAnimationFrame(()=>{raf=0;adjustViewport();});
+ }
+ adjustViewport();
+ window.visualViewport?.addEventListener('resize',scheduleViewport,{passive:true});
+ window.visualViewport?.addEventListener('scroll',scheduleViewport,{passive:true});
+ window.addEventListener('resize',scheduleViewport,{passive:true});
+ function currentOrder(){
+   try { return typeof currentActiveOrder!=='undefined'&&currentActiveOrder&&xa82ValidNo(currentActiveOrder.order_no)?currentActiveOrder:null; }
+   catch(_){return null;}
+ }
+ function refreshResume(){
+   const note=document.getElementById('xa289-kakao-resume');
+   const copy=document.getElementById('xa289-kakao-resume-copy');
+   const button=document.getElementById('xa289-resume-button');
+   if(!note||!copy||!button)return;
+   note.hidden=false;
+   const order=currentOrder();
+   if(order){
+     copy.textContent='진행 중인 주문이 있습니다. 채팅 후에도 이 주문을 이어서 확인하세요.';
+     button.hidden=false;
+   }else{
+     copy.textContent='카카오톡 내부에서는 같은 브라우저 창에서 주문을 진행해 주세요.';
+     button.hidden=true;
+   }
+ }
+ window.xa289ResumeOrder=async function(){
+   const order=currentOrder();
+   if(order){
+     xa82RenderOrder(order);
+     await xa82CheckOrderStatus();
+   }else{
+     await xa82RestoreSaved();
+     const result=currentOrder();
+     if(result){xa82RenderOrder(result);return;}
+     const copy=document.getElementById('xa289-kakao-resume-copy');
+     if(copy)copy.textContent='저장된 주문이 없습니다. 채팅방에서 기존 주문번호를 관리자에게 알려 확인해 주세요.';
+   }
+   refreshResume();
+ };
+ function initialize(){
+   const note=document.getElementById('xa289-kakao-resume');
+   if(note)note.hidden=false;
+   const fallback=document.querySelector('.xa289-kakao-open-fallback');
+   if(fallback)fallback.hidden=false;
+   refreshResume();
+   const card=document.getElementById('main-card');
+   if(card){
+     const observer=new MutationObserver(refreshResume);
+     observer.observe(card,{attributes:true,attributeFilter:['data-current-screen']});
+   }
+   // Existing v83 restore runs on DOMContentLoaded; refresh after it populates the order.
+   setTimeout(refreshResume,200);
+   setTimeout(refreshResume,1100);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize,{once:true});
+ else initialize();
+ window.addEventListener('pageshow',()=>{scheduleViewport();setTimeout(refreshResume,180);});
+ window.addEventListener('focus',()=>setTimeout(refreshResume,180));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){scheduleViewport();setTimeout(refreshResume,180);}});
+})();
+</script>
+
+
+<style id="xa290-mobile-stability">
+/* v290: scoped tweaks only; product cards, brand palette, and mailbox logic untouched. */
+@media(max-width:768px){
+ html,body{overflow-x:clip}
+ #admin-console-modal .xa62-tabbar>button{min-height:40px!important}
+ #admin-console-modal .xa62-stockcard .xa62-actions.xa127-stock-actions>button{min-height:40px!important;padding:6px 3px!important;font-size:10px!important}
+ #admin-console-modal .xa62-order .xa62-actions>button{min-height:40px!important}
+ #admin-console-modal .xa62-toolbar button{min-height:38px!important}
+ #admin-console-modal .xa62-searchbox input{min-height:40px!important;font-size:16px!important}
+ #xa157-import-overlay :is(input,textarea),#admin-login-modal input{font-size:16px!important}
+ :is(#email-inbox-modal,#xa-inbox-viewer,#admin-login-modal,#agreement-modal,#admin-console-modal,
+ #xa157-import-overlay,#xa81-detail-backdrop,#xa159-chat-guide):not(.hidden){overscroll-behavior:contain}
+}
+@media(max-width:360px){@media(prefers-reduced-motion:reduce){</style>
+
+
 </body>
 </html>
 <!-- v285: mobile layout stability + protected admin unsold-stock deletion -->
