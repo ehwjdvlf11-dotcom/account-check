@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 
 <html lang="ko">
+<!-- X ACCOUNT v305: Real-mail preview UI; existing auth and mail backend unchanged. -->
+<!-- X ACCOUNT v306: UnlimitMail verified X mail preview; works with xa251-unlimitmail-code V306. -->
 <!-- X ACCOUNT v290: Kakao WebView recovery-link + safe order restoration + adaptive polling + mobile controls, preserving v289 pricing/mail/backend. -->
 <!-- X ACCOUNT v287: refined buyer product cards, checkout hierarchy, shared mobile spacing; retains v286 admin workflows. -->
 <!-- X ACCOUNT v285: mobile stability, safe unsold-stock deletion, and supplier pipe-format import. -->
@@ -1591,6 +1593,22 @@ body.xa235-notice-open{overflow:hidden!important}
 </style>
 <style id="xa277-otp-only">
 .xa277-otp-only{margin:14px 0!important;padding:20px 14px!important;display:flex!important;justify-content:center;gap:18px;align-items:center;flex-wrap:wrap}.xa277-otp-only strong{font-size:1.8rem;letter-spacing:.15em;font-variant-numeric:tabular-nums}
+</style>
+<style id="xa304-real-mail-preview-style">
+/* V304: Inbox preview only. Original X ACCOUNT colours, orders, admin and mail routing unchanged. */
+#xa-inbox-viewer.xa274-mailbox-viewer .xa-mail-headtexts{min-width:0;flex:1}
+#xa-inbox-viewer.xa274-mailbox-viewer .xa-mail-subject{display:block;overflow-wrap:anywhere;word-break:keep-all;line-height:1.55}
+#xa-inbox-viewer.xa274-mailbox-viewer .xa-mail-details{min-width:0;overflow:hidden}
+#xa-inbox-viewer.xa274-mailbox-viewer .xa-mail-body{white-space:pre-wrap;overflow-wrap:anywhere;max-height:min(42dvh,340px);overflow-y:auto;line-height:1.75}
+#xa-inbox-viewer.xa274-mailbox-viewer .xa-mail-code{min-width:0;gap:10px}
+#xa-inbox-viewer.xa274-mailbox-viewer .xa-mail-code strong{min-width:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#xa-inbox-viewer.xa274-mailbox-viewer .xa-mail-code strong{color:#0b7057!important}
+@media(max-width:480px){
+  #xa-inbox-viewer.xa274-mailbox-viewer .xa-inbox-window{width:calc(100vw - 18px)!important;max-width:440px!important;max-height:calc(100dvh - 24px)!important}
+  #xa-inbox-viewer.xa274-mailbox-viewer .xa-inbox-content{max-height:calc(100dvh - 146px)!important;overflow-y:auto!important}
+  #xa-inbox-viewer.xa274-mailbox-viewer .xa-mail-head{gap:7px!important}
+  #xa-inbox-viewer.xa274-mailbox-viewer .xa-mail-body{font-size:11px!important}
+}
 </style>
 <style id="xa286-compact-admin-ui">
 /* v286: layout only; legacy theme and sales functions remain unchanged. */
@@ -3643,8 +3661,8 @@ function renderConnectedInbox() {
   const overlay=document.getElementById('xa-inbox-viewer');
   if(!list || !overlay || !inboxViewerOpen)return;
   // v274: Restore the original inbox presentation for genuine X messages.
-  // The current UnlimitMail get-email-code endpoint returns only an extracted OTP,
-  // not an inbox message. Never fabricate subject, sender, date or message body.
+  // OTP-only responses remain code-only. V306 server may supply a verified
+  // genuine X email body; do not fabricate or execute mail content.
   const items=connectedInboxItems.filter(m=>m && m.isX===true);
   overlay.classList.remove('xa257-code-only','xa266-compact-mail','xa266-code-pending','xa266-code-ready','xa266-code-failed');
   overlay.classList.add('xa274-mailbox-viewer');
@@ -3660,7 +3678,16 @@ function renderConnectedInbox() {
   items.forEach((mail,index)=>{
     const pseudo=String(mail.id||'')==='unlimitmail-twitter-code';
     const verifiedCode=/^[A-Za-z0-9]{4,10}$/.test(String(mail.code||'')) ? String(mail.code) : '';
-    if(pseudo && verifiedCode){
+    // v304: A code-only vendor response is not the original email. Only show
+    // full vendor messages after the SERVER explicitly certifies a real inbox
+    // response with full_message:true. Legacy IMAP mails keep their old view.
+    const verifiedFullMail=!pseudo || mail.full_message === true;
+    const realBody=verifiedFullMail
+      ? String(mail.text || (pseudo ? mail.body_text : '') || '').trim().slice(0,16000)
+      : '';
+    const realSubject=verifiedFullMail && typeof mail.subject==='string' && mail.subject.trim()
+      ? mail.subject.trim().slice(0,240) : 'X 인증 메일';
+    if(pseudo && (!verifiedFullMail || !realBody)){
       const card=inboxNode('div','xa-mail-code xa277-otp-only');
       card.appendChild(inboxNode('strong','',verifiedCode));
       const copy=inboxNode('button','xa-mail-copy','복사');
@@ -3673,8 +3700,8 @@ function renderConnectedInbox() {
     const head=inboxNode('button','xa-mail-head');
     head.type='button';
     const texts=inboxNode('span','xa-mail-headtexts');
-    texts.appendChild(inboxNode('strong','xa-mail-subject',pseudo?'X 메일 확인 결과':String(mail.subject||'X 메일')));
-    if(!pseudo && mail.date)texts.appendChild(inboxNode('small','xa-mail-date',formatMailDate(mail.date)));
+    texts.appendChild(inboxNode('strong','xa-mail-subject',realSubject));
+    if(verifiedFullMail && mail.date)texts.appendChild(inboxNode('small','xa-mail-date',formatMailDate(mail.date)));
     const tag=inboxNode('span','xa-mail-tag',mail.folder==='Spam'?'스팸함':'받은편지함');
     head.append(texts,tag);
     const details=inboxNode('div','xa-mail-details');
@@ -3694,12 +3721,10 @@ function renderConnectedInbox() {
     }
     // Only display a real message body returned by a mailbox-reading server.
     // The v271 OTP-only server's placeholder text is NOT actual mail content.
-    if(!pseudo && typeof mail.text==='string' && mail.text.trim()){
-      details.appendChild(inboxNode('div','xa-mail-body',mail.text));
-    }
-    if(pseudo){
-      details.appendChild(inboxNode('p','xa274-otp-note',
-        '이 이메일은 현재 인증번호만 제공됩니다. 실제 받은 메일 본문은 아직 연결되지 않았습니다.'));
+    if(realBody){
+      // Render as plain text, never as HTML. Mail scripts, tracking pixels
+      // and untrusted links are not executed or fetched in the browser.
+      details.appendChild(inboxNode('div','xa-mail-body',realBody));
     }
     if(!details.childNodes.length){
       details.appendChild(inboxNode('div','xa-inbox-empty','이 메일의 본문 정보는 제공되지 않았습니다.'));
