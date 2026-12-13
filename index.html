@@ -13,7 +13,7 @@
 <!-- X ACCOUNT v256: buyer mail search-key handling patch. -->
 <!-- X ACCOUNT v71: unified pearl & forest compact mobile UI, established server functions retained. -->
 <head>
-<meta name="x-account-build" content="v290-kakao-order-rescue">
+<meta name="x-account-build" content="v307-receipt-card-single-bulk">
 <meta name="x-account-version" content="v188-price-old-order-recovery" />
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
@@ -1792,6 +1792,151 @@ html.xa289-kakao .xa289-kakao-open-fallback a{color:#176a4e;text-decoration:unde
 }
 </style>
 
+
+<style id="xa307-receipt-design">
+/* v307: receipt design only, retains site's final #4d637c -> #344b63 CTA palette. */
+#main-card .xa307-receipt{display:block;max-width:465px;margin:7px auto 12px;padding:17px!important;border-radius:17px;border:1px solid #d7e5dc;background:linear-gradient(180deg,#fff 0%,#fbfdfa 100%);box-shadow:0 11px 30px rgba(28,65,48,.075),inset 0 1px 0 #fff;color:#203e34;min-width:0}
+#main-card .xa307-receipt[hidden]{display:none!important}
+#main-card .xa307-receipt-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#main-card .xa307-receipt-kicker{font-size:9px;font-weight:900;letter-spacing:.1em;color:#7f9a8c}
+#main-card .xa307-receipt-badge{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border:1px solid #cbe5d4;border-radius:99px;background:#ebf8ef;color:#17845f;font-size:10px;font-weight:850;white-space:nowrap}
+#main-card .xa307-receipt-badge svg{width:12px;height:12px}
+#main-card .xa307-receipt-hero{text-align:center;padding:11px 3px 15px}
+#main-card .xa307-receipt-emblem{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 11px;border-radius:20px;background:linear-gradient(155deg,#eaf8ed,#d7efe1);color:#107d5d;border:1px solid #cae6d4;box-shadow:0 6px 18px rgba(18,107,70,.07)}
+#main-card .xa307-receipt-emblem svg{width:34px;height:34px;stroke-width:1.9}
+#main-card .xa307-receipt-title{margin:0!important;color:#194332!important;font-size:21px!important;letter-spacing:-.04em!important;font-weight:900!important;line-height:1.4!important}
+#main-card .xa307-receipt-desc{white-space:pre-line;margin:8px 0 0!important;color:#72877a!important;font-size:11.4px!important;line-height:1.65!important;word-break:keep-all}
+#main-card .xa307-receipt-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:13px}
+#main-card .xa307-receipt-stat{display:grid;align-content:center;justify-items:center;gap:4px;min-height:65px;border:1px solid #e1ebe4;border-radius:11px;background:#f5faf6;padding:9px 5px}
+#main-card .xa307-receipt-stat span{font-size:10px;color:#779082;font-weight:650}
+#main-card .xa307-receipt-stat strong{font-size:15px;color:#234635;font-weight:900}
+#main-card .xa307-receipt-stat strong.xa307-stat-ready{color:#0c805c;font-size:13px}
+#main-card button.xa307-claim-button{min-height:49px!important;width:100%;display:flex!important;justify-content:center;align-items:center;position:relative;overflow:hidden;border-radius:11px!important;touch-action:manipulation}
+/* The primary CTA's existing latest blue-grey gradient is deliberately inherited. */
+#main-card .xa307-btn-label,#main-card .xa307-btn-loading{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;line-height:1.2;font-weight:850}
+#main-card .xa307-btn-label svg{width:16px;height:16px}
+#main-card .xa307-btn-label svg:last-child{margin-left:4px;width:15px;height:15px}
+#main-card .xa307-btn-loading{display:none}
+#main-card .xa307-claim-button.xa307-is-loading .xa307-btn-label{display:none!important}
+#main-card .xa307-claim-button.xa307-is-loading .xa307-btn-loading{display:flex!important}
+#main-card .xa307-spinner{height:17px;width:17px;display:inline-block;flex:none;border:2px solid rgba(255,255,255,.34);border-top-color:#fff;border-radius:50%;animation:xa307-spin .62s linear infinite}
+#main-card .xa307-claim-button.xa307-is-loading{opacity:1!important;filter:none!important;cursor:progress!important}
+#main-card .xa307-receipt-caption{min-height:15px;margin:9px 0 0!important;text-align:center;color:#7d8f83;font-size:9.8px;line-height:1.4}
+#main-card .xa307-receipt-foot{display:flex;align-items:flex-start;justify-content:center;gap:5px;margin:9px 0 0!important;padding-top:9px;border-top:1px solid #e9eee9;color:#698074;font-size:9.5px;line-height:1.5;word-break:keep-all}
+#main-card .xa307-receipt-foot svg{flex:none;width:12px;height:12px;margin-top:1px;color:#448b6c}
+#main-card #xa221-result-guide #xa221-result-guide-loading{display:block!important}
+#main-card #xa221-result-guide .xa307-claim-button:not(:disabled) + #xa221-result-guide-loading{display:block!important}
+@keyframes xa307-spin{to{transform:rotate(360deg)}}
+/* Existing v221 single and bulk gated screens still control when secret cards are visible. */
+#main-card #step-result.xa221-guide-revealed > #xa221-result-guide{display:none!important}
+#main-card #xa90-bulk-issued.xa221-bulk-revealed > #xa221-bulk-guide{display:none!important}
+@media(max-width:425px){
+ #main-card .xa307-receipt{padding:14px!important;border-radius:14px;margin:3px auto 9px!important}
+ #main-card .xa307-receipt-emblem{width:57px;height:57px;border-radius:18px;margin-bottom:9px}
+ #main-card .xa307-receipt-emblem svg{width:30px;height:30px}
+ #main-card .xa307-receipt-title{font-size:19px!important}
+ #main-card .xa307-receipt-hero{padding:7px 0 13px}
+ #main-card .xa307-receipt-desc{font-size:10.9px!important}
+ #main-card .xa307-receipt-stat{min-height:59px}
+ #main-card button.xa307-claim-button{min-height:47px!important}
+}
+@media(prefers-reduced-motion:reduce){#main-card .xa307-spinner{animation:none!important;border-top-color:#fff}}
+</style>
+
+<style id="xa308-kakao-recovery-style">
+/* v308: customer recovery only; original navy-blue/grey CTA, admin, stock and email unaffected. */
+#main-card .xa308-backup{margin:11px 0 2px;border:1px solid #d8e5de;border-radius:11px;background:#f8fbf8;overflow:hidden;color:#1b4b38}
+#main-card .xa308-backup>summary{display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;padding:12px 13px;font-size:11px;font-weight:850;line-height:1.5;color:#356c52}
+#main-card .xa308-backup>summary::-webkit-details-marker{display:none}
+#main-card .xa308-backup>summary svg{width:15px;height:15px;flex:none;color:#307e5b}
+#main-card .xa308-backup .xa308-down{margin-left:auto;transition:transform .2s}
+#main-card .xa308-backup[open] .xa308-down{transform:rotate(180deg)}
+#main-card .xa308-backup-inner{padding:0 13px 13px;display:grid;gap:9px}
+#main-card .xa308-backup-inner p{margin:0;word-break:keep-all;font-size:10.2px;line-height:1.7;color:#627c6d}
+#main-card .xa308-backup-no{color:#1b4a37;font-size:12px;font-weight:850;font-family:ui-monospace,Consolas,monospace;word-break:break-word}
+#main-card .xa308-backup-key{padding:9px 10px;border-radius:8px;background:#fff;border:1px solid #e0eae4;color:#335747;font-size:11px;line-height:1.5;word-break:break-all;letter-spacing:.035em;font-family:ui-monospace,Consolas,monospace;user-select:all}
+#main-card .xa308-backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#main-card .xa308-backup-actions button{min-height:37px;padding:7px 5px;font-size:10.5px;font-weight:800;color:#fff;border:1px solid #405d7c;border-radius:9px;background:linear-gradient(115deg,#4c6587,#344e6e);cursor:pointer}
+#main-card .xa308-backup-inner p.xa308-backup-warning{color:#9b5839;font-size:9.6px}
+.xa308-guide-backup{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:10px 12px;margin:0 0 8px;background:#edf4f1;border:1px solid #d7e6df;border-radius:9px;color:#275943;font-size:11px;font-weight:850;cursor:pointer}
+.xa308-guide-backup svg{width:15px;height:15px}
+.xa308-recovery-overlay[hidden]{display:none!important}
+.xa308-recovery-overlay{position:fixed;inset:0;z-index:2147483501;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(5,14,20,.64);backdrop-filter:blur(6px)}
+.xa308-recovery-box{width:min(100%,430px);max-height:90dvh;overflow:auto;border:1px solid #d9e7dc;background:#fff;border-radius:17px;box-shadow:0 22px 64px rgba(8,25,20,.35);padding:17px;color:#204636;font-family:inherit}
+.xa308-recovery-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.xa308-recovery-head h2{font-size:18px;font-weight:900;color:#173f2e;margin:0}
+.xa308-recovery-head button{background:#f4f8f5;border:1px solid #d9e5dc;border-radius:9px;min-width:34px;min-height:34px;color:#476f56;font-size:19px}
+.xa308-recovery-help{margin:10px 0 12px;color:#658272;font-size:11px;line-height:1.65;word-break:keep-all}
+.xa308-recovery-box label{display:block;margin-bottom:5px;font-size:11px;color:#3c6950;font-weight:850}
+.xa308-recovery-box textarea{width:100%;min-height:98px;padding:12px;border:1px solid #cfdfd3;background:#f8fbf8;color:#214b38;border-radius:10px;font-size:12px;line-height:1.5;resize:vertical;word-break:break-all;font-family:ui-monospace,Consolas,monospace}
+.xa308-recovery-box textarea:focus-visible{outline:2px solid #50718e;outline-offset:1px}
+.xa308-recovery-cta{display:block;width:100%;border-radius:11px;min-height:47px;padding:11px 12px;margin:12px 0 0;border:1px solid #334f73;background:linear-gradient(125deg,#4c6587,#3b5273,#2d4260);color:#fff;font-size:12px;font-weight:850;cursor:pointer}
+.xa308-recovery-cta:disabled{opacity:.55;cursor:wait}
+.xa308-recovery-status{min-height:17px;margin:10px 0 0;font-size:11px;line-height:1.5;color:#b14848;word-break:keep-all}
+.xa308-recovery-foot{margin:10px 0 0;color:#7c9081;font-size:10px;line-height:1.55;word-break:keep-all}
+@media(max-width:390px){#main-card .xa308-backup-actions{grid-template-columns:1fr 1fr}#main-card .xa308-backup-actions button{font-size:10px}.xa308-recovery-box{padding:14px}}
+</style>
+
+
+<style id="xa311-mobile-stage-design">
+/* V311: one distinct screen at a time, preserving the existing navy CTA and account issuance logic. */
+#main-card .xa311-receipt-stage[hidden],#main-card .xa311-tips-stage[hidden]{display:none!important}
+#main-card .xa311-receipt-stage{display:block;min-width:0}
+#main-card .xa311-tips-stage{display:flex;flex-direction:column;min-width:0;gap:0;color:#1b3f31}
+#main-card .xa311-guide-header{padding:2px 1px 15px;border-bottom:1px solid #e4ede7}
+#main-card .xa311-guide-step{display:flex;align-items:center;gap:8px;color:#577366;font-size:10px;font-weight:800}
+#main-card .xa311-step-circle{display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:9px;color:#fff;background:linear-gradient(150deg,#4d637c,#344b63);font:900 10px/1 ui-monospace,Consolas,monospace}
+#main-card .xa311-guide-step-right{margin-left:auto;font:800 10px/1 ui-monospace,Consolas,monospace;color:#869a8e;white-space:nowrap}
+#main-card .xa311-guide-header h3{font-size:20px!important;line-height:1.3!important;font-weight:900!important;letter-spacing:-.055em!important;margin:15px 0 5px!important;color:#183f32!important;word-break:keep-all}
+#main-card .xa311-guide-header>p{color:#6f8476!important;line-height:1.5!important;font-size:11px!important;margin:0!important;word-break:keep-all}
+#main-card .xa311-guide-list{display:grid;gap:0;overflow-y:auto;overflow-x:hidden;max-height:min(47dvh,345px);overscroll-behavior:contain;scrollbar-width:thin;margin:6px -3px 0;padding:0 3px;min-height:0}
+#main-card .xa311-guide-item{display:grid;grid-template-columns:30px minmax(0,1fr);gap:11px;align-items:start;padding:11px 3px 11px 2px;min-width:0;border-bottom:1px solid #e9f0eb}
+#main-card .xa311-guide-index{display:grid;place-items:center;width:29px;height:29px;flex:none;border-radius:9px;background:#edf6f0;border:1px solid #e0ebe3;color:#2d7857;font:850 11px/1 ui-monospace,Consolas,monospace}
+#main-card .xa311-guide-copy{min-width:0}
+#main-card .xa311-guide-copy strong{display:block;color:#234d3d;font-size:12px;line-height:1.4;font-weight:900;letter-spacing:-.025em}
+#main-card .xa311-guide-copy p{color:#688174;margin:3px 0 0;font-size:10.7px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+#main-card .xa311-guide-footer{background:#f1f7f3;border-radius:10px;border:1px solid #e0ebe4;margin:12px 0 13px;padding:10px 12px;font-size:10.5px;line-height:1.55;color:#557664;word-break:keep-all}
+#main-card .xa311-guide-footer strong{color:#0d7155}
+#main-card .xa311-tips-confirm{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;min-height:49px!important;border-radius:11px!important;font-size:12px!important;flex:none;touch-action:manipulation}
+#main-card .xa311-tips-confirm svg{width:17px;height:17px;flex:none}
+#main-card .xa311-tips-confirm svg:last-child{width:14px;margin-left:1px}
+#main-card .xa311-guide-back{display:block;margin:8px auto 0;border:0;background:transparent;padding:6px 16px;color:#708779;font-size:11px;font-weight:750;cursor:pointer;min-height:32px}
+#main-card .xa311-guide-back[hidden]{display:none!important}
+#main-card .xa311-review-button{display:none;width:100%;min-height:39px;align-items:center;gap:8px;justify-content:center;padding:9px 10px;margin-top:10px;border:1px solid #dce9df;border-radius:10px;background:#fbfdfb;color:#4b735e;font-size:11px;font-weight:800;cursor:pointer}
+#main-card .xa311-review-button svg{width:15px;height:15px}
+#main-card .xa311-review-button svg:last-child{margin-left:2px;width:13px}
+#main-card #step-result.xa221-guide-revealed:not(.xa311-reviewing) > .xa311-review-button{display:flex!important}
+#main-card #xa90-bulk-issued.xa221-bulk-revealed:not(.xa311-reviewing) > .xa311-review-button{display:flex!important}
+#main-card #step-result.xa311-reviewing > :not(#xa221-result-guide){display:none!important}
+#main-card #xa90-bulk-issued.xa311-reviewing > :not(#xa221-bulk-guide){display:none!important}
+#main-card #step-result.xa311-reviewing > #xa221-result-guide,#main-card #xa90-bulk-issued.xa311-reviewing > #xa221-bulk-guide{display:block!important}
+/* Mobile sizes, safe-area spacing and scroll behavior. */
+#main-card #xa221-result-guide,#main-card #xa221-bulk-guide{width:100%;max-width:470px;margin:5px auto 12px;padding:19px!important}
+#main-card .xa307-receipt-top{min-width:0}
+#main-card .xa307-receipt-kicker{letter-spacing:.075em}
+#main-card .xa307-receipt-hero{padding:15px 2px 18px}
+#main-card .xa307-receipt-foot{margin-top:13px!important}
+@media(max-width:480px){
+ #main-card #xa221-result-guide,#main-card #xa221-bulk-guide{padding:15px 14px!important;max-width:100%!important;border-radius:15px!important;margin:3px auto 9px!important}
+ #main-card .xa311-guide-header h3{font-size:18px!important;margin-top:12px!important}
+ #main-card .xa311-guide-header>p{font-size:10.7px!important}
+ #main-card .xa311-guide-list{max-height:min(43dvh,335px)}
+ #main-card .xa311-guide-item{padding:9px 2px;gap:9px;grid-template-columns:28px minmax(0,1fr)}
+ #main-card .xa311-guide-index{height:27px;width:27px;font-size:10px}
+ #main-card .xa311-guide-copy strong{font-size:11.6px}
+ #main-card .xa311-guide-copy p{font-size:10.45px;line-height:1.48}
+ #main-card .xa311-guide-footer{margin:10px 0 11px;padding:9px 10px;font-size:10px}
+ #main-card .xa311-tips-confirm{min-height:47px!important}
+}
+@media(max-width:350px){
+ #main-card #xa221-result-guide,#main-card #xa221-bulk-guide{padding:12px 11px!important}
+ #main-card .xa311-guide-header h3{font-size:17px!important}
+ #main-card .xa311-guide-list{max-height:none!important;overflow:visible!important}
+ #main-card .xa311-guide-item{gap:7px}
+ #main-card .xa311-guide-copy p{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#main-card .xa311-tips-stage *{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
 <div aria-hidden="true" class="ambient-bg">
@@ -1840,7 +1985,7 @@ html.xa289-kakao .xa289-kakao-open-fallback a{color:#176a4e;text-decoration:unde
 <section class="xa-screen xa-merged-screen" id="step-price">
 <div class="xa289-kakao-resume" id="xa289-kakao-resume" role="status" aria-live="polite" hidden>
   <span class="xa289-kakao-resume-copy" id="xa289-kakao-resume-copy">카카오톡 안에서 주문 중에는 같은 브라우저 창을 이용해 주세요.</span>
-  <button type="button" id="xa289-resume-button" onclick="xa289ResumeOrder()" hidden>주문 내역 보기</button>
+  <button type="button" id="xa289-resume-button" onclick="xa289ResumeOrder()" hidden>주문 복구</button>
 </div>
 <div class="xa-merged-grid xa151-purchase-layout">
     <div class="xa-merged-pane"><div class="xa-merged-pane-head xa264-choice-head">
@@ -1988,13 +2133,39 @@ html.xa289-kakao .xa289-kakao-open-fallback a{color:#176a4e;text-decoration:unde
 </section>
 <section class="xa-screen hidden" id="step-bulk"><div id="xa87-bulk-status-wrap"><div class="xa87-bulk-panel"><strong>여러 계정 발급 현황</strong><p id="xa87-bulk-summary">발급 확인 중</p><div id="xa87-bulk-progress" style="font-weight:800;margin-bottom:10px">조회 중</div><div id="xa87-bulk-list"></div><div class="xa87-subtotal">승인 완료 후에는 이 화면이 통합 조회 화면으로 바뀝니다. 발급 정보는 브라우저에 저장하지 않습니다.</div></div><div class="xa-screen-actions"><button class="xa-primary-cta" type="button" onclick="xa87CheckBulkStatus()">발급 상태 다시 확인</button></div></div><div id="xa90-bulk-issued" class="hidden xa90-issued-wrap xa100-issued">
 <!-- v221: bulk issued account cards remain unrendered until the buyer confirms the notice -->
-<div id="xa221-bulk-guide" class="xa-notice xa221-guide" role="region" aria-label="수령·보안 안내" hidden>
-  <div class="xa221-guide-heading"><i data-lucide="shield-check" aria-hidden="true"></i><strong>수령·보안 안내</strong></div>
-  <div class="xa221-guide-body">
-    <p>각 계정의 <strong>2FA는 계정 조회코드</strong>입니다. 이 코드로 해당 계정을 다시 조회할 수 있습니다.</p>
-    <p>계정 ID와 비밀번호는 타인에게 공유하지 말고, 수령 후 로그인 상태를 확인해 주세요.</p>
-    <button class="xa-primary-cta" type="button" onclick="xa221ConfirmBulkGuide()"><i data-lucide="check-circle-2" aria-hidden="true"></i><span>확인 후 계정 목록 보기</span><i data-lucide="chevron-down" aria-hidden="true"></i></button>
+<div id="xa221-bulk-guide" class="xa307-receipt" role="region" aria-label="계정 일괄 수령" hidden>
+<div class="xa311-receipt-stage">
+
+  <div class="xa307-receipt-top"><span class="xa307-receipt-kicker">X ACCOUNT · DELIVERY</span><span class="xa307-receipt-badge"><i data-lucide="check-circle-2" aria-hidden="true"></i> 발급 완료</span></div>
+  <div class="xa307-receipt-hero">
+    <div class="xa307-receipt-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="32" height="32" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l4-2.29"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/><path d="m17 17 2 2 4-4"/></svg></div>
+    <h3 class="xa307-receipt-title">계정이 준비되었습니다!</h3>
+    <p class="xa307-receipt-desc">입금 확인이 완료되었습니다.<br>아래 버튼을 눌러 발급된 계정을 확인해 주세요.</p>
   </div>
+  <div class="xa307-receipt-stats">
+    <div class="xa307-receipt-stat"><span>발급 수량</span><strong id="xa307-bulk-count">0개</strong></div>
+    <div class="xa307-receipt-stat"><span>진행 상태</span><strong class="xa307-stat-ready">수령 가능</strong></div>
+  </div>
+  <button id="xa307-bulk-confirm" class="xa-primary-cta xa307-claim-button" type="button" onclick="xa307ClaimBulk()">
+    <span class="xa307-btn-label"><i data-lucide="package-open" aria-hidden="true"></i> 계정 일괄 수령하기 <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+    <span class="xa307-btn-loading" aria-hidden="true"><span class="xa307-spinner"></span> 수령 안내 준비 중…</span>
+  </button>
+  <p class="xa307-receipt-caption" id="xa307-bulk-status" role="status" aria-live="polite">계정정보는 수령 버튼을 누른 후 표시됩니다.</p>
+  <p class="xa307-receipt-foot"><i data-lucide="shield-check" aria-hidden="true"></i> 각 계정의 조회코드(2FA)를 안전하게 보관해 주세요.</p>
+
+</div><!-- /xa311-receipt-stage -->
+<section class="xa311-tips-stage" hidden aria-label="계정 이용 안내">
+ <div class="xa311-guide-header">
+  <div class="xa311-guide-step"><span class="xa311-step-circle">02</span><span>수령 전 마지막 안내</span><span class="xa311-guide-step-right">02 / 02</span></div>
+  <h3>사용 전, 이것만 확인해 주세요</h3>
+  <p>계정정보를 확인하기 전에 필요한 이용 팁을 간단히 정리했어요.</p>
+ </div>
+ <div class="xa311-guide-list"><div class="xa311-guide-item"><div class="xa311-guide-index">01</div><div class="xa311-guide-copy"><strong>정보 변경</strong><p>아이디·비밀번호·닉네임·사진은 별도 허락 없이 변경할 수 있어요.</p></div></div><div class="xa311-guide-item"><div class="xa311-guide-index">02</div><div class="xa311-guide-copy"><strong>접속 환경</strong><p>가상사설망·잦은 인터넷 변경은 추가 인증을 유발할 수 있어요.</p></div></div><div class="xa311-guide-item"><div class="xa311-guide-index">03</div><div class="xa311-guide-copy"><strong>활동 주의</strong><p>반복 게시·자동 대량 활동을 피하고, 장기 방치 없이 관리해 주세요.</p></div></div><div class="xa311-guide-item"><div class="xa311-guide-index">04</div><div class="xa311-guide-copy"><strong>외부 링크</strong><p>동일 링크·홍보글의 반복 게시를 피하고, 상시 안내는 프로필에 적어 주세요.</p></div></div><div class="xa311-guide-item"><div class="xa311-guide-index">05</div><div class="xa311-guide-copy"><strong>팔로워 관리</strong><p>팔로워 구매·무분별한 맞팔·반복 팔로우와 취소를 피해 주세요.</p></div></div></div>
+ <div class="xa311-guide-footer">초기 문제는 <strong>수령 후 24시간 이내</strong> 문의해 주세요. 검색 노출이나 계정 유지는 보장되지 않습니다.</div>
+ <button type="button" class="xa-primary-cta xa311-tips-confirm" onclick="xa311Finish('bulk')"><i data-lucide="check-circle-2" aria-hidden="true"></i><span>계정 목록 확인하기</span><i data-lucide="arrow-right" aria-hidden="true"></i></button>
+ <button type="button" class="xa311-guide-back" onclick="xa311Back('bulk')">이전으로</button>
+</section>
+
 </div>
 
   <div class="xa100-result-top" role="status">
@@ -2011,6 +2182,7 @@ html.xa289-kakao .xa289-kakao-open-fallback a{color:#176a4e;text-decoration:unde
     <button class="xa90-home-btn" type="button" onclick="resetToHome()"><i data-lucide="arrow-left"></i> 주문 내역</button>
   </div>
   <div class="xa90-empty-note hidden" id="xa90-issued-error" role="alert">일부 계정 정보를 불러오지 못했습니다. 다시 확인해 주세요.</div>
+<button class="xa311-review-button" type="button" onclick="xa311Reopen('bulk')"><i data-lucide="book-open-check" aria-hidden="true"></i><span>계정 이용 안내 다시 보기</span><i data-lucide="chevron-right" aria-hidden="true"></i></button>
 </div></section>
 <!-- 3. 기존 코드 직접 조회 화면 (step-query) -->
 <section class="xa-screen hidden" id="step-query">
@@ -2061,15 +2233,39 @@ html.xa289-kakao .xa289-kakao-open-fallback a{color:#176a4e;text-decoration:unde
 <!-- 4. 계정 결과 화면 (step-result) -->
 <section class="xa-screen hidden" id="step-result" data-xa-mail-access="no">
 <!-- v221: every individual account lookup must acknowledge the receipt/security notice BEFORE credentials appear -->
-<div id="xa221-result-guide" class="xa-notice xa221-guide" role="region" aria-label="수령·보안 안내" hidden>
-  <div class="xa221-guide-heading"><i data-lucide="shield-check" aria-hidden="true"></i><strong id="xa221-result-guide-title">수령·보안 안내</strong></div>
-  <div class="xa221-guide-body">
-    <p><strong>2FA는 계정 조회코드</strong>입니다. 이후 계정 조회 시 이 코드를 입력해 주세요.</p>
-    <p>아이디·비밀번호는 타인에게 공유하지 마세요. 로그인에 문제가 있으면 관리자에게 문의해 주세요.</p>
-    <button id="xa221-result-confirm" class="xa-primary-cta" type="button" onclick="xa221ConfirmResultGuide()" disabled><i data-lucide="check-circle-2" aria-hidden="true"></i><span>확인 후 계정 정보 보기</span><i data-lucide="chevron-down" aria-hidden="true"></i></button>
-    <p id="xa221-result-guide-loading" class="xa221-guide-status" role="status">계정 정보 확인 중…</p>
+<div id="xa221-result-guide" class="xa307-receipt" role="region" aria-label="계정 수령" hidden>
+<div class="xa311-receipt-stage">
+
+  <div class="xa307-receipt-top"><span class="xa307-receipt-kicker">X ACCOUNT · DELIVERY</span><span class="xa307-receipt-badge"><i data-lucide="check-circle-2" aria-hidden="true"></i> 발급 완료</span></div>
+  <div class="xa307-receipt-hero">
+    <div class="xa307-receipt-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="32" height="32" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l4-2.29"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/><path d="m17 17 2 2 4-4"/></svg></div>
+    <h3 class="xa307-receipt-title">계정이 준비되었습니다!</h3>
+    <p class="xa307-receipt-desc">입금 확인이 완료되었습니다.<br>아래 버튼을 눌러 발급된 계정을 확인해 주세요.</p>
   </div>
-  <p class="xa221-guide-done" hidden><i data-lucide="check" aria-hidden="true"></i> 안내 확인 완료 · 계정 정보 표시</p>
+  <div class="xa307-receipt-stats">
+    <div class="xa307-receipt-stat"><span>발급 수량</span><strong>1개</strong></div>
+    <div class="xa307-receipt-stat"><span>진행 상태</span><strong class="xa307-stat-ready">수령 가능</strong></div>
+  </div>
+  <button id="xa221-result-confirm" class="xa-primary-cta xa307-claim-button" type="button" onclick="xa307ClaimResult()" disabled>
+    <span class="xa307-btn-label"><i data-lucide="package-open" aria-hidden="true"></i> 계정 수령하기 <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+    <span class="xa307-btn-loading" aria-hidden="true"><span class="xa307-spinner"></span> 수령 안내 준비 중…</span>
+  </button>
+  <p class="xa307-receipt-caption" id="xa221-result-guide-loading" role="status" aria-live="polite">계정정보를 확인하고 있습니다…</p>
+  <p class="xa307-receipt-foot"><i data-lucide="shield-check" aria-hidden="true"></i> 계정정보와 2FA 조회코드를 안전하게 보관해 주세요.</p>
+
+</div><!-- /xa311-receipt-stage -->
+<section class="xa311-tips-stage" hidden aria-label="계정 이용 안내">
+ <div class="xa311-guide-header">
+  <div class="xa311-guide-step"><span class="xa311-step-circle">02</span><span>수령 전 마지막 안내</span><span class="xa311-guide-step-right">02 / 02</span></div>
+  <h3>사용 전, 이것만 확인해 주세요</h3>
+  <p>계정정보를 확인하기 전에 필요한 이용 팁을 간단히 정리했어요.</p>
+ </div>
+ <div class="xa311-guide-list"><div class="xa311-guide-item"><div class="xa311-guide-index">01</div><div class="xa311-guide-copy"><strong>정보 변경</strong><p>아이디·비밀번호·닉네임·사진은 별도 허락 없이 변경할 수 있어요.</p></div></div><div class="xa311-guide-item"><div class="xa311-guide-index">02</div><div class="xa311-guide-copy"><strong>접속 환경</strong><p>가상사설망·잦은 인터넷 변경은 추가 인증을 유발할 수 있어요.</p></div></div><div class="xa311-guide-item"><div class="xa311-guide-index">03</div><div class="xa311-guide-copy"><strong>활동 주의</strong><p>반복 게시·자동 대량 활동을 피하고, 장기 방치 없이 관리해 주세요.</p></div></div><div class="xa311-guide-item"><div class="xa311-guide-index">04</div><div class="xa311-guide-copy"><strong>외부 링크</strong><p>동일 링크·홍보글의 반복 게시를 피하고, 상시 안내는 프로필에 적어 주세요.</p></div></div><div class="xa311-guide-item"><div class="xa311-guide-index">05</div><div class="xa311-guide-copy"><strong>팔로워 관리</strong><p>팔로워 구매·무분별한 맞팔·반복 팔로우와 취소를 피해 주세요.</p></div></div></div>
+ <div class="xa311-guide-footer">초기 문제는 <strong>수령 후 24시간 이내</strong> 문의해 주세요. 검색 노출이나 계정 유지는 보장되지 않습니다.</div>
+ <button type="button" class="xa-primary-cta xa311-tips-confirm" onclick="xa311Finish('single')"><i data-lucide="check-circle-2" aria-hidden="true"></i><span>계정정보 확인하기</span><i data-lucide="arrow-right" aria-hidden="true"></i></button>
+ <button type="button" class="xa311-guide-back" onclick="xa311Back('single')">이전으로</button>
+</section>
+
 </div>
 <button class="hidden xa-link-button" id="xa87-return-bulk" type="button" onclick="showScreen('step-bulk');xa87CheckBulkStatus()">← 여러 계정 목록으로</button>
 <details class="xa223-quick-disclosure" aria-label="다른 계정 조회"><summary><i data-lucide="search" aria-hidden="true"></i> 다른 계정 조회 <i data-lucide="chevron-down" aria-hidden="true"></i></summary>
@@ -2148,6 +2344,7 @@ html.xa289-kakao .xa289-kakao-open-fallback a{color:#176a4e;text-decoration:unde
 <i data-lucide="house" style="width:14px;height:14px"></i><span>처음으로 돌아가기</span>
 </button>
 </div>
+<button class="xa311-review-button" type="button" onclick="xa311Reopen('single')"><i data-lucide="book-open-check" aria-hidden="true"></i><span>계정 이용 안내 다시 보기</span><i data-lucide="chevron-right" aria-hidden="true"></i></button>
 </section>
 </div>
 <p id="site-footnote">주문 접수는 결제 요청 단계이며, 입금 확인은 운영자가 진행합니다. 계정 발급은 승인 완료 후에만 표시됩니다. <span data-xa-build="132" style="opacity:.60;font-size:10px">· v132</span></p>
@@ -2803,6 +3000,7 @@ async function xa90MaybeRenderBulkIssued(rows){
   const isComplete=approved.length===numbers.length&&numbers.length>1;
   if(!isComplete){xa90SetIssuedVisible(false);return false;}
   const groupNo=currentActiveOrder?.order_no||'';
+  if(xa307ReceiptSeen(groupNo))xa221BulkConfirmedOrderNo=groupNo;
   if(groupNo!==xa90IssuedOrderNo || !xa90IssuedAccounts.length || xa90IssuedAccounts.some(x=>x.error)){
     xa90IssuedOrderNo=groupNo;
     const accounts=await xa90LoadIssuedAccounts(approved);
@@ -2830,13 +3028,10 @@ async function xa87CheckBulkStatus(){
     if(allDone){
       if(currentActiveOrder.status!=='APPROVED'){currentActiveOrder.status='APPROVED';xa82Persist(currentActiveOrder);}
       const screen = document.getElementById('main-card')?.getAttribute('data-current-screen');
-      // Display the same usage guide as single-account issuance, then reveal the bulk result.
-      if (!xa104BulkGuideSeen.has(order.order_no) && !xa114GuideSeen(order.order_no) && !xa104BulkGuidePendingOrder && (screen==='step-waiting' || screen==='step-bulk')) {
-        xa104BulkGuidePendingOrder = order.order_no;
+      // v307: one receipt screen for bulk; no extra usage-guide step.
+      if(screen==='step-waiting' || screen==='step-guide') {
+        xa104BulkGuidePendingOrder = '';
         v68DirectCodeLookup = false;
-        showScreen('step-guide');
-        if(window.lucide) lucide.createIcons();
-      } else if ((xa104BulkGuideSeen.has(order.order_no) || xa114GuideSeen(order.order_no)) && screen==='step-waiting') {
         showScreen('step-bulk');
       }
     }
@@ -3028,7 +3223,10 @@ function xa83CookieRead() {
 function xa83CookieWrite(order) {
   const snapshot=xa83Snapshot(order);
   if(!snapshot) return;
-  // Snapshot is <4 KB; first-party Secure cookie survives some WebView cache evictions.
+  // v308: never transmit the bearer receipt_token in ordinary HTTP cookies.
+  // The cookie only supports non-sensitive order-number display when storage is isolated.
+  delete snapshot.receipt_token;
+  delete snapshot.bulk_order_nos;
   try {document.cookie=XA83_SNAPSHOT_COOKIE+'='+encodeURIComponent(JSON.stringify(snapshot))+'; Path=/; Max-Age=604800; SameSite=Lax; Secure';} catch(_) {}
 }
 function xa83DbRun(type, value) {
@@ -3070,12 +3268,16 @@ function xa83Backup(order) {
   void xa83DbRun('write',JSON.stringify(snapshot));
 }
 async function xa83GetPointerAsync() {
+  const resetOrderNo=xaStorage.getItem(XA115_RESET_MARKER);
   const cached=xa82GetPointer();
-  if(cached) return cached;
+  // A metadata-only cookie is not a valid receipt. Keep checking IndexedDB
+  // rather than treating the cookie as proof of ownership.
+  if(cached && xa82ValidToken(cached.receipt_token) && cached.order_no!==resetOrderNo) return cached;
   const indexed=await xa83DbRun('read');
-  // A delayed IndexedDB write must never resurrect an order after explicit 'new order'.
-  if(indexed?.order_no && xaStorage.getItem(XA115_RESET_MARKER)===indexed.order_no)return null;
-  return indexed;
+  // Never silently reinstate an order after the buyer explicitly selected a new order.
+  if(indexed && xa82ValidNo(indexed.order_no) &&
+     xa82ValidToken(indexed.receipt_token) && indexed.order_no!==resetOrderNo) return indexed;
+  return null;
 }
 async function xa83LocalSnapshotMatch(pointer) {
   for (const raw of [xaStorage.getItem(XA82_STORAGE_KEY),xaStorage.getItem('xa_active_order')]) {
@@ -3124,7 +3326,9 @@ function xa82GetPointer() {
     if(!raw) continue;
     try {
       const val=JSON.parse(raw);
-      if(xa82ValidNo(val?.order_no)) return val;
+      // Only a complete receipt token can restore an order. Do not let an
+      // incomplete cookie or stale cache hide a valid snapshot in another store.
+      if(xa82ValidNo(val?.order_no) && xa82ValidToken(val.receipt_token)) return val;
     } catch (_) {}
   }
   return null;
@@ -4158,16 +4362,10 @@ async function onOrderApproved(orderRow) {
     return;
   }
   v68DirectCodeLookup = false;
-  // A returning approved buyer should see the result, not the usage guide again.
-  // The server is queried on each reload; passwords are NOT persisted locally.
-  if(xa114GuideSeen(currentActiveOrder?.order_no)){
-    v66GuideFromApprovedOrder = false;
-    await displayAccountResult(code);
-    return;
-  }
-  v66GuideFromApprovedOrder = true;
-  showScreen('step-guide');
-  if (window.lucide) lucide.createIcons();
+  // v307: the new receipt gate replaces the legacy 5-item usage-guide screen.
+  // Approval and stock assignment have already happened on the server.
+  v66GuideFromApprovedOrder = false;
+  await displayAccountResult(code);
 }
 
 async function proceedToResult() {
@@ -4458,7 +4656,162 @@ async function retryAccountResult() {
 
 // 계정 정보 조회 및 화면 표시 (전용 RPC: get_account_result)
 
-// v221: security guide is always required before showing each new lookup result.
+// v307: per-order visual acknowledgement, NOT an authentication/authorization boundary.
+// Only the non-sensitive order number is stored; no password, email, OTP or token.
+const XA307_RECEIPT_PREFIX='xa_receipt_seen_v307_';
+function xa307ReceiptSeen(orderNo){
+  return Boolean(xa82ValidNo(orderNo) && xaStorage.getItem(XA307_RECEIPT_PREFIX+orderNo)==='1');
+}
+function xa307RememberReceipt(orderNo){
+  if(xa82ValidNo(orderNo))xaStorage.setItem(XA307_RECEIPT_PREFIX+orderNo,'1');
+}
+function xa307ApprovedOrderContext(){
+  return !v68DirectCodeLookup && currentActiveOrder?.status==='APPROVED' &&
+    xa82ValidNo(currentActiveOrder?.order_no);
+}
+function xa307SyncReceiptCopy(){
+  const g=document.getElementById('xa221-result-guide');
+  if(!g)return;
+  const approved=xa307ApprovedOrderContext();
+  const title=g.querySelector('.xa307-receipt-title');
+  const desc=g.querySelector('.xa307-receipt-desc');
+  const badge=g.querySelector('.xa307-receipt-badge');
+  if(title)title.textContent=approved?'계정이 준비되었습니다!':'계정정보 확인 준비 완료';
+  if(desc)desc.textContent=approved
+    ?'입금 확인이 완료되었습니다. 아래 버튼을 눌러 발급된 계정을 확인해 주세요.'
+    :'조회한 계정정보를 확인할 수 있습니다. 아래 버튼을 눌러 내용을 확인해 주세요.';
+  if(badge)badge.lastChild && (badge.lastChild.textContent=approved?' 발급 완료':' 조회 완료');
+}
+let xa307RevealBusy=false;
+async function xa307AnimateReceipt(button, status, predicate, reveal){
+  if(xa307RevealBusy||!button||button.disabled||!predicate())return;
+  xa307RevealBusy=true;
+  button.disabled=true;
+  button.classList.add('xa307-is-loading');
+  button.setAttribute('aria-busy','true');
+  if(status)status.textContent='수령 안내를 준비하고 있습니다…';
+  try{
+    const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    await new Promise(resolve=>setTimeout(resolve,reduce?0:680));
+    if(!predicate())return;
+    reveal();
+  }finally{
+    button.classList.remove('xa307-is-loading');
+    button.removeAttribute('aria-busy');
+    button.disabled=false;
+    xa307RevealBusy=false;
+    if(status)status.textContent='';
+  }
+}
+async function xa307ClaimResult(){
+  const btn=document.getElementById('xa221-result-confirm');
+  const status=document.getElementById('xa221-result-guide-loading');
+  const requestId=accountResultRequestSequence;
+  const orderNo=xa307ApprovedOrderContext()?String(currentActiveOrder.order_no):'';
+  const predicate=()=>requestId===accountResultRequestSequence &&
+    !document.getElementById('step-result')?.classList.contains('hidden') &&
+    document.getElementById('step-result')?.classList.contains('xa221-guide-locked') &&
+    document.getElementById('account-status-pill')?.dataset.state==='success' &&
+    (!orderNo || orderNo===String(currentActiveOrder?.order_no||''));
+  await xa307AnimateReceipt(btn,status,predicate,()=>{
+    // Advance to a clean, separate guidance stage. No credentials are exposed yet.
+    xa311ShowTips('single',false);
+  });
+}
+async function xa307ClaimBulk(){
+  const guide=document.getElementById('xa221-bulk-guide');
+  const btn=document.getElementById('xa307-bulk-confirm');
+  const status=document.getElementById('xa307-bulk-status');
+  const orderNo=String(guide?.dataset.orderNo||'');
+  const predicate=()=>!!orderNo && orderNo===String(currentActiveOrder?.order_no||'') &&
+    document.getElementById('xa90-bulk-issued')?.classList.contains('xa221-bulk-locked') &&
+    xa90IssuedAccounts.length>0 &&
+    !document.getElementById('step-bulk')?.classList.contains('hidden');
+  await xa307AnimateReceipt(btn,status,predicate,()=>{
+    xa311ShowTips('bulk',false);
+  });
+}
+
+// V311: two isolated presentation stages. No new authentication, storage or server actions.
+function xa311Nodes(mode){
+  const single=mode==='single';
+  const section=document.getElementById(single?'step-result':'xa90-bulk-issued');
+  const card=document.getElementById(single?'xa221-result-guide':'xa221-bulk-guide');
+  return {section,card,receipt:card?.querySelector('.xa311-receipt-stage'),tips:card?.querySelector('.xa311-tips-stage')};
+}
+function xa311ResetPhase(mode){
+  const {section,card,receipt,tips}=xa311Nodes(mode);
+  if(!card)return;
+  card.dataset.xa311RequestId='';
+  card.dataset.xa311Review='';
+  if(receipt)receipt.hidden=false;
+  if(tips)tips.hidden=true;
+  section?.classList.remove('xa311-reviewing');
+}
+function xa311ShowTips(mode,review){
+  const {section,card,receipt,tips}=xa311Nodes(mode);
+  if(!section||!card||!receipt||!tips)return;
+  card.dataset.xa311RequestId=String(accountResultRequestSequence);
+  card.dataset.xa311Review=review?'1':'';
+  receipt.hidden=true;
+  tips.hidden=false;
+  card.hidden=false;
+  if(review)section.classList.add('xa311-reviewing');
+  else section.classList.remove('xa311-reviewing');
+  const title=tips.querySelector('.xa311-guide-header h3');
+  if(title)title.textContent=review?'계정 이용 안내':'사용 전, 이것만 확인해 주세요';
+  const action=tips.querySelector('.xa311-tips-confirm span');
+  if(action)action.textContent=review?'계정정보로 돌아가기':mode==='bulk'?'계정 목록 확인하기':'계정정보 확인하기';
+  const back=tips.querySelector('.xa311-guide-back');
+  if(back)back.hidden=!!review;
+  window.requestAnimationFrame?.(()=>card.scrollIntoView({behavior:'smooth',block:'start'}));
+}
+function xa311Back(mode){
+  const {section,card,receipt,tips}=xa311Nodes(mode);
+  if(!section||!card)return;
+  if(card.dataset.xa311Review==='1'){
+    section.classList.remove('xa311-reviewing');
+    card.hidden=true;
+    card.dataset.xa311Review='';
+  }else{
+    if(receipt)receipt.hidden=false;
+    if(tips)tips.hidden=true;
+  }
+}
+function xa311Finish(mode){
+  const {section,card}=xa311Nodes(mode);
+  if(!section||!card||card.querySelector('.xa311-tips-stage')?.hidden)return;
+  if(card.dataset.xa311Review==='1'){
+    xa311Back(mode);
+    return;
+  }
+  if(mode==='single'){
+    // Reject a stale result from an earlier lookup.
+    if(card.dataset.xa311RequestId!==String(accountResultRequestSequence) ||
+       !section.classList.contains('xa221-guide-locked') ||
+       document.getElementById('account-status-pill')?.dataset.state!=='success')return;
+    const orderNo=xa307ApprovedOrderContext()?String(currentActiveOrder.order_no):'';
+    xa221ConfirmResultGuide();
+    if(orderNo && section.classList.contains('xa221-guide-revealed'))xa307RememberReceipt(orderNo);
+  }else{
+    const orderNo=String(card.dataset.orderNo||'');
+    if(!orderNo || orderNo!==String(currentActiveOrder?.order_no||'') ||
+      !section.classList.contains('xa221-bulk-locked') || !xa90IssuedAccounts.length)return;
+    xa221ConfirmBulkGuide();
+    if(section.classList.contains('xa221-bulk-revealed'))xa307RememberReceipt(orderNo);
+  }
+}
+function xa311Reopen(mode){
+  const {section,card}=xa311Nodes(mode);
+  if(!section||!card)return;
+  if(mode==='single'){
+    if(!section.classList.contains('xa221-guide-revealed') ||
+       document.getElementById('account-status-pill')?.dataset.state!=='success')return;
+  }else if(!section.classList.contains('xa221-bulk-revealed'))return;
+  xa311ShowTips(mode,true);
+}
+
+// v221 receipt disclosure entry points.
 let xa221BulkConfirmedOrderNo='';
 function xa221PrepareResultGuide(){
   const section=document.getElementById('step-result');
@@ -4467,6 +4820,8 @@ function xa221PrepareResultGuide(){
   section.classList.add('xa221-guide-locked');
   section.classList.remove('xa221-guide-revealed');
   guide.hidden=false;
+  xa311ResetPhase('single');
+  xa307SyncReceiptCopy();
   guide.classList.remove('is-confirmed');
   const done=guide.querySelector('.xa221-guide-done');if(done)done.hidden=true;
   const btn=document.getElementById('xa221-result-confirm');if(btn)btn.disabled=true;
@@ -4474,7 +4829,8 @@ function xa221PrepareResultGuide(){
 }
 function xa221ResultReady(){
   const btn=document.getElementById('xa221-result-confirm');if(btn)btn.disabled=false;
-  const status=document.getElementById('xa221-result-guide-loading');if(status)status.textContent='';
+  const status=document.getElementById('xa221-result-guide-loading');if(status)status.textContent='계정정보는 수령 버튼을 누른 후 표시됩니다.';
+  if(xa307ApprovedOrderContext() && xa307ReceiptSeen(currentActiveOrder.order_no)) xa221ConfirmResultGuide();
   if(window.lucide)lucide.createIcons();
 }
 function xa221ResultFailed(){
@@ -4497,10 +4853,16 @@ function xa221PrepareBulkGuide(orderNo){
   const box=document.getElementById('xa90-bulk-issued');
   const guide=document.getElementById('xa221-bulk-guide');
   if(!box||!guide)return;
-  if(xa221BulkConfirmedOrderNo===orderNo){box.classList.remove('xa221-bulk-locked');guide.hidden=true;return;}
+  const counter=document.getElementById('xa307-bulk-count');
+  if(counter)counter.textContent=`${xa90IssuedAccounts.length}개`;
+  if(xa221BulkConfirmedOrderNo===orderNo || xa307ReceiptSeen(orderNo)){
+    xa221BulkConfirmedOrderNo=orderNo;
+    box.classList.remove('xa221-bulk-locked');guide.hidden=true;return;
+  }
   box.classList.add('xa221-bulk-locked');
   box.classList.remove('xa221-bulk-revealed');
   guide.hidden=false;
+  xa311ResetPhase('bulk');
   guide.dataset.orderNo=orderNo;
 }
 function xa221ConfirmBulkGuide(){
@@ -10091,7 +10453,8 @@ body{background:radial-gradient(ellipse at 50% 5%,#f9fefa 0%,#eaf3ed 80%)!import
     </div>
     <div class="xa159-copy-status" id="xa159-copy-status" role="status">확인하면 주문 문구를 복사하고 채팅방을 엽니다. 채팅 입력창에는 붙여넣기가 필요합니다.</div>
     <div class="xa159-chat-footer">
-<p class="xa289-kakao-open-fallback" hidden>채팅창이 열리지 않나요? <a href="https://open.kakao.com/o/sjPGWOFi" target="_blank" rel="noopener noreferrer">채팅방 직접 열기</a></p><p>이 페이지를 닫지 말고 돌아와 발급 상태를 확인해 주세요.</p><button type="button" id="xa159-guide-okay" onclick="xa161ConfirmAndOpenChat(this)"><span>확인하고 채팅 열기</span><i data-lucide="external-link" aria-hidden="true"></i></button></div>
+<p class="xa289-kakao-open-fallback" hidden>채팅창이 열리지 않나요? <a href="https://open.kakao.com/o/sjPGWOFi" target="_blank" rel="noopener noreferrer">채팅방 직접 열기</a></p><p>이 페이지를 닫지 말고 돌아와 발급 상태를 확인해 주세요.</p>
+<button type="button" id="xa159-guide-okay" onclick="xa161ConfirmAndOpenChat(this)"><span>확인하고 채팅 열기</span><i data-lucide="external-link" aria-hidden="true"></i></button></div>
   </div>
 </div>
 <style id="xa159-ui-repair">
@@ -12864,37 +13227,20 @@ xa262SyncNav(document.getElementById('main-card')?.dataset.currentScreen || 'ste
    catch(_){return null;}
  }
  function refreshResume(){
+   // v309: no extra customer input or distracting recovery prompts.
    const note=document.getElementById('xa289-kakao-resume');
-   const copy=document.getElementById('xa289-kakao-resume-copy');
    const button=document.getElementById('xa289-resume-button');
-   if(!note||!copy||!button)return;
-   note.hidden=false;
-   const order=currentOrder();
-   if(order){
-     copy.textContent='진행 중인 주문이 있습니다. 채팅 후에도 이 주문을 이어서 확인하세요.';
-     button.hidden=false;
-   }else{
-     copy.textContent='카카오톡 내부에서는 같은 브라우저 창에서 주문을 진행해 주세요.';
-     button.hidden=true;
-   }
+   if(note)note.hidden=true;
+   if(button)button.hidden=true;
  }
  window.xa289ResumeOrder=async function(){
    const order=currentOrder();
-   if(order){
-     xa82RenderOrder(order);
-     await xa82CheckOrderStatus();
-   }else{
-     await xa82RestoreSaved();
-     const result=currentOrder();
-     if(result){xa82RenderOrder(result);return;}
-     const copy=document.getElementById('xa289-kakao-resume-copy');
-     if(copy)copy.textContent='저장된 주문이 없습니다. 채팅방에서 기존 주문번호를 관리자에게 알려 확인해 주세요.';
-   }
-   refreshResume();
+   if(order){xa82RenderOrder(order);await xa82CheckOrderStatus();}
+   else await xa82RestoreSaved();
  };
  function initialize(){
    const note=document.getElementById('xa289-kakao-resume');
-   if(note)note.hidden=false;
+   if(note)note.hidden=true;
    const fallback=document.querySelector('.xa289-kakao-open-fallback');
    if(fallback)fallback.hidden=false;
    refreshResume();
@@ -13579,6 +13925,119 @@ xa262SyncNav(document.getElementById('main-card')?.dataset.currentScreen || 'ste
 }
 </style>
 
+
+<script id="xa308-kakao-recovery-script">
+(function(){
+ 'use strict';
+ const receiptFormat=/^(ORD-\d{6}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8})[\s:|]+([a-f0-9]{64})$/i;
+ function currentOrder(){try{return currentActiveOrder&&xa82ValidNo(currentActiveOrder.order_no)?currentActiveOrder:null;}catch(_){return null;}}
+ function safeToken(o){return o&&xa82ValidNo(o.order_no)&&xa82ValidToken(o.receipt_token);}
+ function codeFor(o){return o.order_no+':'+o.receipt_token;}
+ function status(msg){const el=document.getElementById('xa308-recovery-status');if(el)el.textContent=msg||'';}
+ function parseCode(value){const m=String(value||'').trim().match(receiptFormat);return m?{order_no:m[1].toUpperCase(),receipt_token:m[2].toLowerCase()}:null;}
+ function privateLink(order){
+   if(location.protocol!=='https:')return null;
+   const url=new URL(location.origin+location.pathname);
+   url.hash='xa-recover='+encodeURIComponent(codeFor(order));
+   return url.toString();
+ }
+ function label(btn,success){if(!btn)return;const original=btn.dataset.xa308Label||btn.textContent;btn.dataset.xa308Label=original;btn.textContent=success?'복사 완료!':'복사할 수 없음';setTimeout(()=>{if(btn.isConnected)btn.textContent=original;},1350);}
+ window.xa308SyncBackup=function(){
+   const o=currentOrder();if(!safeToken(o))return;
+   const no=document.getElementById('xa308-backup-no');const code=document.getElementById('xa308-backup-key');
+   if(no)no.textContent='주문번호: '+o.order_no;
+   if(code)code.textContent='복구 코드: '+o.receipt_token;
+ };
+ window.xa308CopyRecoveryCode=async function(btn){
+   const o=currentOrder();if(!safeToken(o))return;
+   const ok=await copyText(codeFor(o));label(btn,ok);
+ };
+ window.xa308CopyRecoveryLink=async function(btn){
+   const o=currentOrder();if(!safeToken(o))return;
+   const link=privateLink(o);label(btn,!!link&&await copyText(link));
+ };
+ window.xa308OpenBackupFromChatGuide=function(){
+   xa159CloseChatGuide();
+   const details=document.getElementById('xa308-backup');
+   if(details){details.open=true;xa308SyncBackup();details.scrollIntoView({behavior:'smooth',block:'center'});}
+ };
+ window.xa308OpenRecovery=function(){
+   document.getElementById('xa308-recovery-overlay')?.removeAttribute('hidden');
+   status('');document.getElementById('xa308-recovery-input')?.focus({preventScroll:true});
+ };
+ window.xa308CloseRecovery=function(){
+   document.getElementById('xa308-recovery-overlay')?.setAttribute('hidden','');
+   const input=document.getElementById('xa308-recovery-input');if(input)input.value='';status('');
+ };
+ let busy=false;
+ async function restoreByCode(value){
+   const pair=parseCode(value);
+   if(!pair){status('주문번호와 복구 코드를 다시 확인해 주세요.');return false;}
+   if(busy)return false;
+   if(currentOrder()) {status('이미 진행 중인 주문이 있습니다. 기존 주문 종료 없이 다른 주문으로 전환할 수 없습니다.');return false;}
+   if(!supabaseClient){status('주문 서버에 연결되지 않았습니다.');return false;}
+   busy=true;
+   const btn=document.getElementById('xa308-recovery-submit');if(btn){btn.disabled=true;btn.textContent='주문 확인 중…';}
+   status('');
+   try{
+     // No anonymous orders table access. The server checks the full 256-bit receipt token.
+     const {data,error}=await supabaseClient.rpc('xa_get_orders_for_receipt_v115',{
+       p_order_no:pair.order_no,p_token:pair.receipt_token
+     });
+     if(error || !data || data.order_no!==pair.order_no || !Array.isArray(data.orders) ||
+         data.orders.length<1 || data.orders.length>100){
+       status('주문을 확인하지 못했습니다. 복구 정보 또는 서버 연결을 확인해 주세요.');return false;
+     }
+     const rows=data.orders;
+     if(!rows.every(r=>xa82ValidNo(r?.order_no)&&r?.product_type&&r?.payment_method&&r?.created_at)||
+        new Set(rows.map(r=>r.order_no)).size!==rows.length){
+       status('서버 주문 응답이 올바르지 않습니다. 관리자에게 문의해 주세요.');return false;
+     }
+     const first=rows[0];
+     if(rows.some(r=>r.product_type!==first.product_type||r.payment_method!==first.payment_method)){
+       status('주문 정보가 서로 일치하지 않습니다. 관리자에게 문의해 주세요.');return false;
+     }
+     // Reconstruct exactly the receipt context expected by the existing single/bulk code.
+     const quantity=rows.length;
+     const createdMs=new Date(first.created_at).getTime();
+     const total=rows.reduce((sum,row)=>sum+parseWon(row.price),0);
+     const price=typeof data.price==='string'&&parseWon(data.price)>0?data.price:formatWon(total);
+     const order={
+       order_no:pair.order_no,receipt_token:pair.receipt_token,
+       product_type:first.product_type,payment_method:first.payment_method,
+       price,base_price:data.base_price||price,payment_fee:data.payment_fee||'0원',
+       status:rows.every(r=>r.status==='APPROVED'&&r.buyer_code)?'APPROVED':'PENDING',
+       created_at_ms:Number.isFinite(createdMs)?createdMs:Date.now(),
+       created_at_kst:Number.isFinite(createdMs)?new Date(createdMs).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'',
+       ...(quantity>1?{quantity,bulk_order_nos:rows.map(r=>r.order_no)}:{})
+     };
+     xa82RenderOrder(order);
+     xa308CloseRecovery();
+     await xa82CheckOrderStatus();
+     return true;
+   }catch(_){status('서버 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.');return false;}
+   finally{busy=false;if(btn){btn.disabled=false;btn.textContent='기존 주문 불러오기';}}
+ }
+ window.xa308SubmitRecovery=function(){return restoreByCode(document.getElementById('xa308-recovery-input')?.value||'');};
+ // Opt-in private URL: fragment is never sent to HTTP server. Consume before async operations.
+ function recoverFromFragment(){
+   if(!location.hash.startsWith('#xa-recover='))return;
+   const raw=location.hash.slice('#xa-recover='.length);
+   try{history.replaceState(history.state,'',location.pathname+location.search);}catch(_){}
+   let input='';try{input=decodeURIComponent(raw);}catch(_){return;}
+   if(!parseCode(input))return;
+   const begin=()=>{
+     if(currentOrder())return;
+     void restoreByCode(input);
+   };
+   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',begin,{once:true});
+   else begin();
+ }
+ recoverFromFragment();
+ // Escape never changes order server state.
+ // No manual recovery overlay: only a verified private link may trigger this legacy path.
+})();
+</script>
 </body>
 </html>
 <!-- v285: mobile layout stability + protected admin unsold-stock deletion -->
