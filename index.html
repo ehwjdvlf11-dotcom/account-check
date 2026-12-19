@@ -6320,7 +6320,7 @@ function v62StockCard(s,flag='available') {
   };
   add('상세','관리자 계정 상세정보 열기',`openV109StockDetails(${stockId})`);
   if(hasMail)add('메일','X 이메일함 조회',`xa128OpenAdminInbox(${stockId},this)`,'xa128-mail-check xa268-mail');
-  add('복사','원본 계정정보 복사',`copyV62Stock(${stockId})`);
+  add('복사','계정 ID, 비밀번호 및 2FA 사이트 주소 복사',`copyV62Stock(${stockId})`);
   if(flag==='available'){
     add('제외','판매 제외',`excludeV71Stock(${stockId},this)`,'xa71-exclude-stock xa268-danger');
     add('교환','교환 계정으로 지급',`xa127ManageStock(${stockId},"EXCHANGE",this)`,'xa127-exchange-btn');
@@ -6935,8 +6935,14 @@ async function copyV62OrderPart(orderNo,field) {
 async function copyV62Stock(id) {
   const row=v62StockById.get(String(id));
   if(!row)return showAdminFlash('재고 정보를 찾을 수 없습니다.',true);
-  const ok=await copyText(String(row.code||''));
-  showAdminFlash(ok?'전체 재고 코드가 복사됐어.':'복사 실패 · 클립보드 권한을 확인해 줘.',!ok);
+  const parts=String(row.code||'').trim().split(/-{4,}|[|]/);
+  const name=parts[0].trim().replace(/^@/,'');
+  if(![4,6].includes(parts.length)||!/^[a-zA-Z0-9_]{1,15}$/.test(name))
+    return showAdminFlash('계정 ID를 확인할 수 없어 복사하지 않았습니다.',true);
+  const text='ID: '+name+'\n\nPW: '+parts[1]+'\n\n2FA: https://www.2-fa.com/ko#s=';
+  let ok=false;
+  try{ok=await copyText(text);}catch{}
+  showAdminFlash(ok?'ID, 비밀번호 및 2FA 사이트 주소를 복사했습니다.':'복사 실패 · 클립보드 권한을 확인해 주세요.',!ok);
 }
 
 // v81: A stable admin detail view independent of list refresh. No auto-open on sales/history.
