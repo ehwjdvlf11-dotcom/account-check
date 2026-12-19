@@ -6941,7 +6941,7 @@ async function copyV62Stock(id) {
   const password=parts[1]||'';
   if(!name||!password)
     return showAdminFlash('재고의 계정 ID 또는 비밀번호가 비어 있습니다.',true);
-  const text='ID: '+name+'\n\nPW: '+password+'\n\n2FA: https://www.2-fa.com/ko#s=';
+  const text='ID: '+name+'\n\nPW: '+password+'\n\n2FA: https://www.2-fa.com/ko#s='+(xa118SecretFromStock(raw)||xa118Only2FA(row.otp_url));
   let ok=false;
   try{ok=await copyText(text);}catch{}
   showAdminFlash(ok?'ID, 비밀번호 및 2FA 사이트 주소를 복사했습니다.':'복사 실패 · 클립보드 권한을 확인해 주세요.',!ok);
